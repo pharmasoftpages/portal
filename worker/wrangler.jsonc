@@ -1,0 +1,17 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "upfsda-whatsapp-webhook",
+  "main": "whatsapp-webhook.ts",
+  "compatibility_date": "2026-12-01",
+  "kv_namespaces": [
+    {
+      "binding": "VERIFY_KV",
+      "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+    }
+  ],
+  "vars": {
+    "WA_BUSINESS_NUMBER": "REPLACE_WITH_91XXXXXXXXXX",
+    "META_VERIFY_TOKEN": "REPLACE_WITH_RANDOM_SECRET",
+    "ALLOWED_ORIGIN": "https://pharmasoft.pages.dev"
+  }
+}

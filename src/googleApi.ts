@@ -213,9 +213,10 @@ export async function setPublicReaderPermission(token: string, fileId: string): 
     });
   } catch (err) {
     const status = (err as Error & { status?: number }).status;
+    const detail = err instanceof Error ? err.message : '';
     if (status === 403) {
       throw new Error(
-        'Public link sharing blocked (HTTP 403). If this is a Google Workspace account, your admin must allow "Anyone with the link: Viewer", or use a personal Gmail account.',
+        `Public link sharing blocked (HTTP 403). If this is a Google Workspace account, your admin must allow "Anyone with the link: Viewer", or use a personal Gmail account. Details: ${detail}`,
       );
     }
     throw err;

@@ -11,6 +11,7 @@ import {
 } from './googleApi';
 import { detectHeaderRow, parseSpreadsheetFile, runBillImageOcr } from './importers';
 import { compressPhotoToDataUrl } from './photo';
+import { PharmacistVerifyCard } from './PharmacistVerifyCard';
 import {
   buildPublicPharmacyUrl,
   checkStaticRegistryLive,
@@ -400,9 +401,12 @@ export default function App() {
       await loadOwnerWorkspace(token, true);
     } catch (err) {
       const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('403') || msg.toLowerCase().includes('sharing')) {
+      const lower = msg.toLowerCase();
+      if (lower.includes('public link sharing') || lower.includes('domainpolicy') || lower.includes('cannotshare')) {
         setSharingWarning(true);
-        setErrorMsg('Your organization account restricts public sharing. Please use a personal Gmail account.');
+        setErrorMsg(msg || 'Your organization account restricts public sharing. Please use a personal Gmail account.');
+      } else if (msg) {
+        setErrorMsg(msg);
       } else {
         setErrorMsg('Could not sign in with Google. Please try again.');
       }
@@ -1071,6 +1075,7 @@ export default function App() {
                 </div>
               </div>
             </section>
+            <PharmacistVerifyCard pharmacyName={info().pharmacy_name} />
           </Show>
 
           <Show when={ownerTab() === 'stock'}>
