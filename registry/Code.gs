@@ -3,7 +3,7 @@
  * Attach this to the Admin's read-only Google Sheet.
  *
  * Columns in "Registry" tab:
- *   A: username | B: sheetId | C: createdAt | D: status (dropdown: active, overdue, suspended, reset) | E: ownerHash (SHA-256 of Google sub; private) | F: ownerEmail (private, not exported)
+ *   A: username | B: sheetId | C: createdAt | D: status (dropdown: active, overdue, suspended, reset, delisted) | E: ownerHash (SHA-256 of Google sub; private) | F: ownerEmail (private, not exported)
  *
  * Optional Script Properties (Project Settings -> Script Properties) for automatic CDN sync:
  *   - GITHUB_TOKEN    : Fine-grained PAT with `actions: write` on the repo
@@ -19,7 +19,7 @@
  *   - Execute as: Me
  *   - Who has access: Anyone
  */
-var STATUS_OPTIONS = ['active', 'overdue', 'suspended', 'reset'];
+var STATUS_OPTIONS = ['active', 'overdue', 'suspended', 'reset', 'delisted'];
 var SYNC_DEBOUNCE_MS = 60 * 1000;
 var SYNC_TIMER_FLAG = 'SYNC_TIMER_SET';
 var SYNC_HANDLER_NAME = 'runRegistrySync';
@@ -132,7 +132,7 @@ function dispatchGitHubBuild_() {
   var token = String(props.getProperty('GITHUB_TOKEN') || '').trim();
   if (!token) return false;
 
-  var repo = String(props.getProperty('GITHUB_REPO') || '10xvick/upfsda-pharmacy-portal').trim();
+  var repo = String(props.getProperty('GITHUB_REPO') || 'pharmasoftpages/portal').trim();
   var workflow = String(props.getProperty('GITHUB_WORKFLOW') || 'deploy.yml').trim();
   var ref = String(props.getProperty('GITHUB_REF') || 'main').trim();
   var url = 'https://api.github.com/repos/' + repo + '/actions/workflows/' + encodeURIComponent(workflow) + '/dispatches';
@@ -209,24 +209,28 @@ function doPost(e) {
         var dUser = String(delistValues[d][0] || '').toLowerCase().trim();
         var dSheet = String(delistValues[d][1] || '').trim();
         var dStatus = String(delistValues[d][3] || 'active').toLowerCase().trim() || 'active';
+        var dOwnerHash = String(delistValues[d][4] || '').trim();
         var dEmail = String(delistValues[d][5] || '').trim();
         if (dSheet === sheetId) {
           if (dStatus === 'suspended') {
             return jsonResponse({ ok: false, error: 'This listing is suspended by the administrator and cannot be self-deleted.' });
           }
-          delistSheet.deleteRow(d + 1);
+          var sheetDeleted = deleteOwnerSheet_(sheetId, accessToken);
+          delistSheet.getRange(d + 1, 1, 1, 6).setValues([[dUser, '', new Date().toISOString(), 'delisted', dOwnerHash, dEmail]]);
           scheduleRegistrySync(true);
           sendPortalEmail_(
             dEmail,
             'Pharmacy listing delisted / फ़ार्मेसी लिस्टिंग हटाई गई: ' + dUser,
             'English:\n' +
-              'Your pharmacy listing "' + dUser + '" has been removed from the public portal.\n' +
-              'Your public link will stop working within 1-2 minutes. Your Google Sheet remains safely in your Drive.\n\n' +
+              'Your pharmacy listing "' + dUser + '" has been marked as DELISTED on the portal.\n' +
+              'Your public link will stop working within 1-2 minutes, and your Google Sheet has been ' +
+              (sheetDeleted ? 'deleted from your Drive.' : 'marked for removal.') + '\n\n' +
               'हिन्दी:\n' +
-              'आपकी फ़ार्मेसी लिस्टिंग "' + dUser + '" पब्लिक पोर्टल से हटा दी गई है।\n' +
-              'आपका पब्लिक लिंक 1-2 मिनट में बंद हो जाएगा। आपकी Google Sheet आपके Drive में सुरक्षित है।'
+              'आपकी फ़ार्मेसी लिस्टिंग "' + dUser + '" पोर्टल पर DELISTED कर दी गई है।\n' +
+              'आपका पब्लिक लिंक 1-2 मिनट में बंद हो जाएगा और आपकी Google Sheet ' +
+              (sheetDeleted ? 'आपके Drive से हटा दी गई है।' : 'हटाने के लिए चिह्नित की गई है।')
           );
-          return jsonResponse({ ok: true, delisted: true, username: dUser });
+          return jsonResponse({ ok: true, delisted: true, username: dUser, status: 'delisted', sheetDeleted: sheetDeleted });
         }
       }
       return jsonResponse({ ok: false, error: 'No active listing found for this pharmacy.' });
@@ -259,21 +263,22 @@ function doPost(e) {
         // Allow same Google account to reclaim its username after deleting/replacing its Sheet
         if (callerOwnerHash && existingOwnerHash && callerOwnerHash === existingOwnerHash) {
           var reclaimedEmail = callerEmail || existingEmail;
-          sheet.getRange(i + 1, 1, 1, 6).setValues([[username, sheetId, new Date().toISOString(), existingStatus, callerOwnerHash, reclaimedEmail]]);
+          var reclaimedStatus = existingStatus === 'delisted' ? 'active' : existingStatus;
+          sheet.getRange(i + 1, 1, 1, 6).setValues([[username, sheetId, new Date().toISOString(), reclaimedStatus, callerOwnerHash, reclaimedEmail]]);
           scheduleRegistrySync(true);
           sendPortalEmail_(
             reclaimedEmail,
             'Pharmacy link reclaimed / फ़ार्मेसी लिंक पुनः सक्रिय: ' + username,
             'English:\n' +
               'Your pharmacy link "' + username + '" is now linked to your new Google Sheet.\n' +
-              'Status: ' + existingStatus.toUpperCase() + '\n' +
+              'Status: ' + reclaimedStatus.toUpperCase() + '\n' +
               'Updates go live within 1-2 minutes.\n\n' +
               'हिन्दी:\n' +
               'आपका फ़ार्मेसी लिंक "' + username + '" अब आपकी नई Google Sheet से जुड़ गया है।\n' +
-              'स्थिति: ' + existingStatus.toUpperCase() + '\n' +
+              'स्थिति: ' + reclaimedStatus.toUpperCase() + '\n' +
               'अपडेट 1-2 मिनट में लाइव हो जाएंगे।'
           );
-          return jsonResponse({ ok: true, username: username, status: existingStatus, reclaimed: true });
+          return jsonResponse({ ok: true, username: username, status: reclaimedStatus, reclaimed: true });
         }
         return jsonResponse({ ok: false, error: 'That name is already taken. Try another one.' });
       }
@@ -338,6 +343,21 @@ function verifySheetOwnership(sheetId, accessToken) {
     file.capabilities &&
     file.capabilities.canEdit === true
   );
+}
+
+function deleteOwnerSheet_(sheetId, accessToken) {
+  try {
+    var url = 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(sheetId);
+    var res = UrlFetchApp.fetch(url, {
+      method: 'delete',
+      headers: { Authorization: 'Bearer ' + accessToken },
+      muteHttpExceptions: true,
+    });
+    var code = res.getResponseCode();
+    return code === 204 || code === 200 || code === 404;
+  } catch (err) {
+    return false;
+  }
 }
 
 function getCallerIdentity_(accessToken) {

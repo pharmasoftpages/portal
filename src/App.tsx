@@ -530,7 +530,7 @@ export default function App() {
     if (!current) return;
     if (
       !window.confirm(
-        `Remove "${current}" from the public portal? Your public link will stop working within 1–2 minutes. Your Google Sheet will stay safely in your Drive.`,
+        `Delist "${current}" from the public portal? Your public link will stop working within 1–2 minutes, your status will be marked as delisted, and your Google Sheet will be permanently deleted from your Drive.`,
       )
     ) {
       return;
@@ -546,12 +546,24 @@ export default function App() {
     setLinkPublishState('idle');
     setClaimedUsername('');
     setOwnerStatus('active');
+    setSheetId('');
+    setInfo({ ...EMPTY_PHARMACY });
+    setStock([]);
+    setDirty(false);
+    setSharingWarning(false);
+    clearAuthSession();
+    setAccessToken('');
+    setTokenExpiresAt(0);
     try {
       localStorage.removeItem(USERNAME_STORAGE_KEY);
     } catch {
       // ignore
     }
-    setNotice('Your listing has been delisted. Your public link will stop working within 1–2 minutes.');
+    setNotice(
+      result.sheetDeleted === false
+        ? 'Your listing has been marked as delisted. Please delete your Google Sheet manually from Drive if it still appears.'
+        : 'Your listing has been marked as delisted and your Google Sheet has been deleted. Your public link will stop working within 1–2 minutes.',
+    );
   }
 
   function updateInfo<K extends keyof PharmacyInfo>(key: K, value: PharmacyInfo[K]) {

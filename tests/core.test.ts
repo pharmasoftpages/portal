@@ -157,6 +157,7 @@ assert.equal(normalizeStatus('overdue'), 'overdue');
 assert.equal(normalizeStatus('due'), 'overdue');
 assert.equal(normalizeStatus('suspended'), 'suspended');
 assert.equal(normalizeStatus('reset'), 'reset');
+assert.equal(normalizeStatus('delisted'), 'delisted');
 assert.equal(normalizeStatus(''), 'active');
 assert.equal(maskValue('UP-LKO-2024-11982'), 'UP••••••••82');
 
@@ -185,6 +186,12 @@ assert.equal(resetPerms.publicVisible, false);
 assert.equal(resetPerms.canSave, false);
 assert.equal(resetPerms.requiresReset, true);
 
+const delistedPerms = getStatusPermissions('delisted');
+assert.equal(delistedPerms.publicVisible, false);
+assert.equal(delistedPerms.canSave, false);
+assert.equal(delistedPerms.blurPhoto, true);
+assert.equal(delistedPerms.maskSensitiveFields, true);
+
 // 14. Static registry sharding & lookup (zero gviz hits when static mode is on)
 assert.equal(getRegistryShardKey('jyotipharma'), 'jy');
 assert.equal(getRegistryShardKey('a'), 'a_');
@@ -196,12 +203,14 @@ const registryGviz = stripGvizJsonp(
     {"c":[{"v":"jyotipharma"},{"v":"1S0ZJHUc-umuuL9_pPePpGDKLmaThr4zMnzO118--ai4"},{"v":"2026-12-25"},{"v":"active"}]},
     {"c":[{"v":"sharma-meds"},{"v":"1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms"},{"v":"2026-12-25"},{"v":"overdue"}]},
     {"c":[{"v":"bad"},{"v":""},{"v":"2026-12-25"},{"v":"active"}]},
-    {"c":[{"v":"deleted-shop"},{"v":"1XxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms"},{"v":"2026-12-25"},{"v":"reset"}]}
+    {"c":[{"v":"deleted-shop"},{"v":"1XxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms"},{"v":"2026-12-25"},{"v":"reset"}]},
+    {"c":[{"v":"gone-shop"},{"v":"1YxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms"},{"v":"2026-12-25"},{"v":"delisted"}]}
   ]}});`,
 );
 const parsedEntries = parseRegistryEntriesFromGviz(registryGviz);
-assert.equal(parsedEntries.length, 3);
+assert.equal(parsedEntries.length, 4);
 const shards = buildRegistryShards(parsedEntries);
+assert.equal(shards.go, undefined, 'Delisted entries must not be exported to static shards');
 assert.deepEqual(shards.jy, {
   jyotipharma: { s: '1S0ZJHUc-umuuL9_pPePpGDKLmaThr4zMnzO118--ai4' },
 });

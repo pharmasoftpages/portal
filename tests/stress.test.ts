@@ -126,6 +126,7 @@ async function stressTestAppsScriptDebounce(): Promise<void> {
   let nextTriggerId = 1;
   const activeTriggers: Array<{ id: number; handler: string; kind: string; afterMs?: number }> = [];
   const githubDispatches: Array<{ url: string; payload: string }> = [];
+  const deletedSheetIds: string[] = [];
   const sentEmails: Array<{ to: string; subject: string; body: string }> = [];
   let remainingEmailQuota = 100;
   const rows: string[][] = [['username', 'sheetId', 'createdAt', 'status', 'ownerHash', 'ownerEmail']];
@@ -235,12 +236,17 @@ async function stressTestAppsScriptDebounce(): Promise<void> {
           };
         }
         if (url.includes('googleapis.com/drive/v3/files/')) {
+          const targetId = decodeURIComponent(url.split('/files/')[1].split('?')[0]);
+          if (opts?.method === 'delete') {
+            deletedSheetIds.push(targetId);
+            return { getResponseCode: () => 204, getContentText: () => '' };
+          }
           const valid = url.includes('VALID_SHEET_ID_');
           return {
             getResponseCode: () => (valid ? 200 : 403),
             getContentText: () =>
               JSON.stringify({
-                id: valid ? decodeURIComponent(url.split('/files/')[1].split('?')[0]) : 'bad',
+                id: valid ? targetId : 'bad',
                 name: 'UPFSDA_Pharmacy_Portal',
                 trashed: false,
                 capabilities: { canEdit: valid },
@@ -496,11 +502,50 @@ async function stressTestAppsScriptDebounce(): Promise<void> {
   );
   assert.equal(okDelist.ok, true);
   assert.equal(okDelist.delisted, true);
+  assert.equal(okDelist.status, 'delisted');
+  assert.equal(okDelist.sheetDeleted, true);
   assert.equal(okDelist.username, 'reclaim-meds');
-  assert.equal(rows.some((r) => r[0] === 'reclaim-meds'), false);
+  assert.ok(deletedSheetIds.includes('VALID_SHEET_ID_NEW_A'));
+  const delistedRow = rows.find((r) => r[0] === 'reclaim-meds');
+  assert.ok(delistedRow, 'Registry row must be retained with status=delisted');
+  assert.equal(delistedRow[1], '', 'Delisted row sheetId must be cleared');
+  assert.equal(delistedRow[3], 'delisted', 'Delisted row status must be delisted');
+  assert.match(delistedRow[4], /^[a-f0-9]{64}$/, 'ownerHash must remain for audit/reclaim');
   assert.equal(sentEmails.length, delistEmailsBefore + 1);
   assert.match(sentEmails[sentEmails.length - 1].body, /English:/);
   assert.match(sentEmails[sentEmails.length - 1].body, /हिन्दी:/);
+  assert.equal(sentEmails[sentEmails.length - 1].body.includes('remains safely in your Drive'), false);
+
+  // Other owner still cannot hijack delisted username; original owner can reclaim and become active again
+  const hijackDelisted = JSON.parse(
+    fn.doPost({
+      postData: {
+        contents: JSON.stringify({
+          username: 'reclaim-meds',
+          sheetId: 'VALID_SHEET_ID_HIJACK',
+          accessToken: 'token-owner-b',
+        }),
+      },
+    }),
+  );
+  assert.equal(hijackDelisted.ok, false);
+
+  const reclaimAfterDelist = JSON.parse(
+    fn.doPost({
+      postData: {
+        contents: JSON.stringify({
+          username: 'reclaim-meds',
+          sheetId: 'VALID_SHEET_ID_REBORN_A',
+          accessToken: 'token-owner-a',
+        }),
+      },
+    }),
+  );
+  assert.equal(reclaimAfterDelist.ok, true);
+  assert.equal(reclaimAfterDelist.reclaimed, true);
+  assert.equal(reclaimAfterDelist.status, 'active');
+  assert.equal(delistedRow[1], 'VALID_SHEET_ID_REBORN_A');
+  assert.equal(delistedRow[3], 'active');
 
   console.log(
     `[STRESS 2/2] Apps Script debounce, reclaim & delist: 20 spoofed POSTs -> 0 triggers | ` +

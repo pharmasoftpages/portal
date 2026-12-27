@@ -6,7 +6,7 @@ export const REGISTRY_WEBAPP_URL = (env.VITE_REGISTRY_WEBAPP_URL ?? '').trim();
 export const STATIC_REGISTRY_ENABLED = (env.VITE_STATIC_REGISTRY ?? '').trim() === '1';
 export const REGISTRY_TAB = 'Registry';
 
-export type PharmacyStatus = 'active' | 'overdue' | 'suspended' | 'reset';
+export type PharmacyStatus = 'active' | 'overdue' | 'suspended' | 'reset' | 'delisted';
 
 export interface RegistryEntry {
   username: string;
@@ -33,6 +33,7 @@ export interface StatusPermissions {
 
 export function normalizeStatus(raw: string | undefined | null): PharmacyStatus {
   const val = String(raw ?? '').trim().toLowerCase();
+  if (val === 'delisted') return 'delisted';
   if (val === 'reset') return 'reset';
   if (val === 'overdue' || val === 'due' || val === 'pending') return 'overdue';
   if (val === 'suspended' || val === 'blocked' || val === 'inactive' || val === 'paused') return 'suspended';
@@ -60,6 +61,16 @@ export function getStatusPermissions(status: PharmacyStatus): StatusPermissions 
         requiresReset: false,
         publicMessage: 'This pharmacy listing is temporarily suspended.',
         ownerMessage: 'Your listing is currently suspended. Updates are disabled until reactivated.',
+      };
+    case 'delisted':
+      return {
+        publicVisible: false,
+        blurPhoto: true,
+        maskSensitiveFields: true,
+        canSave: false,
+        requiresReset: false,
+        publicMessage: 'This pharmacy listing has been delisted.',
+        ownerMessage: 'This listing has been delisted.',
       };
     case 'reset':
       return {
@@ -165,10 +176,10 @@ export function buildRegistryShards(entries: RegistryEntry[]): Record<string, Re
   for (const entry of entries) {
     const u = normalizeUsername(entry.username);
     const id = entry.sheetId.trim();
-    if (!isValidUsername(u) || !id) continue;
+    const status = normalizeStatus(entry.status);
+    if (!isValidUsername(u) || !id || status === 'delisted') continue;
     const key = getRegistryShardKey(u);
     if (!shards[key]) shards[key] = {};
-    const status = normalizeStatus(entry.status);
     const record: RegistryShardEntry = status === 'active' ? { s: id } : { s: id, st: status };
     shards[key][u] = record;
   }
@@ -292,7 +303,7 @@ export async function delistListing(
   sheetId: string,
   accessToken: string,
   webAppUrl = REGISTRY_WEBAPP_URL,
-): Promise<{ ok: true; username: string } | { ok: false; message: string }> {
+): Promise<{ ok: true; username: string; sheetDeleted?: boolean } | { ok: false; message: string }> {
   if (!accessToken) {
     return { ok: false, message: 'Please sign in with Google again before delisting.' };
   }
@@ -308,11 +319,16 @@ export async function delistListing(
     if (res.status === 429) {
       return { ok: false, message: 'Service is busy right now. Please try again in a minute.' };
     }
-    const data = (await res.json()) as { ok?: boolean; error?: string; username?: string };
+    const data = (await res.json()) as {
+      ok?: boolean;
+      error?: string;
+      username?: string;
+      sheetDeleted?: boolean;
+    };
     if (!data.ok) {
       return { ok: false, message: data.error || 'Could not delist your listing right now.' };
     }
-    return { ok: true, username: data.username ?? '' };
+    return { ok: true, username: data.username ?? '', sheetDeleted: data.sheetDeleted };
   } catch {
     return { ok: false, message: 'Could not delist your listing right now. Please try again later.' };
   }
