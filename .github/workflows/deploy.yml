@@ -36,6 +36,7 @@ jobs:
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
           VITE_REGISTRY_SHEET_ID: ${{ vars.VITE_REGISTRY_SHEET_ID }}
           VITE_REGISTRY_WEBAPP_URL: ${{ vars.VITE_REGISTRY_WEBAPP_URL }}
+          VITE_WA_WEBHOOK_URL: ${{ vars.VITE_WA_WEBHOOK_URL }}
           VITE_CONTACT_WHATSAPP: ${{ vars.VITE_CONTACT_WHATSAPP || '916307184510' }}
           VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL || 'pharmasoftpages@gmail.com' }}
           VITE_STATIC_REGISTRY: '1'
