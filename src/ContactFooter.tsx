@@ -23,11 +23,7 @@ export function ContactFooter(props: Props) {
     <footer class="lp-footer no-print" style={{ 'margin-top': '24px' }}>
       <div class="lp-wrap lp-footer-grid">
         <div>
-          <div class="lp-brand lp-brand-foot">
-            <span class="lp-mark" aria-hidden="true">Rx</span>
-            <span class="lp-brand-name">PharmaSoft Pages</span>
-          </div>
-          <p class="lp-footer-desc">{t().desc}</p>
+          <p class="lp-footer-desc" style={{ margin: '0' }}>{t().desc}</p>
         </div>
 
         <div>

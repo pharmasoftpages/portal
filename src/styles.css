@@ -1513,9 +1513,27 @@ th {
 
 /* Footer */
 .lp-footer {
+  --lp-band-bg: #102a27;
+  --lp-band-ink: #f3f7f6;
+  --lp-band-muted: #b6cbc7;
+  --lp-band-border: rgba(255, 255, 255, 0.14);
   background: var(--lp-band-bg);
   color: var(--lp-band-ink);
-  padding: 52px 0 26px;
+  padding: 52px 24px 26px;
+}
+
+:root[data-theme='dark'] .lp-footer {
+  --lp-band-bg: #071916;
+  --lp-band-ink: #ebf2f0;
+  --lp-band-muted: #9ab0aa;
+  --lp-band-border: rgba(255, 255, 255, 0.12);
+}
+
+.app-shell .lp-footer,
+.page .lp-footer {
+  border-radius: 14px;
+  border: 1px solid var(--lp-band-border);
+  padding: 36px 28px 22px;
 }
 
 .lp-footer-grid {
