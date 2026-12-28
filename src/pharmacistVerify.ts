@@ -16,7 +16,7 @@ export type VerifyMatchResult =
 
 export const DEFAULT_VERIFY_TTL_MS = 15 * 60 * 1000; // 15 minutes
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const CODE_REGEX = /\b(VERIFY-[A-Z0-9]{6})\b/i;
+const CODE_REGEX = /\b(VERIFY-(?:[0-9A-Z]{4,12}-[0-9A-F]{10}|[A-Z0-9]{6}))\b/i;
 
 /**
  * Normalizes an Indian mobile number to WhatsApp E.164 digits without '+' (91XXXXXXXXXX).

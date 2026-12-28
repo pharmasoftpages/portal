@@ -3,26 +3,32 @@ import {
   buildWhatsAppVerifyUrl,
   DEFAULT_VERIFY_TTL_MS,
   extractVerifyCode,
-  generateVerifyCode,
   normalizeIndianMobile,
-  verifyInboundWhatsAppMatch,
-  type VerificationRecord,
 } from '../src/pharmacistVerify.ts';
 
-export interface KVStore {
-  get(key: string): Promise<string | null>;
-  put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>;
+export interface D1PreparedStatementLike {
+  bind(...values: unknown[]): D1PreparedStatementLike;
+  first<T = Record<string, unknown>>(): Promise<T | null>;
+  run(): Promise<{ success?: boolean }>;
+}
+
+export interface D1DatabaseLike {
+  prepare(query: string): D1PreparedStatementLike;
 }
 
 export interface WebhookEnv {
-  VERIFY_KV: KVStore;
+  VERIFY_DB: D1DatabaseLike;
   META_VERIFY_TOKEN: string;
   WA_BUSINESS_NUMBER: string;
+  HMAC_SECRET: string;
   META_APP_SECRET?: string;
   WHATSAPP_ACCESS_TOKEN?: string;
   WHATSAPP_PHONE_NUMBER_ID?: string;
   ALLOWED_ORIGIN?: string;
 }
+
+const STATELESS_CODE_REGEX = /^VERIFY-([0-9A-Z]{4,12})-([0-9A-F]{10})$/;
+const VERIFIED_RETENTION_MS = 24 * 60 * 60 * 1000; // keep verified status 24h for UI confirmation
 
 function corsHeaders(env: WebhookEnv): Record<string, string> {
   return {
@@ -39,9 +45,16 @@ function json(data: unknown, status: number, env: WebhookEnv): Response {
   });
 }
 
-async function verifyMetaSignature(rawBody: string, header: string | null, secret: string): Promise<boolean> {
-  if (!header || !header.startsWith('sha256=')) return false;
-  const expectedHex = header.slice('sha256='.length).trim().toLowerCase();
+function constantTimeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+async function hmacSha256Hex(secret: string, message: string): Promise<string> {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     'raw',
@@ -50,16 +63,63 @@ async function verifyMetaSignature(rawBody: string, header: string | null, secre
     false,
     ['sign'],
   );
-  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(rawBody));
-  const actualHex = Array.from(new Uint8Array(sig))
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+  return Array.from(new Uint8Array(sig))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
-  if (actualHex.length !== expectedHex.length) return false;
-  let diff = 0;
-  for (let i = 0; i < actualHex.length; i++) {
-    diff |= actualHex.charCodeAt(i) ^ expectedHex.charCodeAt(i);
+}
+
+async function verifyMetaSignature(rawBody: string, header: string | null, secret: string): Promise<boolean> {
+  if (!header || !header.startsWith('sha256=')) return false;
+  const expectedHex = header.slice('sha256='.length).trim().toLowerCase();
+  const actualHex = await hmacSha256Hex(secret, rawBody);
+  return constantTimeEqual(actualHex, expectedHex);
+}
+
+export async function generateStatelessCode(
+  secret: string,
+  phone: string,
+  nowMs: number,
+  ttlMs = DEFAULT_VERIFY_TTL_MS,
+): Promise<{ code: string; expiresAt: number }> {
+  const expSeconds = Math.floor((nowMs + ttlMs) / 1000);
+  const expBase36 = expSeconds.toString(36).toUpperCase();
+  const sig = (await hmacSha256Hex(secret, `${phone}:${expBase36}`)).slice(0, 10).toUpperCase();
+  return {
+    code: `VERIFY-${expBase36}-${sig}`,
+    expiresAt: expSeconds * 1000,
+  };
+}
+
+export function parseStatelessCode(code: string): { code: string; expBase36: string; sig: string; expiresAt: number } | null {
+  const upper = String(code ?? '').trim().toUpperCase();
+  const match = upper.match(STATELESS_CODE_REGEX);
+  if (!match) return null;
+  const [, expBase36, sig] = match;
+  const expSeconds = parseInt(expBase36, 36);
+  if (!Number.isFinite(expSeconds) || expSeconds <= 0) return null;
+  return { code: upper, expBase36, sig, expiresAt: expSeconds * 1000 };
+}
+
+export async function verifyStatelessCodeForPhone(
+  secret: string,
+  code: string,
+  senderPhoneRaw: string,
+  nowMs: number,
+): Promise<
+  | { ok: true; code: string; phone: string; expiresAt: number }
+  | { ok: false; reason: 'invalid_format' | 'expired' | 'invalid_phone' | 'signature_mismatch' }
+> {
+  const parsed = parseStatelessCode(code);
+  if (!parsed) return { ok: false, reason: 'invalid_format' };
+  if (nowMs > parsed.expiresAt) return { ok: false, reason: 'expired' };
+  const phone = normalizeIndianMobile(senderPhoneRaw);
+  if (!phone) return { ok: false, reason: 'invalid_phone' };
+  const expectedSig = (await hmacSha256Hex(secret, `${phone}:${parsed.expBase36}`)).slice(0, 10).toUpperCase();
+  if (!constantTimeEqual(parsed.sig, expectedSig)) {
+    return { ok: false, reason: 'signature_mismatch' };
   }
-  return diff === 0;
+  return { ok: true, code: parsed.code, phone, expiresAt: parsed.expiresAt };
 }
 
 async function sendOptionalReply(env: WebhookEnv, to: string, body: string): Promise<boolean> {
@@ -92,6 +152,7 @@ interface MetaWebhookPayload {
     changes?: Array<{
       value?: {
         messages?: Array<{
+          id?: string;
           from?: string;
           type?: string;
           text?: { body?: string };
@@ -124,8 +185,11 @@ export async function handleWebhookRequest(
     return new Response('Forbidden', { status: 403 });
   }
 
-  // Step 2: Owner requests a new verification code & wa.me link
+  // Step 2: Stateless HMAC code generation — 0 D1 writes, 0 D1 reads!
   if (url.pathname === '/api/verify/start' && request.method === 'POST') {
+    if (!env.HMAC_SECRET) {
+      return json({ ok: false, error: 'Verification secret not configured.' }, 500, env);
+    }
     let body: { pharmacistPhone?: string; pharmacyName?: string } = {};
     try {
       body = (await request.json()) as { pharmacistPhone?: string; pharmacyName?: string };
@@ -137,42 +201,26 @@ export async function handleWebhookRequest(
       return json({ ok: false, error: 'Enter a valid 10-digit Indian mobile number.' }, 400, env);
     }
     const pharmacyName = String(body.pharmacyName ?? '').trim().slice(0, 100);
-    const code = generateVerifyCode();
-    const record: VerificationRecord = {
-      code,
-      phone,
-      pharmacyName,
-      status: 'pending',
-      createdAt: nowMs,
-      expiresAt: nowMs + DEFAULT_VERIFY_TTL_MS,
-    };
-    await env.VERIFY_KV.put(`code:${code}`, JSON.stringify(record), {
-      expirationTtl: Math.ceil(DEFAULT_VERIFY_TTL_MS / 1000) + 300,
-    });
+    const { code, expiresAt } = await generateStatelessCode(env.HMAC_SECRET, phone, nowMs);
     const waVerifyUrl = buildWhatsAppVerifyUrl(env.WA_BUSINESS_NUMBER, code);
     const waShareUrl = buildWhatsAppShareUrl(phone, pharmacyName, waVerifyUrl);
-    return json(
-      { ok: true, code, waVerifyUrl, waShareUrl, expiresAt: record.expiresAt },
-      200,
-      env,
-    );
+    return json({ ok: true, code, waVerifyUrl, waShareUrl, expiresAt }, 200, env);
   }
 
-  // Step 3: Frontend polls status without exposing the pharmacist's phone number
+  // Step 3: Poll D1 for verified status (no phone number stored or returned)
   if (url.pathname === '/api/verify/status' && request.method === 'GET') {
-    const code = extractVerifyCode(url.searchParams.get('code') ?? '');
-    if (!code) {
+    const extracted = extractVerifyCode(url.searchParams.get('code') ?? '');
+    const parsed = extracted ? parseStatelessCode(extracted) : null;
+    if (!parsed) {
       return json({ status: 'not_found' }, 200, env);
     }
-    const raw = await env.VERIFY_KV.get(`code:${code}`);
-    if (!raw) {
-      return json({ status: 'not_found' }, 200, env);
+    const row = await env.VERIFY_DB.prepare('SELECT verified_at FROM verified_codes WHERE code = ?')
+      .bind(parsed.code)
+      .first<{ verified_at: number }>();
+    if (row && typeof row.verified_at === 'number') {
+      return json({ status: 'verified', verifiedAt: row.verified_at }, 200, env);
     }
-    const record = JSON.parse(raw) as VerificationRecord;
-    if (record.status === 'verified') {
-      return json({ status: 'verified', verifiedAt: record.verifiedAt }, 200, env);
-    }
-    if (nowMs > record.expiresAt) {
+    if (nowMs > parsed.expiresAt) {
       return json({ status: 'expired' }, 200, env);
     }
     return json({ status: 'pending' }, 200, env);
@@ -180,6 +228,9 @@ export async function handleWebhookRequest(
 
   // Step 4: Meta forwards inbound WhatsApp messages here ($0 inbound)
   if (url.pathname === '/webhook' && request.method === 'POST') {
+    if (!env.HMAC_SECRET) {
+      return new Response('Server misconfigured', { status: 500 });
+    }
     const rawBody = await request.text();
     if (env.META_APP_SECRET) {
       const validSig = await verifyMetaSignature(
@@ -204,21 +255,31 @@ export async function handleWebhookRequest(
 
     for (const msg of messages) {
       if (msg.type !== 'text' || !msg.from || !msg.text?.body) continue;
-      const code = extractVerifyCode(msg.text.body);
-      if (!code) continue;
-      const raw = await env.VERIFY_KV.get(`code:${code}`);
-      const record = raw ? (JSON.parse(raw) as VerificationRecord) : null;
-      const result = verifyInboundWhatsAppMatch(record, msg.from, msg.text.body, nowMs);
-      if (result.ok) {
-        await env.VERIFY_KV.put(`code:${code}`, JSON.stringify(result.record), {
-          expirationTtl: 86400, // keep verified status for 24h so UI can confirm
-        });
+      const extracted = extractVerifyCode(msg.text.body);
+      if (!extracted) continue;
+      const check = await verifyStatelessCodeForPhone(env.HMAC_SECRET, extracted, msg.from, nowMs);
+      if (check.ok) {
+        // Atomic replay-safe insert (PRIMARY KEY on code). Propagate DB errors (500) so Meta retries.
+        await env.VERIFY_DB.prepare(
+          'INSERT OR IGNORE INTO verified_codes (code, verified_at, expires_at, message_id) VALUES (?, ?, ?, ?)',
+        )
+          .bind(check.code, nowMs, nowMs + VERIFIED_RETENTION_MS, msg.id ?? null)
+          .run();
+
+        // Opportunistic cleanup of expired rows (~1% of verified inserts)
+        if (nowMs % 100 === 0) {
+          await env.VERIFY_DB.prepare('DELETE FROM verified_codes WHERE expires_at < ?')
+            .bind(nowMs)
+            .run()
+            .catch(() => {});
+        }
+
         await fetchReply(
           env,
-          result.record.phone,
-          `Verified for ${result.record.pharmacyName || 'pharmacy'}. You can close WhatsApp now.`,
+          check.phone,
+          'Verified. You can close WhatsApp and return to the pharmacy portal.',
         );
-      } else if (result.reason === 'phone_mismatch') {
+      } else if (check.reason === 'signature_mismatch') {
         await fetchReply(
           env,
           msg.from,
@@ -227,7 +288,6 @@ export async function handleWebhookRequest(
       }
     }
 
-    // Always return 200 quickly so Meta does not retry-storm the webhook
     return new Response('EVENT_RECEIVED', { status: 200 });
   }
 

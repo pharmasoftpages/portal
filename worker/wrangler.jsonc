@@ -3,10 +3,11 @@
   "name": "upfsda-whatsapp-webhook",
   "main": "whatsapp-webhook.ts",
   "compatibility_date": "2026-12-01",
-  "kv_namespaces": [
+  "d1_databases": [
     {
-      "binding": "VERIFY_KV",
-      "id": "6236a5304f044544b6941127d320f024"
+      "binding": "VERIFY_DB",
+      "database_name": "upfsda-verify-db",
+      "database_id": "146320c3-8e6d-4126-b310-02dea791f38f"
     }
   ],
   "vars": {
