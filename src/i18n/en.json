@@ -1,10 +1,11 @@
 {
   "brand": "UP Pharmacy Directory",
   "nav": {
-    "circular": "Order Details",
+    "order": "The Order",
     "checklist": "Checklist",
-    "who": "Who Needs It",
-    "steps": "How It Works",
+    "qr": "Counter QR",
+    "stock": "Stock Updates",
+    "compare": "Compare",
     "faq": "FAQ",
     "cta": "Create Page",
     "ctaBusy": "Signing in…",
@@ -28,8 +29,12 @@
     "ctaBusy": "Opening Sign-In…",
     "existing": "Already registered?",
     "signIn": "Sign in",
-    "helpPrefix": "Need help?",
-    "whatsapp": "WhatsApp support"
+    "helpPrefix": "Questions?",
+    "whatsapp": "WhatsApp support",
+    "legalPrefix": "By continuing you agree to our",
+    "termsLink": "Terms",
+    "and": "and",
+    "privacyLink": "Privacy Policy"
   },
   "preview": {
     "badge": "LIVE PREVIEW",
@@ -58,19 +63,41 @@
     "items": [
       { "label": "Legal Basis", "value": "Drugs & Cosmetics Act, 1940" },
       { "label": "Pricing Rule", "value": "DPCO-2013 (Para 25)" },
+      { "label": "Coverage", "value": "All 75 UP districts" },
       { "label": "Update Cycle", "value": "At least once every week" },
-      { "label": "Display Format", "value": "Webpage + Counter QR Poster" }
+      { "label": "Billing Exports", "value": "Marg, Busy, Tally, GoFrugal" },
+      { "label": "Languages", "value": "English & Hindi" },
+      { "label": "Counter Display", "value": "Print-ready A4 / A5 QR" },
+      { "label": "Support", "value": "Direct WhatsApp & email" }
     ]
+  },
+  "order": {
+    "kicker": "THE RULE, IN SHORT",
+    "title": "What is the UPFSDA pharmacy website order?",
+    "sub": "Under the UPFSDA circular, every licensed retail and hospital pharmacy in Uttar Pradesh must maintain a public webpage showing licence details, appointed pharmacist (with photo and registration number), premises address, and weekly stock — with the webpage URL and a scannable QR code displayed at the billing counter.",
+    "facts": [
+      { "label": "WHO", "value": "Every retail & hospital pharmacy in Uttar Pradesh" },
+      { "label": "IN FORCE", "value": "From 1 November 2026 (Order dated 1 Oct 2026; follow-up 20 Nov 2026)" },
+      { "label": "WHERE", "value": "All 75 districts across Uttar Pradesh" },
+      { "label": "CIRCULAR NO.", "value": "FSDA/IC/2026-27/838 & Drug/5846/3586" }
+    ],
+    "notTitle": "What the order does NOT ask for",
+    "notItems": [
+      "Ordinary retail chemists do not have to publish purchase rates (PTR). Only hospital and in-patient pharmacies must list PTR alongside consumer rate (PTC).",
+      "You do not have to sell medicines online. A clear public display page is enough — no shopping cart, payment gateway, or delivery needed.",
+      "No single government portal or approved vendor is mandated. Confirm specific wording with your district drug inspector or chemist association."
+    ],
+    "pdfLabel": "Read the official circular (PDF)"
   },
   "who": {
     "kicker": "APPLICABILITY",
     "title": "Who must display this webpage & QR?",
-    "sub": "Any licensed outlet selling medicines in Uttar Pradesh under the UPFSDA circulars should keep these details publicly accessible at the counter.",
+    "sub": "Any licensed outlet dispensing medicines in Uttar Pradesh should keep these details publicly accessible right at the counter.",
     "cards": [
       {
         "tag": "FORM 20 / 21",
         "title": "Retail Medical Stores",
-        "desc": "Standalone chemist shops must display licence details, pharmacist photo & registration, selling price (PTC), and weekly availability."
+        "desc": "Standalone chemist shops must display licence details, pharmacist photo & registration, selling price (PTC), and weekly stock availability."
       },
       {
         "tag": "PTR + PTC MANDATORY",
@@ -78,16 +105,16 @@
         "desc": "Pharmacies inside nursing homes, clinics, and hospitals must clearly publish both purchase rate (PTR) and consumer rate (PTC)."
       },
       {
-        "tag": "MULTI-BRANCH",
-        "title": "Chains & Dispensaries",
-        "desc": "Every outlet holds its own drug licence and appointed pharmacist. Create a separate counter page and QR code for each location."
+        "tag": "SEPARATE PER OUTLET",
+        "title": "Multi-Branch Stores & Dispensaries",
+        "desc": "Each outlet carries its own drug licence and appointed pharmacist. Create a separate counter page and QR code for every location."
       }
     ]
   },
   "checklist": {
     "kicker": "INSPECTION CHECKLIST",
     "title": "Everything a Drug Inspector expects to see",
-    "sub": "All six requirements from the circular, laid out clearly for customers and inspectors on mobile.",
+    "sub": "All six items from the circular, arranged cleanly for customers and inspectors on mobile.",
     "items": [
       {
         "num": "01",
@@ -97,7 +124,7 @@
       {
         "num": "02",
         "title": "Licensee & Premises Address",
-        "desc": "Owner / licensee name along with the full licensed shop address matching your official record."
+        "desc": "Owner / licensee name along with the full licensed shop address matching your official certificate."
       },
       {
         "num": "03",
@@ -112,7 +139,7 @@
       {
         "num": "05",
         "title": "PTR, PTC & Stock Availability",
-        "desc": "Transparent purchase rate (PTR), selling rate (PTC), and live stock status updated every week."
+        "desc": "Transparent purchase rate (PTR for hospitals), selling rate (PTC), and stock status updated weekly."
       },
       {
         "num": "06",
@@ -121,88 +148,163 @@
       }
     ]
   },
-  "why": {
-    "kicker": "WHY CHEMISTS CHOOSE THIS",
-    "title": "Practical compliance — simple setup, full control",
-    "sub": "Keep your licence details, pharmacist record, and weekly stock list accurate and easy to inspect from any phone.",
-    "stats": [
-      { "value": "5 min", "label": "Initial page setup" },
-      { "value": "2 min", "label": "Weekly stock refresh" },
-      { "value": "24/7", "label": "Instant QR mobile access" },
-      { "value": "Direct", "label": "WhatsApp & email support" }
+  "qr": {
+    "kicker": "COUNTER DISPLAY",
+    "title": "Printable counter QR poster, ready in one click",
+    "sub": "Place a clear, scannable QR card at your billing counter so customers and Drug Inspectors can open your page instantly from any phone camera.",
+    "cardHead": "UPFSDA COMPLIANCE PORTAL",
+    "cardTitle": "Aarogya Medical Store",
+    "cardLic": "Licence: UP-LKO-2026-44120",
+    "cardScan": "Scan to view licence, pharmacist & weekly stock",
+    "specs": [
+      { "title": "Print-ready A4 / A5 layout", "desc": "Print straight from your browser or save as PDF for framing at your counter." },
+      { "title": "High-contrast PNG download", "desc": "Drop your QR image directly into counter stickers, wall posters, or WhatsApp status." },
+      { "title": "Direct link printed underneath", "desc": "Shows your full webpage URL alongside the QR code as required by the circular." },
+      { "title": "No app required to scan", "desc": "Works with every standard Android and iPhone camera app." }
+    ]
+  },
+  "stock": {
+    "kicker": "WEEKLY STOCK UPDATE",
+    "title": "Keep your medicine list current in about 2 minutes",
+    "sub": "Choose whichever update workflow fits your counter best — every save refreshes the Last Updated date shown to inspectors.",
+    "methods": [
+      {
+        "num": "A",
+        "title": "Quick-edit table",
+        "desc": "Add, edit, or mark items In Stock / Out of Stock right from your phone or counter computer."
+      },
+      {
+        "num": "B",
+        "title": "Billing software export",
+        "desc": "Upload Excel or CSV exports from Marg, GoFrugal, Busy, Tally, or any billing tool and map columns once."
+      },
+      {
+        "num": "C",
+        "title": "Distributor bill photo",
+        "desc": "Scan a clear photo of your distributor invoice and review extracted rows before publishing."
+      }
     ],
-    "points": [
-      "Upload stock straight from your existing billing export (Excel / CSV) or a distributor bill photo.",
-      "Customers and inspectors search medicines instantly without downloading any app.",
-      "Duplicate licence protection prevents others from misusing your pharmacy registration.",
-      "Every public page includes a direct dispute option reviewed by our support desk."
+    "visTitle": "What shows on Retail vs Hospital pages",
+    "visRetailHead": "Retail Pharmacy Page",
+    "visRetailItems": [
+      "Manufacturer, Brand & Generic Salt",
+      "PTC (Consumer selling price)",
+      "Stock status / availability",
+      "Last Updated date"
+    ],
+    "visHospitalHead": "Hospital Pharmacy Page",
+    "visHospitalItems": [
+      "Everything on Retail pages",
+      "PTR (Purchase rate / Price to Retail)",
+      "Clear Hospital Pharmacy badge",
+      "Instant medicine search for patients"
     ]
   },
   "steps": {
     "kicker": "HOW IT WORKS",
     "title": "Go live in three short steps",
-    "sub": "No developer needed. Everything works right from your phone or counter computer.",
+    "sub": "No developer needed. Everything runs cleanly in your browser on phone or desktop.",
     "items": [
       {
         "num": "1",
+        "meta": "ABOUT 5 MINUTES",
         "title": "Enter shop & pharmacist details",
-        "desc": "Sign in, fill in your pharmacy name, Form 20/21 licence number, address, pharmacist name, UPPC number, and photo."
+        "desc": "Sign in, add your pharmacy name, Form 20/21 licence number, address, pharmacist name, UPPC number, and photo."
       },
       {
         "num": "2",
+        "meta": "ABOUT 2 MINUTES",
         "title": "Add your weekly medicine list",
         "desc": "Add items manually, import your billing software CSV/Excel sheet, or scan a photo of a distributor invoice."
       },
       {
         "num": "3",
+        "meta": "READY TO PRINT",
         "title": "Print & place your counter QR",
-        "desc": "Download the printable counter poster and keep it visible near billing so customers and inspectors can scan anytime."
+        "desc": "Download or print your counter poster and display it visibly near billing. Unverified listings show a badge until reviewed."
       }
+    ]
+  },
+  "compare": {
+    "kicker": "YOUR OPTIONS",
+    "title": "Compare your compliance options",
+    "sub": "Before choosing any setup, ask how you will update stock every week and who controls your listing.",
+    "headers": ["Feature", "UP Pharmacy Directory", "Paid Vendor Website", "DIY Custom Website"],
+    "rows": [
+      ["Setup time", "About 5 minutes", "Days to weeks", "Days + developer"],
+      ["Weekly stock updates", "Manual, CSV/Excel, or bill scan", "Depends on vendor panel", "Manual site edits"],
+      ["Hospital PTR toggle", "Built-in Retail / Hospital mode", "Often extra work", "Custom coding"],
+      ["Counter QR poster", "Print-ready A4/A5 + PNG", "Sometimes extra", "Make separately"],
+      ["Duplicate licence guard", "Automatic conflict blocking", "Usually none", "None"],
+      ["Dispute & support desk", "Direct WhatsApp & email", "Ticket queue", "Self-managed"]
     ]
   },
   "faq": {
     "kicker": "FREQUENTLY ASKED QUESTIONS",
-    "title": "Common questions from pharmacy owners",
+    "title": "What pharmacy owners ask us",
     "items": [
+      {
+        "q": "Is this approved or endorsed by UPFSDA?",
+        "a": "No. UPFSDA does not approve or endorse private websites or vendors. This portal structures your page around the details listed in the UPFSDA circular; each pharmacy remains responsible for keeping its own information accurate."
+      },
+      {
+        "q": "Do retail pharmacies have to show PTR (purchase rates)?",
+        "a": "Per the order, hospital and in-patient pharmacies must display both PTR (purchase rate) and PTC (selling rate). Retail pharmacies should switch the page type to Retail so only PTC and stock availability are highlighted."
+      },
+      {
+        "q": "Can one registered pharmacist be listed on two retail pharmacies?",
+        "a": "No. Under Rule 65 of the Drugs & Cosmetics Rules 1945 and Section 42(a) of the Pharmacy Act 1948, one registered pharmacist can serve only one retail pharmacy full-time."
+      },
+      {
+        "q": "I use Marg, GoFrugal, Busy, or Tally. Will my stock file work?",
+        "a": "Yes. Export your stock list to Excel (.xlsx) or CSV and upload it directly. Column mapping is saved so repeat weekly uploads take seconds."
+      },
+      {
+        "q": "How often do I need to update medicine stock?",
+        "a": "Update your stock and pricing list at least once every week. Every update automatically refreshes the Last Updated timestamp shown to inspectors."
+      },
+      {
+        "q": "What if someone creates a listing using my licence number?",
+        "a": "Each licence number and pharmacist registration is checked against duplicate claims. If you spot a conflict or fake listing, use 'Dispute this listing' on the public page or contact our WhatsApp desk with your Form 20/21 details."
+      },
       {
         "q": "How long does it take to go live?",
         "a": "Initial setup takes about 5 minutes once you have your drug licence number, pharmacist registration, and medicine list ready."
       },
       {
-        "q": "Do hospital pharmacies have to show PTR rates?",
-        "a": "Yes. Per the UPFSDA order, hospital and in-patient pharmacies must display both PTR (purchase rate) and PTC (selling rate) along with stock availability."
-      },
-      {
-        "q": "How often do I need to update medicine stock?",
-        "a": "Update your stock and pricing list at least once every week. Every update automatically refreshes the 'Last Updated' date shown to inspectors."
-      },
-      {
-        "q": "Do I need a computer to manage my list?",
-        "a": "No. You can set up your profile, update stock, add a pharmacist photo, and download your QR poster directly from your smartphone."
-      },
-      {
-        "q": "What if someone creates a fake listing using my licence number?",
-        "a": "Each licence number and pharmacist registration is restricted against duplicate claims. If you spot a conflict, use the 'Dispute this listing' link or message our WhatsApp support with your Form 20/21 copy for review."
+        "q": "Do I need a computer to manage my page?",
+        "a": "No. You can update your profile, upload a pharmacist photo, edit stock, and download your counter QR poster directly from a smartphone browser."
       },
       {
         "q": "Do customers or Drug Inspectors need an app to scan the QR?",
         "a": "No. Scanning the counter QR opens your pharmacy page directly in any mobile browser."
+      },
+      {
+        "q": "How can I reach support or raise a grievance?",
+        "a": "Call or WhatsApp +91 6307184510 or email pharmasoftpages@gmail.com. Every public page also includes a direct Dispute this listing link."
       }
     ]
   },
   "finalCta": {
     "title": "Keep your counter compliant before your next inspection.",
-    "sub": "Create your UPFSDA pharmacy page and download your counter QR poster today.",
+    "sub": "Set up your UPFSDA pharmacy page and print your counter QR poster today.",
     "cta": "Create Website",
-    "ctaBusy": "Signing in…"
+    "ctaBusy": "Signing in…",
+    "whatsapp": "WhatsApp +91 6307184510",
+    "disclaimer": "Built around the details listed in the UPFSDA pharmacy website orders. Not issued, approved, or endorsed by UPFSDA. Each pharmacy remains responsible for the accuracy of its published information."
   },
   "footer": {
     "desc": "UPFSDA-compliant stock, pricing, and counter QR directory for retail and hospital pharmacies across Uttar Pradesh.",
     "operator": "Operated by Vishal Singh",
     "colPortal": "PORTAL",
+    "colCompliance": "COMPLIANCE",
+    "colLegal": "LEGAL & SUPPORT",
     "colContact": "CONTACT US",
     "privacy": "Privacy Policy",
+    "terms": "Terms & Grievance",
+    "circular": "Official Circular (PDF)",
     "signIn": "Owner sign in",
+    "call": "Call +91 6307184510",
     "copy": "© 2026 UP Pharmacy Directory",
     "note": "Independent compliance tool for Uttar Pradesh pharmacies — not a government website."
   }
