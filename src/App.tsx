@@ -15,7 +15,8 @@ import { buildAutoSlug, hashComplianceId } from './compliance';
 import { ContactFooter } from './ContactFooter';
 import { DisputeModal } from './DisputeModal';
 import { LandingPage } from './LandingPage';
-import { PharmacistVerifyCard } from './PharmacistVerifyCard';
+import { PharmacistVerifyCard, type PharmacistVerifyState } from './PharmacistVerifyCard';
+import { checkRemoteVerificationStatus } from './pharmacistVerify';
 import {
   buildPublicPharmacyUrl,
   checkStaticRegistryLive,
@@ -433,6 +434,8 @@ export default function App() {
     clearAlerts();
   }
 
+  const [verifyState, setVerifyState] = createSignal<PharmacistVerifyState | null>(null);
+
   async function handleSave() {
     clearAlerts();
     if (!ownerPerms().canSave) {
@@ -462,11 +465,39 @@ export default function App() {
       }
       setInfo(updatedInfo);
       setDirty(false);
+
+      // Non-blocking one-shot verification check on submit (0 background polling!)
+      let verifySuffix = '';
+      const currentVerify = verifyState();
+      const waWebhookUrl = (
+        ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_WA_WEBHOOK_URL ?? '')
+      ).trim();
+      if (currentVerify && currentVerify.status !== 'verified' && waWebhookUrl) {
+        try {
+          const check = await checkRemoteVerificationStatus(waWebhookUrl, currentVerify.code);
+          const nextState: PharmacistVerifyState = {
+            code: currentVerify.code,
+            status: check.status,
+            verifiedAt: check.verifiedAt,
+          };
+          setVerifyState(nextState);
+          verifySuffix =
+            check.status === 'verified'
+              ? ' Pharmacist mobile number verified.'
+              : ' Pharmacist mobile verification has not been received yet — your listing is live and you can verify anytime.';
+        } catch {
+          verifySuffix =
+            ' Could not confirm pharmacist mobile verification right now — your listing is live and you can verify anytime.';
+        }
+      } else if (currentVerify?.status === 'verified') {
+        verifySuffix = ' Pharmacist mobile number verified.';
+      }
+
       setOwnerTab('qr');
       setNotice(
-        isNew
+        (isNew
           ? 'Page created and published. Your QR code and public price list are now live.'
-          : 'Published. Your QR code and public price list are now live.',
+          : 'Published. Your QR code and public price list are now live.') + verifySuffix,
       );
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
@@ -1140,7 +1171,11 @@ export default function App() {
                 </div>
               </div>
             </section>
-            <PharmacistVerifyCard pharmacyName={info().pharmacy_name} />
+            <PharmacistVerifyCard
+              pharmacyName={info().pharmacy_name}
+              onStateChange={(s) => setVerifyState(s)}
+              externalStatus={verifyState()}
+            />
           </Show>
 
           <Show when={ownerTab() === 'stock'}>

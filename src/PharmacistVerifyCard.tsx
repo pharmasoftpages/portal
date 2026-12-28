@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onCleanup, Show } from 'solid-js';
+import { createEffect, createSignal, Show } from 'solid-js';
 import QRCode from 'qrcode';
 import {
   buildWhatsAppShareUrl,
@@ -18,8 +18,16 @@ const env = (import.meta as unknown as { env?: Record<string, string | undefined
 const WA_WEBHOOK_URL = (env.VITE_WA_WEBHOOK_URL ?? '').trim();
 const WA_BUSINESS_NUMBER = (env.VITE_WA_BUSINESS_NUMBER ?? '').trim() || CONTACT_WHATSAPP;
 
+export interface PharmacistVerifyState {
+  code: string;
+  status: VerifyStatus;
+  verifiedAt?: number;
+}
+
 interface Props {
   pharmacyName: string;
+  onStateChange?: (state: PharmacistVerifyState | null) => void;
+  externalStatus?: PharmacistVerifyState | null;
 }
 
 export function PharmacistVerifyCard(props: Props) {
@@ -35,16 +43,16 @@ export function PharmacistVerifyCard(props: Props) {
   const [status, setStatus] = createSignal<VerifyStatus>('pending');
   const [copied, setCopied] = createSignal(false);
 
-  let pollTimer: number | undefined;
-
-  const stopPolling = () => {
-    if (pollTimer !== undefined) {
-      window.clearInterval(pollTimer);
-      pollTimer = undefined;
+  // Sync result from one-shot verification check triggered on Save & Publish
+  createEffect(() => {
+    const ext = props.externalStatus;
+    const rec = record();
+    if (!ext || !rec || ext.code !== rec.code) return;
+    setStatus(ext.status);
+    if (ext.status === 'verified' && rec.status !== 'verified') {
+      setRecord({ ...rec, status: 'verified', verifiedAt: ext.verifiedAt ?? Date.now() });
     }
-  };
-
-  onCleanup(stopPolling);
+  });
 
   createEffect(() => {
     const url = waVerifyUrl();
@@ -59,7 +67,6 @@ export function PharmacistVerifyCard(props: Props) {
 
   const handleGenerate = async () => {
     setError('');
-    stopPolling();
     const normalized = normalizeIndianMobile(phone());
     if (!normalized) {
       setError('Enter a valid 10-digit Indian mobile number.');
@@ -83,7 +90,7 @@ export function PharmacistVerifyCard(props: Props) {
         setWaVerifyUrl(res.waVerifyUrl);
         setWaShareUrl(res.waShareUrl);
         setStatus('pending');
-        pollTimer = window.setInterval(() => void handleCheckStatus(), 5000);
+        props.onStateChange?.({ code: res.code, status: 'pending' });
       } else {
         const code = generateVerifyCode();
         const verifyUrl = buildWhatsAppVerifyUrl(WA_BUSINESS_NUMBER, code);
@@ -100,6 +107,7 @@ export function PharmacistVerifyCard(props: Props) {
         setWaVerifyUrl(verifyUrl);
         setWaShareUrl(shareUrl);
         setStatus('pending');
+        props.onStateChange?.({ code, status: 'pending' });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not start verification.');
@@ -112,22 +120,21 @@ export function PharmacistVerifyCard(props: Props) {
     const rec = record();
     if (!rec) return;
     if (!isLiveMode()) {
-      if (rec.status === 'verified') setStatus('verified');
-      else if (Date.now() > rec.expiresAt) setStatus('expired');
-      else setStatus('pending');
+      const next: VerifyStatus =
+        rec.status === 'verified' ? 'verified' : Date.now() > rec.expiresAt ? 'expired' : 'pending';
+      setStatus(next);
+      props.onStateChange?.({ code: rec.code, status: next, verifiedAt: rec.verifiedAt });
       return;
     }
     try {
       const res = await checkRemoteVerificationStatus(WA_WEBHOOK_URL, rec.code);
       setStatus(res.status);
-      if (res.status === 'verified' || res.status === 'expired') {
-        stopPolling();
-        if (res.status === 'verified') {
-          setRecord({ ...rec, status: 'verified', verifiedAt: res.verifiedAt ?? Date.now() });
-        }
+      props.onStateChange?.({ code: rec.code, status: res.status, verifiedAt: res.verifiedAt });
+      if (res.status === 'verified') {
+        setRecord({ ...rec, status: 'verified', verifiedAt: res.verifiedAt ?? Date.now() });
       }
     } catch {
-      // silent retry on next poll
+      setError('Could not check verification status right now. Try again shortly.');
     }
   };
 
@@ -202,7 +209,8 @@ export function PharmacistVerifyCard(props: Props) {
               <div style={{ flex: '1 1 240px', display: 'grid', gap: '8px', 'min-width': '0' }}>
                 <p class="muted" style={{ margin: '0' }}>
                   Forward this link to the pharmacist ({rec().phone}), or let them scan the QR on screen. They tap
-                  <strong> Send</strong> on WhatsApp with <code>{rec().code}</code>.
+                  <strong> Send</strong> on WhatsApp with <code>{rec().code}</code>. Status is checked automatically
+                  when you click <strong>Save &amp; Publish</strong>.
                 </p>
                 <div class="row-inline" style={{ 'flex-wrap': 'wrap', gap: '8px' }}>
                   <a class="btn primary" href={waShareUrl()} target="_blank" rel="noopener noreferrer">
