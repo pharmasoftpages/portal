@@ -983,8 +983,8 @@ export default function App() {
           <section class="hero card">
             <h2>Publish your pharmacy stock &amp; pricing QR code in minutes.</h2>
             <p class="muted">
-              Create your UPFSDA-compliant public price list and printable counter QR poster. Your data stays in
-              your own Google account—free forever, with no monthly hosting fees.
+              Create your UPFSDA-compliant public price list and printable counter QR poster. Your records stay
+              under your own pharmacy account and can be updated anytime.
             </p>
             <button class="btn primary lg" disabled={busy()} onClick={() => void handleSignIn()}>
               {busy() ? 'Signing in…' : 'Continue with Google'}

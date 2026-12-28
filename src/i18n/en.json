@@ -6,7 +6,7 @@
     "who": "Who Needs It",
     "steps": "How It Works",
     "faq": "FAQ",
-    "cta": "Create Free Page",
+    "cta": "Create Page",
     "ctaBusy": "Signing in…",
     "langLabel": "हिन्दी",
     "langAria": "Switch language to Hindi",
@@ -24,7 +24,7 @@
     "cityPlaceholder": "Area / City",
     "typeRetail": "Retail",
     "typeHospital": "Hospital",
-    "ctaPrimary": "Continue with Google — Free Forever",
+    "ctaPrimary": "Continue with Google",
     "ctaBusy": "Opening Sign-In…",
     "existing": "Already registered?",
     "signIn": "Sign in",
@@ -59,7 +59,7 @@
       { "label": "Legal Basis", "value": "Drugs & Cosmetics Act, 1940" },
       { "label": "Pricing Rule", "value": "DPCO-2013 (Para 25)" },
       { "label": "Update Cycle", "value": "At least once every week" },
-      { "label": "Portal Cost", "value": "₹0 — Free for UP chemists" }
+      { "label": "Display Format", "value": "Webpage + Counter QR Poster" }
     ]
   },
   "who": {
@@ -123,10 +123,10 @@
   },
   "why": {
     "kicker": "WHY CHEMISTS CHOOSE THIS",
-    "title": "Practical compliance — zero fees, zero lock-in",
-    "sub": "Most compliance sites charge recurring monthly fees or lock your records inside their platform. Keep full ownership and finish setup in minutes.",
+    "title": "Practical compliance — simple setup, full control",
+    "sub": "Keep your licence details, pharmacist record, and weekly stock list accurate and easy to inspect from any phone.",
     "stats": [
-      { "value": "₹0", "label": "Setup or monthly fee" },
+      { "value": "5 min", "label": "Initial page setup" },
       { "value": "2 min", "label": "Weekly stock refresh" },
       { "value": "24/7", "label": "Instant QR mobile access" },
       { "value": "Direct", "label": "WhatsApp & email support" }
@@ -165,8 +165,8 @@
     "title": "Common questions from pharmacy owners",
     "items": [
       {
-        "q": "Is there any monthly fee or hidden charge?",
-        "a": "No. Creating your compliance page, updating weekly stock, and downloading your printable counter QR poster is completely free."
+        "q": "How long does it take to go live?",
+        "a": "Initial setup takes about 5 minutes once you have your drug licence number, pharmacist registration, and medicine list ready."
       },
       {
         "q": "Do hospital pharmacies have to show PTR rates?",
@@ -192,12 +192,12 @@
   },
   "finalCta": {
     "title": "Keep your counter compliant before your next inspection.",
-    "sub": "Create your free UPFSDA pharmacy page and download your counter QR poster today.",
-    "cta": "Create Free Website",
+    "sub": "Create your UPFSDA pharmacy page and download your counter QR poster today.",
+    "cta": "Create Website",
     "ctaBusy": "Signing in…"
   },
   "footer": {
-    "desc": "Free UPFSDA-compliant stock, pricing, and counter QR directory for retail and hospital pharmacies across Uttar Pradesh.",
+    "desc": "UPFSDA-compliant stock, pricing, and counter QR directory for retail and hospital pharmacies across Uttar Pradesh.",
     "operator": "Operated by Vishal Singh",
     "colPortal": "PORTAL",
     "colContact": "CONTACT US",
