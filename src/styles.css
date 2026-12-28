@@ -345,16 +345,44 @@ body {
 }
 
 input[type='text'],
+input[type='tel'],
+input[type='email'],
+input[type='url'],
 input[type='search'],
 input[type='number'],
+textarea,
 select {
   font: inherit;
   font-size: 0.9375rem;
-  padding: 9px 11px;
+  padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--surface);
   color: var(--text);
+  min-width: 0;
+}
+
+input[type='file'] {
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+input[type='file']::file-selector-button {
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  margin-right: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  cursor: pointer;
+}
+
+input[type='file']::file-selector-button:hover {
+  background: var(--hover-bg);
 }
 
 .controls input[type='search'] {
@@ -458,8 +486,14 @@ th {
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .full {

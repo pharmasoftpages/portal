@@ -169,11 +169,11 @@ export function PharmacistVerifyCard(props: Props) {
 
   return (
     <section class="card" style={{ 'margin-top': '16px' }}>
-      <h3 class="section-title">Pharmacist WhatsApp Verification (Reverse OTP)</h3>
+      <h3 class="section-title">Pharmacist Mobile Verification</h3>
       <p class="muted" style={{ margin: '0 0 12px' }}>
         {isLiveMode()
-          ? 'Live mode connected to WhatsApp Cloud API webhook.'
-          : 'Demo mode (no Meta Business webhook configured yet). Generate a code and simulate the pharmacist reply below to see every step work.'}
+          ? 'Verify the appointed pharmacist’s mobile number via WhatsApp.'
+          : 'Generate a verification code for the appointed pharmacist to confirm via WhatsApp.'}
       </p>
 
       <div class="row-inline" style={{ 'flex-wrap': 'wrap', gap: '8px', 'align-items': 'flex-end' }}>
@@ -257,7 +257,7 @@ export function PharmacistVerifyCard(props: Props) {
                   gap: '8px',
                 }}
               >
-                <strong style={{ 'font-size': '0.9rem' }}>Test Step 6–8: Simulate Incoming WhatsApp Webhook</strong>
+                <strong style={{ 'font-size': '0.9rem' }}>Test Verification Reply</strong>
                 <div class="row-inline" style={{ 'flex-wrap': 'wrap', gap: '8px', 'align-items': 'flex-end' }}>
                   <div class="field" style={{ flex: '1 1 160px', margin: '0' }}>
                     <label>Sender Phone</label>

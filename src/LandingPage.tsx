@@ -176,12 +176,6 @@ export function LandingPage(props: Props) {
                 <button type="button" class="lp-link" onClick={() => props.onSignIn()}>
                   {t().hero.signIn}
                 </button>
-                <Show when={links().whatsappUrl}>
-                  <span> · {t().hero.helpPrefix} </span>
-                  <a class="lp-link" href={links().whatsappUrl} target="_blank" rel="noopener noreferrer">
-                    {t().hero.whatsapp}
-                  </a>
-                </Show>
               </div>
               <div class="lp-legal-note">
                 {t().hero.legalPrefix}{' '}
