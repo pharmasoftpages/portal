@@ -30,6 +30,9 @@ export interface AppCopy {
     openingHours: string;
     address: string;
     getDirections: string;
+    callPharmacy: string;
+    stockTitle: string;
+    emptyCatalog: string;
     updated: string;
     searchPlaceholder: string;
     filterAria: string;
@@ -320,6 +323,9 @@ const EN: AppCopy = {
     openingHours: 'Opening Hours',
     address: 'Address',
     getDirections: 'Get Directions →',
+    callPharmacy: 'Call Pharmacy',
+    stockTitle: 'Medicine Stock & Pricing',
+    emptyCatalog: 'No medicines have been listed by this pharmacy yet.',
     updated: 'Updated',
     searchPlaceholder: 'Search medicine name, salt, or manufacturer',
     filterAria: 'Filter stock',
@@ -403,8 +409,8 @@ const EN: AppCopy = {
     licenseeName: 'Licensee / Proprietor Name',
     licenseeNamePh: 'Name printed on licence',
     licenseValidUpto: 'License Valid Upto',
-    lockedLicensePrefix: 'This field is locked after registration. To change your Drug License Number,',
-    lockedPharmacistPrefix: 'This field is locked after registration. To update the pharmacist registration number,',
+    lockedLicensePrefix: 'Contact support to change this field',
+    lockedPharmacistPrefix: 'Contact support to change this field',
     waLink: 'message us on WhatsApp',
     orWord: 'or',
     emailSupportLink: 'email support',
@@ -610,6 +616,9 @@ const HI: AppCopy = {
     openingHours: 'खुलने का समय',
     address: 'पता',
     getDirections: 'रास्ता देखें →',
+    callPharmacy: 'फ़ार्मेसी को कॉल करें',
+    stockTitle: 'दवा स्टॉक और मूल्य सूची',
+    emptyCatalog: 'इस फ़ार्मेसी द्वारा अभी कोई दवा सूचीबद्ध नहीं की गई है।',
     updated: 'अंतिम अपडेट',
     searchPlaceholder: 'दवा का नाम, सॉल्ट या निर्माता खोजें',
     filterAria: 'स्टॉक फ़िल्टर करें',
@@ -693,8 +702,8 @@ const HI: AppCopy = {
     licenseeName: 'लाइसेंसधारी / मालिक का नाम',
     licenseeNamePh: 'लाइसेंस पर लिखा नाम',
     licenseValidUpto: 'लाइसेंस वैधता तिथि',
-    lockedLicensePrefix: 'पंजीकरण के बाद यह फ़ील्ड लॉक है। ड्रग लाइसेंस नंबर बदलने के लिए,',
-    lockedPharmacistPrefix: 'पंजीकरण के बाद यह फ़ील्ड लॉक है। फ़ार्मासिस्ट पंजीकरण नंबर बदलने के लिए,',
+    lockedLicensePrefix: 'इस फ़ील्ड को बदलने के लिए सहायता से संपर्क करें',
+    lockedPharmacistPrefix: 'इस फ़ील्ड को बदलने के लिए सहायता से संपर्क करें',
     waLink: 'WhatsApp पर संदेश भेजें',
     orWord: 'या',
     emailSupportLink: 'सपोर्ट को ईमेल करें',

@@ -1390,118 +1390,133 @@ export default function App() {
               <Show when={publicPerms().publicMessage}>
                 <div class="banner warn">{publicPerms().publicMessage}</div>
               </Show>
-              <section class="card">
-                <div class="profile-grid">
-                  <Show
-                    when={infoData().pharmacist_photo_url}
-                    fallback={<div class="avatar">{t().pub.noPhoto}</div>}
-                  >
-                    <img
-                      class={`avatar ${publicPerms().blurPhoto ? 'blurred' : ''}`}
-                      src={infoData().pharmacist_photo_url}
-                      alt={infoData().pharmacist_name}
-                    />
-                  </Show>
-                  <div>
+              <section class="card pub-hero">
+                <div class="pub-hero-top">
+                  <div class="pub-hero-heading">
                     <div class="profile-title">
                       <h2>{infoData().pharmacy_name || t().pub.defaultPharmacy}</h2>
                       <span class="pill">{t().pub.pharmacySuffix(infoData().pharmacy_type)}</span>
-                      <span class="pill">{t().pub.unverified}</span>
+                      <span class="pill pill-unverified">{t().pub.unverified}</span>
                     </div>
-                    <div class="meta-grid">
-                      <Show when={infoData().license_number.trim()}>
-                        <div class="meta-item">
-                          <span>{t().pub.drugLicense}</span>
-                          <strong>
-                            {publicPerms().maskSensitiveFields
-                              ? maskValue(infoData().license_number)
-                              : infoData().license_number}
-                            <Show when={!publicPerms().maskSensitiveFields && infoData().license_form_type.trim()}>
-                              {' '}({infoData().license_form_type})
-                            </Show>
-                          </strong>
-                        </div>
+                    <Show when={infoData().last_updated.trim()}>
+                      <p class="pub-updated">
+                        {t().pub.updated}: <strong>{formatDate(infoData().last_updated)}</strong>
+                      </p>
+                    </Show>
+                  </div>
+
+                  <Show when={!publicPerms().maskSensitiveFields && (infoData().store_phone.trim() || buildGoogleMapsUrl(infoData()))}>
+                    <div class="pub-quick-actions">
+                      <Show when={infoData().store_phone.trim()}>
+                        <a class="btn primary pub-action-btn" href={`tel:${infoData().store_phone.replace(/\s+/g, '')}`}>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                          </svg>
+                          <span>{infoData().store_phone}</span>
+                        </a>
                       </Show>
-                      <Show when={!publicPerms().maskSensitiveFields && infoData().license_valid_upto.trim()}>
-                        <div class="meta-item">
-                          <span>{t().pub.licenseValidUpto}</span>
-                          <strong>{formatDate(infoData().license_valid_upto)}</strong>
-                        </div>
+                      <Show when={buildGoogleMapsUrl(infoData())}>
+                        <a
+                          class="btn pub-action-btn"
+                          href={buildGoogleMapsUrl(infoData())}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                            <circle cx="12" cy="10" r="3" />
+                          </svg>
+                          <span>{t().pub.getDirections.replace(/\s*→$/, '')}</span>
+                        </a>
                       </Show>
-                      <Show when={infoData().licensee_name.trim()}>
-                        <div class="meta-item">
-                          <span>{t().pub.licensee}</span>
-                          <strong>
-                            {publicPerms().maskSensitiveFields
-                              ? maskValue(infoData().licensee_name)
-                              : infoData().licensee_name}
-                          </strong>
-                        </div>
-                      </Show>
-                      <Show when={infoData().pharmacist_name.trim()}>
-                        <div class="meta-item">
-                          <span>{t().pub.pharmacist}</span>
-                          <strong>{infoData().pharmacist_name}</strong>
-                        </div>
-                      </Show>
+                    </div>
+                  </Show>
+                </div>
+
+                <div class="pub-body-grid">
+                  <aside class="pub-pharmacist-card">
+                    <Show
+                      when={infoData().pharmacist_photo_url}
+                      fallback={<div class="avatar pub-avatar">{t().pub.noPhoto}</div>}
+                    >
+                      <img
+                        class={`avatar pub-avatar ${publicPerms().blurPhoto ? 'blurred' : ''}`}
+                        src={infoData().pharmacist_photo_url}
+                        alt={infoData().pharmacist_name || t().pub.pharmacist}
+                      />
+                    </Show>
+                    <div class="pub-pharmacist-meta">
+                      <span class="pub-label">{t().pub.pharmacist}</span>
+                      <strong>{infoData().pharmacist_name || '—'}</strong>
                       <Show when={infoData().pharmacist_reg_no.trim()}>
-                        <div class="meta-item">
-                          <span>{t().pub.regNo}</span>
-                          <strong>
-                            {publicPerms().maskSensitiveFields
-                              ? maskValue(infoData().pharmacist_reg_no)
-                              : infoData().pharmacist_reg_no}
-                          </strong>
-                        </div>
-                      </Show>
-                      <Show when={!publicPerms().maskSensitiveFields && infoData().store_phone.trim()}>
-                        <div class="meta-item">
-                          <span>{t().pub.pharmacyPhone}</span>
-                          <strong>
-                            <a href={`tel:${infoData().store_phone.replace(/\s+/g, '')}`}>
-                              {infoData().store_phone}
-                            </a>
-                          </strong>
-                        </div>
-                      </Show>
-                      <Show when={infoData().store_hours.trim()}>
-                        <div class="meta-item">
-                          <span>{t().pub.openingHours}</span>
-                          <strong>{infoData().store_hours}</strong>
-                        </div>
-                      </Show>
-                      <Show when={formatFullAddress(infoData())}>
-                        <div class="meta-item">
-                          <span>{t().pub.address}</span>
-                          <strong>
-                            {publicPerms().maskSensitiveFields
-                              ? maskValue(formatFullAddress(infoData()))
-                              : formatFullAddress(infoData())}
-                          </strong>
-                          <Show when={!publicPerms().maskSensitiveFields && buildGoogleMapsUrl(infoData())}>
-                            <a
-                              class="directions-link"
-                              href={buildGoogleMapsUrl(infoData())}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              {t().pub.getDirections}
-                            </a>
-                          </Show>
-                        </div>
-                      </Show>
-                      <Show when={infoData().last_updated.trim()}>
-                        <div class="meta-item">
-                          <span>{t().pub.updated}</span>
-                          <strong>{formatDate(infoData().last_updated)}</strong>
-                        </div>
+                        <span class="pub-reg">
+                          {publicPerms().maskSensitiveFields
+                            ? maskValue(infoData().pharmacist_reg_no)
+                            : infoData().pharmacist_reg_no}
+                        </span>
                       </Show>
                     </div>
+                  </aside>
+
+                  <div class="pub-info-grid">
+                    <Show when={infoData().license_number.trim()}>
+                      <div class="pub-info-tile">
+                        <span class="pub-label">{t().pub.drugLicense}</span>
+                        <strong>
+                          {publicPerms().maskSensitiveFields
+                            ? maskValue(infoData().license_number)
+                            : infoData().license_number}
+                        </strong>
+                        <Show when={!publicPerms().maskSensitiveFields && infoData().license_form_type.trim()}>
+                          <small class="pub-sub">{infoData().license_form_type}</small>
+                        </Show>
+                      </div>
+                    </Show>
+
+                    <Show when={!publicPerms().maskSensitiveFields && infoData().license_valid_upto.trim()}>
+                      <div class="pub-info-tile">
+                        <span class="pub-label">{t().pub.licenseValidUpto}</span>
+                        <strong>{formatDate(infoData().license_valid_upto)}</strong>
+                      </div>
+                    </Show>
+
+                    <Show when={infoData().licensee_name.trim()}>
+                      <div class="pub-info-tile">
+                        <span class="pub-label">{t().pub.licensee}</span>
+                        <strong>
+                          {publicPerms().maskSensitiveFields
+                            ? maskValue(infoData().licensee_name)
+                            : infoData().licensee_name}
+                        </strong>
+                      </div>
+                    </Show>
+
+                    <Show when={infoData().store_hours.trim()}>
+                      <div class="pub-info-tile">
+                        <span class="pub-label">{t().pub.openingHours}</span>
+                        <strong>{infoData().store_hours}</strong>
+                      </div>
+                    </Show>
+
+                    <Show when={formatFullAddress(infoData())}>
+                      <div class="pub-info-tile pub-info-tile-wide">
+                        <span class="pub-label">{t().pub.address}</span>
+                        <strong>
+                          {publicPerms().maskSensitiveFields
+                            ? maskValue(formatFullAddress(infoData()))
+                            : formatFullAddress(infoData())}
+                        </strong>
+                      </div>
+                    </Show>
                   </div>
                 </div>
               </section>
 
-              <section class="card">
+              <section class="card pub-stock-card">
+                <div class="pub-stock-head">
+                  <h3>{t().pub.stockTitle}</h3>
+                  <span class="pill">{t().pub.filterAll(publicStock().length)}</span>
+                </div>
                 <div class="controls">
                   <input
                     type="search"
@@ -1520,46 +1535,55 @@ export default function App() {
                   </select>
                 </div>
 
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>{t().pub.colMedicine}</th>
-                        <th>{t().pub.colSalt}</th>
-                        <th>{t().pub.colManufacturer}</th>
-                        <Show when={infoData().pharmacy_type === 'Hospital'}>
-                          <th class="num">{t().pub.colPtr}</th>
-                        </Show>
-                        <th class="num">{t().pub.colPrice}</th>
-                        <th>{t().pub.colAvailability}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <For each={filteredPublicStock()}>
-                        {(item) => {
-                          const isOut = () => item.stock_status.toLowerCase().includes('out');
-                          return (
-                            <tr>
-                              <td><strong>{item.brand_name}</strong></td>
-                              <td>{item.generic_name}</td>
-                              <td>{item.manufacturer_name}</td>
-                              <Show when={infoData().pharmacy_type === 'Hospital'}>
-                                <td class="num">₹{item.ptr.toFixed(2)}</td>
-                              </Show>
-                              <td class="num">₹{item.ptc.toFixed(2)}</td>
-                              <td>
-                                <span class={`pill ${isOut() ? 'out' : ''}`}>{item.stock_status}</span>
-                              </td>
-                            </tr>
-                          );
-                        }}
-                      </For>
-                    </tbody>
-                  </table>
-                  <Show when={filteredPublicStock().length === 0}>
-                    <p class="muted center-state">{t().pub.noResults}</p>
-                  </Show>
-                </div>
+                <Show
+                  when={publicStock().length > 0}
+                  fallback={
+                    <div class="pub-empty-stock">
+                      <p class="muted">{t().pub.emptyCatalog}</p>
+                    </div>
+                  }
+                >
+                  <div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>{t().pub.colMedicine}</th>
+                          <th>{t().pub.colSalt}</th>
+                          <th>{t().pub.colManufacturer}</th>
+                          <Show when={infoData().pharmacy_type === 'Hospital'}>
+                            <th class="num">{t().pub.colPtr}</th>
+                          </Show>
+                          <th class="num">{t().pub.colPrice}</th>
+                          <th>{t().pub.colAvailability}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <For each={filteredPublicStock()}>
+                          {(item) => {
+                            const isOut = () => item.stock_status.toLowerCase().includes('out');
+                            return (
+                              <tr>
+                                <td><strong>{item.brand_name}</strong></td>
+                                <td>{item.generic_name}</td>
+                                <td>{item.manufacturer_name}</td>
+                                <Show when={infoData().pharmacy_type === 'Hospital'}>
+                                  <td class="num">₹{item.ptr.toFixed(2)}</td>
+                                </Show>
+                                <td class="num">₹{item.ptc.toFixed(2)}</td>
+                                <td>
+                                  <span class={`pill ${isOut() ? 'out' : ''}`}>{item.stock_status}</span>
+                                </td>
+                              </tr>
+                            );
+                          }}
+                        </For>
+                      </tbody>
+                    </table>
+                    <Show when={filteredPublicStock().length === 0}>
+                      <p class="muted center-state">{t().pub.noResults}</p>
+                    </Show>
+                  </div>
+                </Show>
               </section>
             </>
           )}
