@@ -1788,6 +1788,7 @@ export default function App() {
               </button>
             </section>
           </Show>
+          <Show when={ownerTab() !== 'profile'}>
           <div class="action-bar no-print">
             <div class="muted">
               {info().pharmacy_name || t().actionBar.defaultPharmacy}
@@ -1800,33 +1801,32 @@ export default function App() {
                   {t().actionBar.enablePublicView}
                 </button>
               </Show>
-              <Show when={!(ownerTab() === 'profile' && profileStep() === 4)}>
-                <button
-                  type="button"
-                  class="btn"
-                  disabled={busy() || savingDraft() || !dirty()}
-                  onClick={() => void handleSaveDraft()}
-                >
-                  {savingDraft() ? t().actionBar.saving : t().actionBar.saveDraft}
-                </button>
-                <button
-                  class="btn primary"
-                  disabled={isSavePublishDisabled()}
-                  title={
-                    !hasRequiredPublishFields()
-                      ? 'Complete all required fields before publishing'
-                      : requiresMobileVerify() && !isMobileVerified()
-                        ? t().actionBar.verifyTitle
-                        : undefined
-                  }
-                  onClick={() => void handleSave()}
-                >
-                  {saving() ? t().actionBar.publishing : t().actionBar.savePublish}
-                </button>
-              </Show>
+              <button
+                type="button"
+                class="btn"
+                disabled={busy() || savingDraft() || !dirty()}
+                onClick={() => void handleSaveDraft()}
+              >
+                {savingDraft() ? t().actionBar.saving : t().actionBar.saveDraft}
+              </button>
+              <button
+                class="btn primary"
+                disabled={isSavePublishDisabled()}
+                title={
+                  !hasRequiredPublishFields()
+                    ? 'Complete all required fields before publishing'
+                    : requiresMobileVerify() && !isMobileVerified()
+                      ? t().actionBar.verifyTitle
+                      : undefined
+                }
+                onClick={() => void handleSave()}
+              >
+                {saving() ? t().actionBar.publishing : t().actionBar.savePublish}
+              </button>
               <button class="btn" onClick={handleSignOut}>{t().actionBar.signOut}</button>
             </div>
           </div>
+          </Show>
 
           <Show when={ownerTab() === 'profile'}>
             <nav class="wizard-stepper no-print" aria-label={t().wizard.aria}>
