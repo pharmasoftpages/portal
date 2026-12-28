@@ -283,6 +283,7 @@ export default function App() {
   const [docOcrProgress, setDocOcrProgress] = createSignal<number | null>(null);
   const [docCheckResult, setDocCheckResult] = createSignal<DocumentCheckResult | null>(null);
   const [docCheckError, setDocCheckError] = createSignal('');
+  const [profileStep, setProfileStep] = createSignal<1 | 2 | 3 | 4>(1);
 
   // Dynamic QR poster
   const [qrDataUrl, setQrDataUrl] = createSignal('');
@@ -569,6 +570,7 @@ export default function App() {
     const isNew = !isListingPublished();
     if (isNew && (!currentInfo.pharmacy_name.trim() || !currentInfo.license_number.trim())) {
       navigateOwnerTab('profile');
+      setProfileStep(1);
       setErrorMsg('Please enter at least your Pharmacy Name and Drug License Number before publishing.');
       return;
     }
@@ -587,6 +589,7 @@ export default function App() {
           setVerifyState(nextState);
           if (check.status !== 'verified') {
             navigateOwnerTab('profile');
+            setProfileStep(4);
             setErrorMsg(
               'Pharmacist mobile verification is required before publishing. Wait for the WhatsApp confirmation, then click Check Status.',
             );
@@ -594,11 +597,13 @@ export default function App() {
           }
         } catch {
           navigateOwnerTab('profile');
+          setProfileStep(4);
           setErrorMsg('Could not confirm pharmacist mobile verification. Please try again shortly.');
           return;
         }
       } else {
         navigateOwnerTab('profile');
+        setProfileStep(4);
         setErrorMsg('Please complete Pharmacist Mobile Verification via WhatsApp before publishing.');
         return;
       }
@@ -1322,268 +1327,296 @@ export default function App() {
           </div>
 
           <Show when={ownerTab() === 'profile'}>
-            <section class="card">
-              <h3 class="section-title">1. Pharmacy &amp; Licence Details</h3>
-              <div class="form-grid">
-                <div class="field">
-                  <label>Pharmacy Name *</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Jeevan Jyoti Hospital Pharmacy"
-                    value={info().pharmacy_name}
-                    onInput={(e) => updateInfo('pharmacy_name', e.currentTarget.value)}
-                  />
-                </div>
-                <div class="field">
-                  <label>Pharmacy Type</label>
-                  <select
-                    value={info().pharmacy_type}
-                    onChange={(e) => updateInfo('pharmacy_type', e.currentTarget.value as 'Hospital' | 'Retail')}
+            <nav class="wizard-stepper no-print" aria-label="Setup steps">
+              <For
+                each={[
+                  { n: 1 as const, label: 'Pharmacy' },
+                  { n: 2 as const, label: 'Address & Map' },
+                  { n: 3 as const, label: 'Pharmacist' },
+                  { n: 4 as const, label: 'Verify & Publish' },
+                ]}
+              >
+                {(step) => (
+                  <button
+                    type="button"
+                    class={`wizard-step ${profileStep() === step.n ? 'active' : ''} ${profileStep() > step.n ? 'done' : ''}`}
+                    onClick={() => setProfileStep(step.n)}
                   >
-                    <option value="Hospital">Hospital Pharmacy (shows PTR)</option>
-                    <option value="Retail">Retail Pharmacy</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label>Drug License Number (Form 20/21) *</label>
-                  <input
-                    type="text"
-                    placeholder="UP-LKO-2024-11982"
-                    value={info().license_number}
-                    onInput={(e) => updateInfo('license_number', e.currentTarget.value)}
-                  />
-                </div>
-                <div class="field">
-                  <label>Form Type</label>
-                  <select
-                    value={info().license_form_type}
-                    onChange={(e) => updateInfo('license_form_type', e.currentTarget.value)}
-                  >
-                    <option value="Form 20 & 21">Form 20 &amp; 21 (Retail)</option>
-                    <option value="Form 20">Form 20 Only</option>
-                    <option value="Form 21">Form 21 Only</option>
-                    <option value="Form 20B & 21B">Form 20B &amp; 21B (Wholesale)</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label>Licensee / Proprietor Name</label>
-                  <input
-                    type="text"
-                    placeholder="Name printed on licence"
-                    value={info().licensee_name}
-                    onInput={(e) => updateInfo('licensee_name', e.currentTarget.value)}
-                  />
-                </div>
-                <div class="field">
-                  <label>License Valid Upto</label>
-                  <input
-                    type="date"
-                    value={info().license_valid_upto}
-                    onInput={(e) => updateInfo('license_valid_upto', e.currentTarget.value)}
-                  />
-                </div>
-                <div class="field">
-                  <label>Public Pharmacy Phone</label>
-                  <input
-                    type="tel"
-                    placeholder="e.g. 9876543210"
-                    value={info().store_phone}
-                    onInput={(e) => updateInfo('store_phone', e.currentTarget.value)}
-                  />
-                </div>
-                <div class="field">
-                  <label>Opening Hours</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Mon–Sun 9:00 AM – 9:00 PM or Open 24×7"
-                    value={info().store_hours}
-                    onInput={(e) => updateInfo('store_hours', e.currentTarget.value)}
-                  />
-                </div>
-              </div>
-            </section>
+                    <span class="wizard-step-num">{profileStep() > step.n ? '✓' : step.n}</span>
+                    <span>{step.label}</span>
+                  </button>
+                )}
+              </For>
+            </nav>
 
-            <section class="card">
-              <h3 class="section-title">2. Premises Address &amp; Map Location</h3>
-              <div class="form-grid">
-                <div class="field full">
-                  <label>Street / Shop / Building Address</label>
-                  <input
-                    type="text"
-                    placeholder="Shop No., Floor, Building, Road / Area"
-                    value={info().premises_address}
-                    onInput={(e) => updateInfo('premises_address', e.currentTarget.value)}
-                  />
+            <Show when={profileStep() === 1}>
+              <section class="card">
+                <h3 class="section-title">Step 1: Pharmacy &amp; Licence Details</h3>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Pharmacy Name *</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Jeevan Jyoti Hospital Pharmacy"
+                      value={info().pharmacy_name}
+                      onInput={(e) => updateInfo('pharmacy_name', e.currentTarget.value)}
+                    />
+                  </div>
+                  <div class="field">
+                    <label>Pharmacy Type</label>
+                    <select
+                      value={info().pharmacy_type}
+                      onChange={(e) => updateInfo('pharmacy_type', e.currentTarget.value as 'Hospital' | 'Retail')}
+                    >
+                      <option value="Hospital">Hospital Pharmacy (shows PTR)</option>
+                      <option value="Retail">Retail Pharmacy</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Drug License Number (Form 20/21) *</label>
+                    <input
+                      type="text"
+                      placeholder="UP-LKO-2024-11982"
+                      value={info().license_number}
+                      onInput={(e) => updateInfo('license_number', e.currentTarget.value)}
+                    />
+                  </div>
+                  <div class="field">
+                    <label>Form Type</label>
+                    <select
+                      value={info().license_form_type || 'Form 20 & 21'}
+                      onChange={(e) => updateInfo('license_form_type', e.currentTarget.value)}
+                    >
+                      <option value="Form 20 & 21">Form 20 &amp; 21 (Retail)</option>
+                      <option value="Form 20">Form 20 Only</option>
+                      <option value="Form 21">Form 21 Only</option>
+                      <option value="Form 20B & 21B">Form 20B &amp; 21B (Wholesale)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Licensee / Proprietor Name</label>
+                    <input
+                      type="text"
+                      placeholder="Name printed on licence"
+                      value={info().licensee_name}
+                      onInput={(e) => updateInfo('licensee_name', e.currentTarget.value)}
+                    />
+                  </div>
+                  <div class="field">
+                    <label>License Valid Upto</label>
+                    <input
+                      type="date"
+                      value={info().license_valid_upto}
+                      onInput={(e) => updateInfo('license_valid_upto', e.currentTarget.value)}
+                    />
+                  </div>
                 </div>
-                <div class="field">
-                  <label>Landmark</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Near Civil Hospital Gate"
-                    value={info().landmark}
-                    onInput={(e) => updateInfo('landmark', e.currentTarget.value)}
-                  />
+                <div class="wizard-nav">
+                  <span class="muted">Step 1 of 4</span>
+                  <button type="button" class="btn primary" onClick={() => setProfileStep(2)}>
+                    Next: Address &amp; Map &rarr;
+                  </button>
                 </div>
-                <div class="field">
-                  <label>City / Town</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Lucknow"
-                    value={info().city}
-                    onInput={(e) => updateInfo('city', e.currentTarget.value)}
-                  />
-                </div>
-                <div class="field">
-                  <label>District</label>
-                  <input
-                    type="text"
-                    list="up-districts-list"
-                    placeholder="Select or type district"
-                    value={info().district}
-                    onInput={(e) => updateInfo('district', e.currentTarget.value)}
-                  />
-                  <datalist id="up-districts-list">
-                    <For each={UP_DISTRICTS}>{(d) => <option value={d} />}</For>
-                  </datalist>
-                </div>
-                <div class="field">
-                  <label>Pincode</label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    placeholder="6-digit pincode (e.g. 226001)"
-                    value={info().pincode}
-                    onInput={(e) => updateInfo('pincode', e.currentTarget.value.replace(/\D/g, '').slice(0, 6))}
-                  />
-                </div>
-                <div class="field full">
-                  <label>State</label>
-                  <input
-                    type="text"
-                    value={info().state || 'Uttar Pradesh'}
-                    onInput={(e) => updateInfo('state', e.currentTarget.value)}
-                  />
-                </div>
-                <div class="field full">
-                  <label>Exact Map Pin (Optional — adds &ldquo;Get Directions&rdquo; on your public page)</label>
-                  <MapPicker
-                    latitude={info().latitude}
-                    longitude={info().longitude}
-                    addressQuery={mapAddressQuery()}
-                    onChange={(lat, lng) => {
-                      updateInfo('latitude', lat);
-                      updateInfo('longitude', lng);
-                    }}
-                  />
-                </div>
-              </div>
-            </section>
+              </section>
+            </Show>
 
-            <section class="card">
-              <h3 class="section-title">3. Appointed Pharmacist Details</h3>
-              <div class="form-grid">
-                <div class="field">
-                  <label>Appointed Pharmacist Name</label>
-                  <input
-                    type="text"
-                    placeholder="Full name as registered"
-                    value={info().pharmacist_name}
-                    onInput={(e) => updateInfo('pharmacist_name', e.currentTarget.value)}
-                  />
+            <Show when={profileStep() === 2}>
+              <section class="card">
+                <h3 class="section-title">Step 2: Address &amp; Map Location</h3>
+                <div class="form-grid">
+                  <div class="field full">
+                    <label>Premises Address (Shop / Street / Landmark)</label>
+                    <input
+                      type="text"
+                      placeholder="Shop No., Road, Area, Landmark"
+                      value={info().premises_address}
+                      onInput={(e) => updateInfo('premises_address', e.currentTarget.value)}
+                    />
+                  </div>
+                  <div class="field">
+                    <label>District / City (Uttar Pradesh)</label>
+                    <input
+                      type="text"
+                      list="up-districts-list"
+                      placeholder="e.g. Lucknow"
+                      value={info().district}
+                      onInput={(e) => updateInfo('district', e.currentTarget.value)}
+                    />
+                    <datalist id="up-districts-list">
+                      <For each={UP_DISTRICTS}>{(d) => <option value={d} />}</For>
+                    </datalist>
+                  </div>
+                  <div class="field">
+                    <label>Pincode</label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      placeholder="e.g. 226001"
+                      value={info().pincode}
+                      onInput={(e) => updateInfo('pincode', e.currentTarget.value.replace(/\D/g, '').slice(0, 6))}
+                    />
+                  </div>
+                  <div class="field full">
+                    <label>Opening Hours (Optional)</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Mon–Sun 9:00 AM – 9:00 PM or Open 24×7"
+                      value={info().store_hours}
+                      onInput={(e) => updateInfo('store_hours', e.currentTarget.value)}
+                    />
+                  </div>
+                  <div class="field full">
+                    <label>Map Pin (Optional — adds &ldquo;Get Directions&rdquo; on your page)</label>
+                    <MapPicker
+                      latitude={info().latitude}
+                      longitude={info().longitude}
+                      addressQuery={mapAddressQuery()}
+                      onChange={(lat, lng) => {
+                        updateInfo('latitude', lat);
+                        updateInfo('longitude', lng);
+                      }}
+                    />
+                  </div>
                 </div>
-                <div class="field">
-                  <label>Pharmacist Registration Number (UPPC)</label>
-                  <input
-                    type="text"
-                    placeholder="UPPC-45892"
-                    value={info().pharmacist_reg_no}
-                    onInput={(e) => updateInfo('pharmacist_reg_no', e.currentTarget.value)}
-                  />
+                <div class="wizard-nav">
+                  <button type="button" class="btn" onClick={() => setProfileStep(1)}>
+                    &larr; Back
+                  </button>
+                  <button type="button" class="btn primary" onClick={() => setProfileStep(3)}>
+                    Next: Pharmacist &rarr;
+                  </button>
                 </div>
-                <div class="field">
-                  <label>Registration Valid Upto</label>
-                  <input
-                    type="date"
-                    value={info().pharmacist_valid_upto}
-                    onInput={(e) => updateInfo('pharmacist_valid_upto', e.currentTarget.value)}
-                  />
-                </div>
-                <div class="field">
-                  <label>Pharmacist Passport Photo</label>
-                  <div class="row-inline">
-                    <input type="file" accept="image/*" onChange={handlePhotoUpload} />
-                    <Show when={info().pharmacist_photo_url}>
-                      <img class="thumb" src={info().pharmacist_photo_url} alt="Pharmacist" />
-                      <button type="button" class="btn" onClick={() => updateInfo('pharmacist_photo_url', '')}>
-                        Remove
-                      </button>
+              </section>
+            </Show>
+
+            <Show when={profileStep() === 3}>
+              <section class="card">
+                <h3 class="section-title">Step 3: Pharmacist &amp; Licence Check</h3>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Appointed Pharmacist Name</label>
+                    <input
+                      type="text"
+                      placeholder="Full name as registered"
+                      value={info().pharmacist_name}
+                      onInput={(e) => updateInfo('pharmacist_name', e.currentTarget.value)}
+                    />
+                  </div>
+                  <div class="field">
+                    <label>Pharmacist Registration No. (UPPC)</label>
+                    <input
+                      type="text"
+                      placeholder="UPPC-45892"
+                      value={info().pharmacist_reg_no}
+                      onInput={(e) => updateInfo('pharmacist_reg_no', e.currentTarget.value)}
+                    />
+                  </div>
+                  <div class="field">
+                    <label>Public Pharmacy Phone (Optional)</label>
+                    <input
+                      type="tel"
+                      placeholder="e.g. 9876543210"
+                      value={info().store_phone}
+                      onInput={(e) => updateInfo('store_phone', e.currentTarget.value)}
+                    />
+                  </div>
+                  <div class="field">
+                    <label>Pharmacist Passport Photo</label>
+                    <div class="row-inline">
+                      <input type="file" accept="image/*" onChange={handlePhotoUpload} />
+                      <Show when={info().pharmacist_photo_url}>
+                        <img class="thumb" src={info().pharmacist_photo_url} alt="Pharmacist" />
+                        <button type="button" class="btn" onClick={() => updateInfo('pharmacist_photo_url', '')}>
+                          Remove
+                        </button>
+                      </Show>
+                    </div>
+                  </div>
+                  <div class="field full">
+                    <label>Form 20 / 21 Photo Cross-Check (Optional — checked locally, never uploaded)</label>
+                    <div class="row-inline">
+                      <input type="file" accept="image/*" disabled={docOcrProgress() !== null} onChange={handleFormDocUpload} />
+                      <Show when={docOcrProgress() !== null}>
+                        <span class="muted">Checking licence image… {docOcrProgress()}%</span>
+                      </Show>
+                    </div>
+                    <Show when={docCheckError()}>
+                      <div class="banner error" style={{ 'margin-top': '10px' }}>{docCheckError()}</div>
+                    </Show>
+                    <Show when={docCheckResult()}>
+                      {(res) => (
+                        <div class={`doc-check-panel ${res().matched ? 'ok' : 'warn'}`}>
+                          <strong>
+                            {res().matched
+                              ? 'All entered licence details matched the uploaded document.'
+                              : 'Some details did not match — check for typos or upload a clearer photo.'}
+                          </strong>
+                          <ul class="doc-check-list">
+                            <Show when={res().checks.licenseFound !== null}>
+                              <li class={res().checks.licenseFound ? 'pass' : 'fail'}>
+                                {res().checks.licenseFound ? '✓' : '✕'} Drug License Number
+                              </li>
+                            </Show>
+                            <Show when={res().checks.pharmacistRegFound !== null}>
+                              <li class={res().checks.pharmacistRegFound ? 'pass' : 'fail'}>
+                                {res().checks.pharmacistRegFound ? '✓' : '✕'} Pharmacist Registration Number
+                              </li>
+                            </Show>
+                            <Show when={res().checks.pharmacyNameFound !== null}>
+                              <li class={res().checks.pharmacyNameFound ? 'pass' : 'fail'}>
+                                {res().checks.pharmacyNameFound ? '✓' : '✕'} Pharmacy Name
+                              </li>
+                            </Show>
+                            <li class={res().extractedTokens.formTypes.length > 0 ? 'pass' : 'fail'}>
+                              {res().extractedTokens.formTypes.length > 0
+                                ? `✓ Detected: ${res().extractedTokens.formTypes.join(', ')}`
+                                : '✕ Form 20 / Form 21 header not clearly detected'}
+                            </li>
+                          </ul>
+                        </div>
+                      )}
+                    </Show>
+                    <Show when={!docCheckResult() && info().form_doc_note}>
+                      <p class="muted" style={{ margin: '8px 0 0' }}>
+                        Last check: <strong>{info().form_doc_note}</strong>
+                      </p>
                     </Show>
                   </div>
                 </div>
-              </div>
-            </section>
+                <div class="wizard-nav">
+                  <button type="button" class="btn" onClick={() => setProfileStep(2)}>
+                    &larr; Back
+                  </button>
+                  <button type="button" class="btn primary" onClick={() => setProfileStep(4)}>
+                    Next: Verify &amp; Publish &rarr;
+                  </button>
+                </div>
+              </section>
+            </Show>
 
-            <section class="card">
-              <h3 class="section-title">4. Form 20 / 21 Document Cross-Check</h3>
-              <p class="muted" style={{ margin: '0 0 12px' }}>
-                Upload a clear photo of your Form 20 / 21 licence to cross-check your typed details directly in
-                your browser. Your document image is <strong>never uploaded or shown publicly</strong>.
-              </p>
-              <div class="row-inline">
-                <input type="file" accept="image/*" disabled={docOcrProgress() !== null} onChange={handleFormDocUpload} />
-                <Show when={docOcrProgress() !== null}>
-                  <span class="muted">Checking licence image… {docOcrProgress()}%</span>
-                </Show>
-              </div>
-              <Show when={docCheckError()}>
-                <div class="banner error" style={{ 'margin-top': '12px' }}>{docCheckError()}</div>
-              </Show>
-              <Show when={docCheckResult()}>
-                {(res) => (
-                  <div class={`doc-check-panel ${res().matched ? 'ok' : 'warn'}`}>
-                    <strong>
-                      {res().matched
-                        ? 'All entered licence details matched the uploaded document.'
-                        : 'Some details did not match — check for typos or upload a clearer photo.'}
-                    </strong>
-                    <ul class="doc-check-list">
-                      <Show when={res().checks.licenseFound !== null}>
-                        <li class={res().checks.licenseFound ? 'pass' : 'fail'}>
-                          {res().checks.licenseFound ? '✓' : '✕'} Drug License Number
-                        </li>
-                      </Show>
-                      <Show when={res().checks.pharmacistRegFound !== null}>
-                        <li class={res().checks.pharmacistRegFound ? 'pass' : 'fail'}>
-                          {res().checks.pharmacistRegFound ? '✓' : '✕'} Pharmacist Registration Number
-                        </li>
-                      </Show>
-                      <Show when={res().checks.pharmacyNameFound !== null}>
-                        <li class={res().checks.pharmacyNameFound ? 'pass' : 'fail'}>
-                          {res().checks.pharmacyNameFound ? '✓' : '✕'} Pharmacy Name
-                        </li>
-                      </Show>
-                      <li class={res().extractedTokens.formTypes.length > 0 ? 'pass' : 'fail'}>
-                        {res().extractedTokens.formTypes.length > 0
-                          ? `✓ Detected: ${res().extractedTokens.formTypes.join(', ')}`
-                          : '✕ Form 20 / Form 21 header not clearly detected'}
-                      </li>
-                    </ul>
-                  </div>
-                )}
-              </Show>
-              <Show when={!docCheckResult() && info().form_doc_note}>
-                <p class="muted" style={{ margin: '10px 0 0' }}>
-                  Last check: <strong>{info().form_doc_note}</strong>
-                </p>
-              </Show>
-            </section>
-
-            <PharmacistVerifyCard
-              pharmacyName={info().pharmacy_name}
-              onStateChange={(s) => setVerifyState(s)}
-              externalStatus={verifyState()}
-            />
+            <Show when={profileStep() === 4}>
+              <PharmacistVerifyCard
+                pharmacyName={info().pharmacy_name}
+                onStateChange={(s) => setVerifyState(s)}
+                externalStatus={verifyState()}
+              />
+              <section class="card">
+                <div class="wizard-nav" style={{ 'margin-top': 0, 'padding-top': 0, 'border-top': 'none' }}>
+                  <button type="button" class="btn" onClick={() => setProfileStep(3)}>
+                    &larr; Back
+                  </button>
+                  <button
+                    type="button"
+                    class="btn primary lg"
+                    disabled={saving() || !ownerPerms().canSave || (requiresMobileVerify() && !isMobileVerified())}
+                    onClick={() => void handleSave()}
+                  >
+                    {saving() ? 'Publishing…' : 'Save & Publish'}
+                  </button>
+                </div>
+              </section>
+            </Show>
           </Show>
 
           <Show when={ownerTab() === 'stock'}>
