@@ -313,7 +313,7 @@ function doPost(e) {
 
     // 2. Determine whether owner is verified (server/admin-controlled only)
     var currentVerState = existingRow ? normalizeVerificationState_(existingRow[8]) : 'unverified';
-    var effectiveUsername = currentVerState === 'verified' ? username : autoSlug;
+    var effectiveUsername = username;
 
     for (var i = 1; i < values.length; i++) {
       var existingUser = String(values[i][0] || '').toLowerCase().trim();

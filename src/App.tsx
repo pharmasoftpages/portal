@@ -797,6 +797,7 @@ export default function App() {
     !ownerPerms().canSave ||
     !hasRequiredPublishFields() ||
     (requiresMobileVerify() && !isMobileVerified()) ||
+    (registryEnabled && !claimedUsername() && !isValidUsername(normalizeUsername(usernameDraft()))) ||
     (isListingPublished() && !dirty());
 
   async function handleSaveDraft() {
@@ -988,8 +989,66 @@ export default function App() {
       } else {
         await savePortalData(token, sheetId(), updatedInfo, stock());
       }
-      setIsListingPublished(true);
       setInfo(updatedInfo);
+
+      // Claim & lock custom URL as part of initial publish
+      let activeSheetId = sheetId();
+      if (!activeSheetId) return;
+      if (registryEnabled && !claimedUsername()) {
+        const candidate = normalizeUsername(usernameDraft());
+        if (!isValidUsername(candidate)) {
+          navigateOwnerTab('profile');
+          setProfileStep(4);
+          setErrorMsg('Use 3–40 letters, numbers, or hyphens (for example: sharma-medical).');
+          return;
+        }
+        setClaimingLink(true);
+        const [licenseHash, pharmacistRegHash] = await Promise.all([
+          hashComplianceId(updatedInfo.license_number),
+          hashComplianceId(updatedInfo.pharmacist_reg_no),
+        ]);
+        const claimResult = await registerUsername(
+          candidate,
+          activeSheetId,
+          token,
+          REGISTRY_WEBAPP_URL,
+          { licenseHash, pharmacistRegHash },
+        );
+        setClaimingLink(false);
+        if (!claimResult.ok) {
+          setErrorMsg(claimResult.message);
+          if (claimResult.duplicateCollision) {
+            openDisputePage({
+              username: candidate,
+              sheetId: activeSheetId,
+              licenseNumber: updatedInfo.license_number,
+            });
+          }
+          return;
+        }
+        setClaimedUsername(claimResult.username);
+        setLockedIdentity({
+          license_number: updatedInfo.license_number,
+          pharmacist_reg_no: updatedInfo.pharmacist_reg_no,
+        });
+        setUsernameDraft('');
+        try {
+          localStorage.setItem(USERNAME_STORAGE_KEY, claimResult.username);
+        } catch {
+          // ignore
+        }
+        setIsListingPublished(true);
+        setDirty(false);
+        clearLocalDraft(localStorage);
+        setDraftSavedAt(null);
+        navigateOwnerTab('qr');
+        setNotice('Published! Your custom link is claimed and will be live in a few minutes.');
+        startPublishPoll(claimResult.username, activeSheetId);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      setIsListingPublished(true);
       setDirty(false);
       clearLocalDraft(localStorage);
       setDraftSavedAt(null);
@@ -2147,6 +2206,23 @@ export default function App() {
                 onStateChange={(s) => setVerifyState(s)}
                 externalStatus={verifyState()}
               />
+              <Show when={registryEnabled && !claimedUsername()}>
+                <section class="card" style={{ 'margin-top': '16px' }}>
+                  <h3 class="section-title">{t().qr.linkTitle}</h3>
+                  <p class="muted" style={{ margin: '0 0 10px' }}>
+                    {t().qr.chooseDesc}
+                  </p>
+                  <div class="field" style={{ margin: '0' }}>
+                    <label>pharmasoft.pages.dev/{normalizeUsername(usernameDraft()) || 'your-pharmacy'}</label>
+                    <input
+                      type="text"
+                      placeholder={t().qr.slugPh}
+                      value={usernameDraft()}
+                      onInput={(e) => setUsernameDraft(e.currentTarget.value)}
+                    />
+                  </div>
+                </section>
+              </Show>
               <section class="card">
                 <div class="wizard-nav" style={{ 'margin-top': 0, 'padding-top': 0, 'border-top': 'none' }}>
                   <button type="button" class="btn" onClick={() => setProfileStep(3)}>
