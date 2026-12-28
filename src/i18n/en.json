@@ -1,5 +1,5 @@
 {
-  "brand": "UP Pharmacy Directory",
+  "brand": "PharmaSoft Pages",
   "nav": {
     "order": "The Order",
     "checklist": "Checklist",
@@ -229,7 +229,7 @@
     "kicker": "YOUR OPTIONS",
     "title": "Compare your compliance options",
     "sub": "Before choosing any setup, ask how you will update stock every week and who controls your listing.",
-    "headers": ["Feature", "UP Pharmacy Directory", "Paid Vendor Website", "DIY Custom Website"],
+    "headers": ["Feature", "PharmaSoft Pages", "Paid Vendor Website", "DIY Custom Website"],
     "rows": [
       ["Setup time", "About 5 minutes", "Days to weeks", "Days + developer"],
       ["Weekly stock updates", "Manual, CSV/Excel, or bill scan", "Depends on vendor panel", "Manual site edits"],
@@ -304,7 +304,7 @@
     "circular": "Official Circular (PDF)",
     "signIn": "Owner sign in",
     "call": "Call +91 6307184510",
-    "copy": "© 2026 UP Pharmacy Directory",
+    "copy": "© 2026 pharmasoft.pages",
     "note": "Independent compliance tool for Uttar Pradesh pharmacies — not a government website."
   }
 }

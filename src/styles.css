@@ -119,8 +119,11 @@ body {
 }
 
 .tabs {
-  display: flex;
+  display: inline-flex;
+  align-items: center;
   gap: 4px;
+  height: 40px;
+  box-sizing: border-box;
   background: var(--surface);
   padding: 4px;
   border: 1px solid var(--border);
@@ -132,9 +135,15 @@ body {
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  padding: 7px 14px;
+  line-height: 1;
+  height: 100%;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   border-radius: 7px;
   cursor: pointer;
 }
@@ -463,8 +472,19 @@ input.med {
   background: var(--danger-soft);
 }
 
+.lang-toggle,
 .theme-toggle {
-  padding: 8px 12px;
+  height: 40px;
+  min-width: 44px;
+  padding: 0 14px;
+  font-size: 0.9375rem;
+  line-height: 1;
+  border-radius: 10px;
+  white-space: nowrap;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .link-btn {

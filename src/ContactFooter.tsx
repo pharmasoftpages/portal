@@ -22,10 +22,10 @@ export function ContactFooter(props: Props) {
         <div>
           <div class="lp-brand lp-brand-foot">
             <span class="lp-mark" aria-hidden="true">Rx</span>
-            <span class="lp-brand-name">UP Pharmacy Directory</span>
+            <span class="lp-brand-name">PharmaSoft Pages</span>
           </div>
           <p class="lp-footer-desc">
-            Verified public pharmacy compliance, licence, pharmacist, and weekly stock portal.
+            UPFSDA pharmacy directory by pharmasoft.pages. Verified compliance, licence, pharmacist, and weekly stock portal.
           </p>
         </div>
 
@@ -62,7 +62,7 @@ export function ContactFooter(props: Props) {
       </div>
 
       <div class="lp-wrap lp-footer-bottom">
-        <span>&copy; {new Date().getFullYear()} UP Pharmacy Directory</span>
+        <span>&copy; {new Date().getFullYear()} pharmasoft.pages</span>
         <span>Data provided by the respective licensed pharmacy</span>
       </div>
     </footer>

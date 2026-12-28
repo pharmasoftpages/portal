@@ -60,7 +60,7 @@ export function LandingPage(props: Props) {
   const lang = () => props.lang;
   const t = () => getLandingCopy(lang());
   const links = () =>
-    buildContactLinks(CONTACT_WHATSAPP, CONTACT_EMAIL, 'UP Pharmacy Directory Inquiry');
+    buildContactLinks(CONTACT_WHATSAPP, CONTACT_EMAIL, 'PharmaSoft Pages Inquiry');
 
   const previewName = () => shopName().trim() || t().preview.defaultName;
   const previewCity = () => shopCity().trim() || t().preview.defaultCity;

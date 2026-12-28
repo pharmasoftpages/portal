@@ -1324,8 +1324,8 @@ export default function App() {
         >
           <div class="brand-badge">Rx</div>
           <div>
-            <h1>UP Pharmacy Directory</h1>
-            <p>Verified stock &amp; pricing portal</p>
+            <h1>PharmaSoft Pages</h1>
+            <p>UPFSDA pharmacy directory &middot; by pharmasoft.pages</p>
           </div>
         </div>
 
