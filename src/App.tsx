@@ -381,14 +381,12 @@ export default function App() {
       }
       if (showWelcome) setNotice('Welcome back. Your pharmacy listing is loaded.');
     } else {
-      const initial: PharmacyInfo = { ...EMPTY_PHARMACY, last_updated: new Date().toISOString() };
-      const createdId = await createPortalSpreadsheet(token, initial, []);
-      setSheetId(createdId);
-      setInfo(initial);
+      setSheetId('');
+      setInfo({ ...EMPTY_PHARMACY });
       setStock([]);
       setDirty(false);
       setOwnerTab('profile');
-      setNotice('Account created. Fill in your pharmacy details and save to generate your QR code.');
+      setNotice('Fill in your pharmacy details and click Save & Publish to create your page and QR code.');
     }
   }
 
@@ -442,21 +440,38 @@ export default function App() {
       return;
     }
     const token = accessToken();
-    const id = sheetId();
-    if (!token || !id) return;
+    if (!token) return;
+
+    const currentInfo = info();
+    const isNew = !sheetId();
+    if (isNew && (!currentInfo.pharmacy_name.trim() || !currentInfo.license_number.trim())) {
+      setOwnerTab('profile');
+      setErrorMsg('Please enter at least your Pharmacy Name and Drug License Number before publishing.');
+      return;
+    }
 
     setBusy(true);
     setSaving(true);
     try {
-      const updatedInfo: PharmacyInfo = { ...info(), last_updated: new Date().toISOString() };
-      await savePortalData(token, id, updatedInfo, stock());
+      const updatedInfo: PharmacyInfo = { ...currentInfo, last_updated: new Date().toISOString() };
+      if (isNew) {
+        const createdId = await createPortalSpreadsheet(token, updatedInfo, stock());
+        setSheetId(createdId);
+      } else {
+        await savePortalData(token, sheetId(), updatedInfo, stock());
+      }
       setInfo(updatedInfo);
       setDirty(false);
       setOwnerTab('qr');
-      setNotice('Published. Your QR code and public price list are now live.');
+      setNotice(
+        isNew
+          ? 'Page created and published. Your QR code and public price list are now live.'
+          : 'Published. Your QR code and public price list are now live.',
+      );
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch {
-      setErrorMsg('Could not save changes right now. Please try again in a moment.');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      setErrorMsg(msg || 'Could not save changes right now. Please try again in a moment.');
     } finally {
       setSaving(false);
       setBusy(false);
