@@ -118,10 +118,31 @@ function formatDate(iso: string): string {
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+const OWNER_TABS: readonly OwnerTab[] = ['profile', 'stock', 'qr'];
+
+function readOwnerTabFromUrl(): OwnerTab {
+  if (typeof window === 'undefined') return 'profile';
+  const hash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+  return OWNER_TABS.includes(hash as OwnerTab) ? (hash as OwnerTab) : 'profile';
+}
+
 export default function App() {
   const [mode, setMode] = createSignal<'public' | 'owner'>('owner');
-  const [ownerTab, setOwnerTab] = createSignal<OwnerTab>('profile');
+  const [ownerTab, setOwnerTab] = createSignal<OwnerTab>(readOwnerTabFromUrl());
   const [theme, setTheme] = createSignal<'light' | 'dark'>(getInitialTheme());
+
+  function navigateOwnerTab(tab: OwnerTab, options?: { replace?: boolean }) {
+    setOwnerTab(tab);
+    if (typeof window === 'undefined' || mode() !== 'owner') return;
+    const targetHash = `#${tab}`;
+    if (window.location.hash === targetHash) return;
+    const nextUrl = `${window.location.pathname}${window.location.search}${targetHash}`;
+    if (options?.replace) {
+      window.history.replaceState({ ownerTab: tab }, '', nextUrl);
+    } else {
+      window.history.pushState({ ownerTab: tab }, '', nextUrl);
+    }
+  }
 
   // Auth & Sheet state
   const [accessToken, setAccessToken] = createSignal('');
@@ -295,7 +316,53 @@ export default function App() {
     }
   }
 
+  async function loadPublicFromRoute(targetUser: string) {
+    setMode('public');
+    setPublicLoading(true);
+    setPublicError('');
+    try {
+      const entry = await lookupRegistryByUsername(targetUser);
+      if (!entry) {
+        setPublicError('This pharmacy listing is unavailable or not active.');
+        setPublicLoading(false);
+        return;
+      }
+      const perms = getStatusPermissions(entry.status);
+      setPublicStatus(entry.status);
+      if (!perms.publicVisible) {
+        setPublicError(perms.publicMessage);
+        setPublicLoading(false);
+        return;
+      }
+      await loadPublicById(entry.sheetId);
+    } catch {
+      setPublicError('This page is busy right now. Please refresh in a few seconds.');
+      setPublicLoading(false);
+    }
+  }
+
   onMount(async () => {
+    const syncFromHistory = () => {
+      const pathUser = extractUsernameFromPath(window.location.pathname);
+      const queryUser = new URLSearchParams(window.location.search).get('u');
+      const targetUser = pathUser || queryUser;
+      if (targetUser && REGISTRY_SHEET_ID) {
+        void loadPublicFromRoute(targetUser);
+        return;
+      }
+      setMode('owner');
+      if (accessToken()) {
+        setOwnerTab(readOwnerTabFromUrl());
+      }
+    };
+
+    window.addEventListener('popstate', syncFromHistory);
+    window.addEventListener('hashchange', syncFromHistory);
+    onCleanup(() => {
+      window.removeEventListener('popstate', syncFromHistory);
+      window.removeEventListener('hashchange', syncFromHistory);
+    });
+
     const params = new URLSearchParams(window.location.search);
     const queryUser = params.get('u');
     let redirectedUser: string | null = null;
@@ -312,27 +379,7 @@ export default function App() {
       if (redirectedUser && !pathUser) {
         window.history.replaceState({}, '', `${getAppBasePath()}${encodeURIComponent(redirectedUser)}`);
       }
-      setMode('public');
-      setPublicLoading(true);
-      try {
-        const entry = await lookupRegistryByUsername(targetUser);
-        if (!entry) {
-          setPublicError('This pharmacy listing is unavailable or not active.');
-          setPublicLoading(false);
-          return;
-        }
-        const perms = getStatusPermissions(entry.status);
-        setPublicStatus(entry.status);
-        if (!perms.publicVisible) {
-          setPublicError(perms.publicMessage);
-          setPublicLoading(false);
-          return;
-        }
-        await loadPublicById(entry.sheetId);
-      } catch {
-        setPublicError('This page is busy right now. Please refresh in a few seconds.');
-        setPublicLoading(false);
-      }
+      await loadPublicFromRoute(targetUser);
       return;
     }
 
@@ -388,9 +435,10 @@ export default function App() {
       const isPublished = Boolean(entry || hasSavedDetails);
       setIsListingPublished(isPublished);
       if (isPublished) {
+        navigateOwnerTab(readOwnerTabFromUrl(), { replace: true });
         if (showWelcome) setNotice('Welcome back. Your pharmacy listing is loaded.');
       } else {
-        setOwnerTab('profile');
+        navigateOwnerTab('profile', { replace: true });
         setNotice('Fill in your pharmacy details and click Save & Publish to create your page and QR code.');
       }
     } else {
@@ -399,7 +447,7 @@ export default function App() {
       setInfo({ ...EMPTY_PHARMACY });
       setStock([]);
       setDirty(false);
-      setOwnerTab('profile');
+      navigateOwnerTab('profile', { replace: true });
       setNotice('Fill in your pharmacy details and click Save & Publish to create your page and QR code.');
     }
   }
@@ -446,6 +494,9 @@ export default function App() {
     setDirty(false);
     setSharingWarning(false);
     clearAlerts();
+    if (window.location.hash) {
+      window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
+    }
   }
 
   const [verifyState, setVerifyState] = createSignal<PharmacistVerifyState | null>(null);
@@ -467,7 +518,7 @@ export default function App() {
     const currentInfo = info();
     const isNew = !isListingPublished();
     if (isNew && (!currentInfo.pharmacy_name.trim() || !currentInfo.license_number.trim())) {
-      setOwnerTab('profile');
+      navigateOwnerTab('profile');
       setErrorMsg('Please enter at least your Pharmacy Name and Drug License Number before publishing.');
       return;
     }
@@ -485,19 +536,19 @@ export default function App() {
           };
           setVerifyState(nextState);
           if (check.status !== 'verified') {
-            setOwnerTab('profile');
+            navigateOwnerTab('profile');
             setErrorMsg(
               'Pharmacist mobile verification is required before publishing. Wait for the WhatsApp confirmation, then click Check Status.',
             );
             return;
           }
         } catch {
-          setOwnerTab('profile');
+          navigateOwnerTab('profile');
           setErrorMsg('Could not confirm pharmacist mobile verification. Please try again shortly.');
           return;
         }
       } else {
-        setOwnerTab('profile');
+        navigateOwnerTab('profile');
         setErrorMsg('Please complete Pharmacist Mobile Verification via WhatsApp before publishing.');
         return;
       }
@@ -516,7 +567,7 @@ export default function App() {
       setIsListingPublished(true);
       setInfo(updatedInfo);
       setDirty(false);
-      setOwnerTab('qr');
+      navigateOwnerTab('qr');
       setNotice(
         isNew
           ? 'Page created and published. Pharmacist mobile number verified. Your QR code and public price list are now live.'
@@ -547,7 +598,7 @@ export default function App() {
       setClaimedUsername('');
       setOwnerStatus('active');
       setDirty(false);
-      setOwnerTab('profile');
+      navigateOwnerTab('profile', { replace: true });
       try {
         localStorage.removeItem(USERNAME_STORAGE_KEY);
       } catch {
@@ -839,19 +890,19 @@ export default function App() {
             <nav class="tabs" aria-label="Dashboard sections">
               <button
                 class={`tab ${ownerTab() === 'profile' ? 'active' : ''}`}
-                onClick={() => setOwnerTab('profile')}
+                onClick={() => navigateOwnerTab('profile')}
               >
                 Profile
               </button>
               <button
                 class={`tab ${ownerTab() === 'stock' ? 'active' : ''}`}
-                onClick={() => setOwnerTab('stock')}
+                onClick={() => navigateOwnerTab('stock')}
               >
                 Stock ({stock().length})
               </button>
               <button
                 class={`tab ${ownerTab() === 'qr' ? 'active' : ''}`}
-                onClick={() => setOwnerTab('qr')}
+                onClick={() => navigateOwnerTab('qr')}
               >
                 QR Poster
               </button>
@@ -1031,7 +1082,7 @@ export default function App() {
               type="button"
               class="link-btn"
               onClick={() => {
-                window.history.replaceState({}, '', getAppBasePath());
+                window.history.pushState({}, '', getAppBasePath());
                 setMode('owner');
               }}
             >
