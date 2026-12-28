@@ -26,6 +26,14 @@ import {
   resolveEntryFromShard,
 } from '../src/registry.ts';
 import {
+  clearLocalDraft,
+  hasDraftContent,
+  loadLocalDraft,
+  saveLocalDraft,
+  shouldRestoreDraft,
+  type StorageLike,
+} from '../src/draft.ts';
+import {
   buildGoogleMapsUrl,
   formatFullAddress,
   type PharmacyInfo,
@@ -318,4 +326,98 @@ assert.equal(
   false,
 );
 
-console.log('ALL TESTS PASSED (15/15)');
+// Test 16: Local draft persistence, quota fallback, sheet isolation, and timestamp gating
+const makeMemoryStorage = (maxBytes = Infinity): StorageLike => {
+  const map = new Map<string, string>();
+  return {
+    getItem: (k) => map.get(k) ?? null,
+    setItem: (k, v) => {
+      if (v.length > maxBytes) throw new Error('QuotaExceededError');
+      map.set(k, v);
+    },
+    removeItem: (k) => {
+      map.delete(k);
+    },
+  };
+};
+
+const emptyDraftInfo: PharmacyInfo = {
+  pharmacy_name: '',
+  pharmacy_type: 'Hospital',
+  license_number: '',
+  license_form_type: 'Form 20 & 21',
+  license_valid_upto: '',
+  licensee_name: '',
+  store_phone: '',
+  store_hours: '',
+  premises_address: '',
+  landmark: '',
+  city: '',
+  district: '',
+  state: 'Uttar Pradesh',
+  pincode: '',
+  latitude: '',
+  longitude: '',
+  pharmacist_name: '',
+  pharmacist_reg_no: '',
+  pharmacist_valid_upto: '',
+  pharmacist_photo_url: '',
+  form_doc_checked: '',
+  form_doc_note: '',
+  last_updated: '',
+};
+
+assert.equal(hasDraftContent(emptyDraftInfo, []), false);
+assert.equal(hasDraftContent({ ...emptyDraftInfo, pharmacy_name: 'Shivam Medical' }, []), true);
+assert.equal(hasDraftContent(emptyDraftInfo, [{
+  manufacturer_name: 'Cipla',
+  brand_name: 'Dolo',
+  generic_name: 'Paracetamol',
+  ptr: 10,
+  ptc: 12,
+  stock_status: 'In Stock',
+}]), true);
+
+const memStorage = makeMemoryStorage();
+const saveRes = saveLocalDraft(memStorage, {
+  info: { ...emptyDraftInfo, pharmacy_name: 'Shivam Medical', pharmacist_photo_url: 'data:image/jpeg;base64,AAA' },
+  stock: [],
+  profileStep: 3,
+  verifyState: { code: 'AB12CD', status: 'pending' },
+  sheetId: 'sheet-abc',
+  updatedAt: 2000,
+});
+assert.deepEqual(saveRes, { saved: true, photoOmitted: false });
+const restoredDraft = loadLocalDraft(memStorage, emptyDraftInfo);
+assert.ok(restoredDraft);
+assert.equal(restoredDraft.info.pharmacy_name, 'Shivam Medical');
+assert.equal(restoredDraft.profileStep, 3);
+assert.equal(restoredDraft.verifyState?.code, 'AB12CD');
+assert.equal(shouldRestoreDraft(restoredDraft, 'sheet-abc', new Date(1000).toISOString()), true);
+assert.equal(shouldRestoreDraft(restoredDraft, 'sheet-other', new Date(1000).toISOString()), false);
+assert.equal(shouldRestoreDraft(restoredDraft, 'sheet-abc', new Date(5000).toISOString()), false);
+clearLocalDraft(memStorage);
+assert.equal(loadLocalDraft(memStorage, emptyDraftInfo), null);
+
+// Quota fallback retries without large base64 photo
+const tinyStorage = makeMemoryStorage(700);
+const quotaRes = saveLocalDraft(tinyStorage, {
+  info: {
+    ...emptyDraftInfo,
+    pharmacy_name: 'Quota Safe Medical',
+    pharmacist_photo_url: `data:image/jpeg;base64,${'X'.repeat(900)}`,
+  },
+  stock: [],
+  profileStep: 2,
+  verifyState: null,
+  sheetId: '',
+  updatedAt: 3000,
+});
+assert.deepEqual(quotaRes, { saved: true, photoOmitted: true });
+const slimLoaded = loadLocalDraft(tinyStorage, emptyDraftInfo);
+assert.ok(slimLoaded);
+assert.equal(slimLoaded.info.pharmacy_name, 'Quota Safe Medical');
+assert.equal(slimLoaded.info.pharmacist_photo_url, '');
+assert.equal(slimLoaded.photoOmitted, true);
+
+console.log('ALL TESTS PASSED (16/16)');
