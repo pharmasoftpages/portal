@@ -435,6 +435,11 @@ export default function App() {
   }
 
   const [verifyState, setVerifyState] = createSignal<PharmacistVerifyState | null>(null);
+  const waWebhookUrl = (
+    ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_WA_WEBHOOK_URL ?? '')
+  ).trim();
+  const requiresMobileVerify = () => !sheetId() && Boolean(waWebhookUrl);
+  const isMobileVerified = () => verifyState()?.status === 'verified';
 
   async function handleSave() {
     clearAlerts();
@@ -453,6 +458,37 @@ export default function App() {
       return;
     }
 
+    // Require pharmacist WhatsApp mobile verification before initial registration (non-matching Form 20/21 number is allowed)
+    if (isNew && waWebhookUrl && verifyState()?.status !== 'verified') {
+      const currentVerify = verifyState();
+      if (currentVerify?.code) {
+        try {
+          const check = await checkRemoteVerificationStatus(waWebhookUrl, currentVerify.code);
+          const nextState: PharmacistVerifyState = {
+            code: currentVerify.code,
+            status: check.status,
+            verifiedAt: check.verifiedAt,
+          };
+          setVerifyState(nextState);
+          if (check.status !== 'verified') {
+            setOwnerTab('profile');
+            setErrorMsg(
+              'Pharmacist mobile verification is required before publishing. Wait for the WhatsApp confirmation, then click Check Status.',
+            );
+            return;
+          }
+        } catch {
+          setOwnerTab('profile');
+          setErrorMsg('Could not confirm pharmacist mobile verification. Please try again shortly.');
+          return;
+        }
+      } else {
+        setOwnerTab('profile');
+        setErrorMsg('Please complete Pharmacist Mobile Verification via WhatsApp before publishing.');
+        return;
+      }
+    }
+
     setBusy(true);
     setSaving(true);
     try {
@@ -465,39 +501,11 @@ export default function App() {
       }
       setInfo(updatedInfo);
       setDirty(false);
-
-      // Non-blocking one-shot verification check on submit (0 background polling!)
-      let verifySuffix = '';
-      const currentVerify = verifyState();
-      const waWebhookUrl = (
-        ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_WA_WEBHOOK_URL ?? '')
-      ).trim();
-      if (currentVerify && currentVerify.status !== 'verified' && waWebhookUrl) {
-        try {
-          const check = await checkRemoteVerificationStatus(waWebhookUrl, currentVerify.code);
-          const nextState: PharmacistVerifyState = {
-            code: currentVerify.code,
-            status: check.status,
-            verifiedAt: check.verifiedAt,
-          };
-          setVerifyState(nextState);
-          verifySuffix =
-            check.status === 'verified'
-              ? ' Pharmacist mobile number verified.'
-              : ' Pharmacist mobile verification has not been received yet — your listing is live and you can verify anytime.';
-        } catch {
-          verifySuffix =
-            ' Could not confirm pharmacist mobile verification right now — your listing is live and you can verify anytime.';
-        }
-      } else if (currentVerify?.status === 'verified') {
-        verifySuffix = ' Pharmacist mobile number verified.';
-      }
-
       setOwnerTab('qr');
       setNotice(
-        (isNew
-          ? 'Page created and published. Your QR code and public price list are now live.'
-          : 'Published. Your QR code and public price list are now live.') + verifySuffix,
+        isNew
+          ? 'Page created and published. Pharmacist mobile number verified. Your QR code and public price list are now live.'
+          : 'Published. Your QR code and public price list are now live.',
       );
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
@@ -1083,7 +1091,12 @@ export default function App() {
               </Show>
               <button
                 class="btn primary"
-                disabled={busy() || !ownerPerms().canSave}
+                disabled={busy() || !ownerPerms().canSave || (requiresMobileVerify() && !isMobileVerified())}
+                title={
+                  requiresMobileVerify() && !isMobileVerified()
+                    ? 'Verify pharmacist mobile number via WhatsApp before publishing'
+                    : undefined
+                }
                 onClick={() => void handleSave()}
               >
                 {saving() ? 'Publishing…' : 'Save & Publish'}

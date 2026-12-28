@@ -1,4 +1,4 @@
-import { createEffect, createSignal, Show } from 'solid-js';
+import { createEffect, createSignal, onCleanup, Show } from 'solid-js';
 import QRCode from 'qrcode';
 import {
   buildWhatsAppShareUrl,
@@ -42,14 +42,42 @@ export function PharmacistVerifyCard(props: Props) {
   const [qrDataUrl, setQrDataUrl] = createSignal('');
   const [status, setStatus] = createSignal<VerifyStatus>('pending');
   const [copied, setCopied] = createSignal(false);
+  const [cooldown, setCooldown] = createSignal(0);
 
-  // Sync result from one-shot verification check triggered on Save & Publish
+  let cooldownTimer: number | undefined;
+
+  const stopCooldown = () => {
+    if (cooldownTimer !== undefined) {
+      window.clearInterval(cooldownTimer);
+      cooldownTimer = undefined;
+    }
+  };
+
+  const startCooldown = (seconds = 60) => {
+    stopCooldown();
+    setCooldown(seconds);
+    cooldownTimer = window.setInterval(() => {
+      const next = cooldown() - 1;
+      if (next <= 0) {
+        setCooldown(0);
+        stopCooldown();
+      } else {
+        setCooldown(next);
+      }
+    }, 1000);
+  };
+
+  onCleanup(stopCooldown);
+
+  // Sync result from one-shot verification check triggered externally
   createEffect(() => {
     const ext = props.externalStatus;
     const rec = record();
     if (!ext || !rec || ext.code !== rec.code) return;
     setStatus(ext.status);
     if (ext.status === 'verified' && rec.status !== 'verified') {
+      stopCooldown();
+      setCooldown(0);
       setRecord({ ...rec, status: 'verified', verifiedAt: ext.verifiedAt ?? Date.now() });
     }
   });
@@ -90,6 +118,7 @@ export function PharmacistVerifyCard(props: Props) {
         setWaVerifyUrl(res.waVerifyUrl);
         setWaShareUrl(res.waShareUrl);
         setStatus('pending');
+        startCooldown(60);
         props.onStateChange?.({ code: res.code, status: 'pending' });
       } else {
         const code = generateVerifyCode();
@@ -107,6 +136,7 @@ export function PharmacistVerifyCard(props: Props) {
         setWaVerifyUrl(verifyUrl);
         setWaShareUrl(shareUrl);
         setStatus('pending');
+        startCooldown(60);
         props.onStateChange?.({ code, status: 'pending' });
       }
     } catch (err) {
@@ -168,8 +198,19 @@ export function PharmacistVerifyCard(props: Props) {
             onInput={(e) => setPhone(e.currentTarget.value)}
           />
         </div>
-        <button type="button" class="btn primary" disabled={busy()} onClick={() => void handleGenerate()}>
-          {busy() ? 'Generating…' : record() ? 'New Code' : 'Generate Verification Code'}
+        <button
+          type="button"
+          class="btn primary"
+          disabled={busy() || (cooldown() > 0 && status() !== 'verified')}
+          onClick={() => void handleGenerate()}
+        >
+          {busy()
+            ? 'Generating…'
+            : cooldown() > 0 && status() !== 'verified'
+              ? `Wait ${cooldown()}s`
+              : record()
+                ? 'New Code'
+                : 'Generate Verification Code'}
         </button>
       </div>
 
@@ -209,8 +250,9 @@ export function PharmacistVerifyCard(props: Props) {
               <div style={{ flex: '1 1 240px', display: 'grid', gap: '8px', 'min-width': '0' }}>
                 <p class="muted" style={{ margin: '0' }}>
                   Forward this link to the pharmacist ({rec().phone}), or let them scan the QR on screen. They tap
-                  <strong> Send</strong> on WhatsApp with <code>{rec().code}</code>. Status is checked automatically
-                  when you click <strong>Save &amp; Publish</strong>.
+                  <strong> Send</strong> on WhatsApp with <code>{rec().code}</code>. Then click{' '}
+                  <strong>Check Status</strong> to unlock <strong>Save &amp; Publish</strong>. (Does not need to
+                  match the number printed on Form 20/21.)
                 </p>
                 <div class="row-inline" style={{ 'flex-wrap': 'wrap', gap: '8px' }}>
                   <a class="btn primary" href={waShareUrl()} target="_blank" rel="noopener noreferrer">
@@ -223,8 +265,13 @@ export function PharmacistVerifyCard(props: Props) {
                     {copied() ? 'Copied' : 'Copy Link'}
                   </button>
                   <Show when={isLiveMode() && status() === 'pending'}>
-                    <button type="button" class="btn" onClick={() => void handleCheckStatus()}>
-                      Check Status
+                    <button
+                      type="button"
+                      class="btn primary"
+                      disabled={cooldown() > 0}
+                      onClick={() => void handleCheckStatus()}
+                    >
+                      {cooldown() > 0 ? `Check Status (${cooldown()}s)` : 'Check Status'}
                     </button>
                   </Show>
                 </div>
