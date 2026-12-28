@@ -536,7 +536,6 @@ export function LandingPage(props: Props) {
               <span class="lp-brand-name">{t().brand}</span>
             </div>
             <p class="lp-footer-desc">{t().footer.desc}</p>
-            <p class="lp-footer-op">{t().footer.operator}</p>
           </div>
           <div>
             <h4>{t().footer.colPortal}</h4>
