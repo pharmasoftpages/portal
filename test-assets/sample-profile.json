@@ -1,0 +1,17 @@
+{
+  "pharmacy_name": "Aarogya Care Medical Store",
+  "pharmacy_type": "Retail",
+  "license_number": "UP-LKO-2026-90123",
+  "license_form_type": "Form 20 & 21",
+  "license_valid_upto": "2030-12-31",
+  "licensee_name": "Demo Test Owner",
+  "premises_address": "Shop 12, Sector B, Hazratganj",
+  "district": "Lucknow",
+  "pincode": "226001",
+  "store_hours": "Mon-Sun 9:00 AM - 9:00 PM",
+  "latitude": "26.846700",
+  "longitude": "80.946200",
+  "pharmacist_name": "Demo Test Pharmacist",
+  "pharmacist_reg_no": "UPPC-99104",
+  "store_phone": "9876543210"
+}
