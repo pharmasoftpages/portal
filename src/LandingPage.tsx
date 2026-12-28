@@ -3,8 +3,7 @@ import { buildContactLinks } from './compliance';
 import { getInitialLang, getLandingCopy, saveLang, type Lang } from './i18n';
 import { CONTACT_EMAIL, CONTACT_WHATSAPP } from './registry';
 
-const CIRCULAR_PDF_URL =
-  'https://jbsewasansthanhospital.in/img/1796625252_Circular_Hospital_PharmacyOrder.pdf';
+const CIRCULAR_PDF_URL = 'circular-upfsda.pdf';
 
 interface Props {
   busy: boolean;
