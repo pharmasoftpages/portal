@@ -30,3 +30,5 @@ export function saveLang(lang: Lang): void {
 export function getLandingCopy(lang: Lang): LandingCopy {
   return DICT[lang];
 }
+
+export { getAppCopy, type AppCopy } from './app';

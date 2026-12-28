@@ -1,5 +1,6 @@
 import { createSignal, Show } from 'solid-js';
 import { buildContactLinks } from './compliance';
+import { getAppCopy, type Lang } from './i18n';
 import { CONTACT_EMAIL, CONTACT_WHATSAPP, submitDispute } from './registry';
 
 export interface DisputeTarget {
@@ -30,6 +31,7 @@ export function parseDisputeHash(hash: string): DisputeTarget | null {
 }
 
 interface Props {
+  lang?: Lang;
   username?: string;
   sheetId?: string;
   defaultLicenseNumber?: string;
@@ -37,6 +39,7 @@ interface Props {
 }
 
 export function DisputePage(props: Props) {
+  const t = () => getAppCopy(props.lang ?? 'en').dispute;
   const [reason, setReason] = createSignal('Using my license');
   const [contact, setContact] = createSignal('');
   const [licenseNumber, setLicenseNumber] = createSignal(props.defaultLicenseNumber ?? '');
@@ -77,22 +80,22 @@ export function DisputePage(props: Props) {
     <main class="spa-page">
       <div class="spa-page-inner">
         <button type="button" class="btn spa-back-btn" onClick={props.onBack}>
-          &larr; Back
+          {t().back}
         </button>
 
         <section class="card spa-card">
           <header class="spa-card-header">
-            <h1 class="spa-title">Dispute this listing</h1>
+            <h1 class="spa-title">{t().title}</h1>
             <p class="muted" style={{ margin: '6px 0 0' }}>
-              Report unauthorized use of your drug license, pharmacist details, or an inaccurate listing.
+              {t().sub}
             </p>
             <Show when={listingLabel() || props.defaultLicenseNumber}>
               <div class="spa-target-meta">
                 <Show when={listingLabel()}>
-                  <span><strong>Listing:</strong> {listingLabel()}</span>
+                  <span><strong>{t().listing}</strong> {listingLabel()}</span>
                 </Show>
                 <Show when={props.defaultLicenseNumber}>
-                  <span><strong>License:</strong> {props.defaultLicenseNumber}</span>
+                  <span><strong>{t().license}</strong> {props.defaultLicenseNumber}</span>
                 </Show>
               </div>
             </Show>
@@ -103,11 +106,11 @@ export function DisputePage(props: Props) {
             fallback={
               <div class="spa-stack">
                 <div class="banner ok" style={{ margin: '0' }}>
-                  Dispute submitted. We will review it and follow up at <strong>{contact()}</strong>.
+                  {t().submittedPrefix} <strong>{contact()}</strong>.
                 </div>
                 <div class="spa-actions">
                   <button type="button" class="btn primary" onClick={props.onBack}>
-                    Return to listing
+                    {t().returnToListing}
                   </button>
                 </div>
               </div>
@@ -115,21 +118,21 @@ export function DisputePage(props: Props) {
           >
             <form class="spa-stack" onSubmit={(e) => void handleSubmit(e)}>
               <div class="field">
-                <label for="dispute-reason">Reason</label>
+                <label for="dispute-reason">{t().reason}</label>
                 <select
                   id="dispute-reason"
                   value={reason()}
                   onChange={(e) => setReason(e.currentTarget.value)}
                 >
-                  <option value="Using my license">Using my license</option>
-                  <option value="Wrong pharmacist">Wrong pharmacist</option>
-                  <option value="Fake listing">Fake listing</option>
-                  <option value="Other">Other</option>
+                  <option value="Using my license">{t().reasons.usingMyLicense}</option>
+                  <option value="Wrong pharmacist">{t().reasons.wrongPharmacist}</option>
+                  <option value="Fake listing">{t().reasons.fakeListing}</option>
+                  <option value="Other">{t().reasons.other}</option>
                 </select>
               </div>
 
               <div class="field">
-                <label for="dispute-license">Drug License Number (optional)</label>
+                <label for="dispute-license">{t().licenseLabel}</label>
                 <input
                   id="dispute-license"
                   type="text"
@@ -140,23 +143,23 @@ export function DisputePage(props: Props) {
               </div>
 
               <div class="field">
-                <label for="dispute-contact">Your Phone or Email</label>
+                <label for="dispute-contact">{t().contactLabel}</label>
                 <input
                   id="dispute-contact"
                   type="text"
                   required
-                  placeholder="9876543210 or name@example.com"
+                  placeholder={t().contactPh}
                   value={contact()}
                   onInput={(e) => setContact(e.currentTarget.value)}
                 />
               </div>
 
               <div class="field">
-                <label for="dispute-note">Details</label>
+                <label for="dispute-note">{t().detailsLabel}</label>
                 <textarea
                   id="dispute-note"
                   rows={4}
-                  placeholder="Briefly describe the issue"
+                  placeholder={t().detailsPh}
                   value={note()}
                   onInput={(e) => setNote(e.currentTarget.value)}
                 />
@@ -168,7 +171,7 @@ export function DisputePage(props: Props) {
 
               <div class="spa-actions">
                 <button type="submit" class="btn primary" disabled={busy()}>
-                  {busy() ? 'Sending…' : 'Submit Dispute'}
+                  {busy() ? t().sending : t().submit}
                 </button>
                 <div class="spa-actions-secondary">
                   <Show when={links().whatsappUrl}>
@@ -178,12 +181,12 @@ export function DisputePage(props: Props) {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      WhatsApp Us
+                      {t().waUs}
                     </a>
                   </Show>
                   <Show when={links().emailUrl}>
                     <a class="btn" href={links().emailUrl}>
-                      Email Us
+                      {t().emailUs}
                     </a>
                   </Show>
                 </div>

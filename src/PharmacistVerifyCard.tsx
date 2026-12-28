@@ -13,6 +13,7 @@ import {
 } from './pharmacistVerify';
 
 import { CONTACT_WHATSAPP } from './registry';
+import { getAppCopy, type Lang } from './i18n';
 
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
 const WA_WEBHOOK_URL = (env.VITE_WA_WEBHOOK_URL ?? '').trim();
@@ -25,12 +26,14 @@ export interface PharmacistVerifyState {
 }
 
 interface Props {
+  lang?: Lang;
   pharmacyName: string;
   onStateChange?: (state: PharmacistVerifyState | null) => void;
   externalStatus?: PharmacistVerifyState | null;
 }
 
 export function PharmacistVerifyCard(props: Props) {
+  const t = () => getAppCopy(props.lang ?? 'en').verify;
   const isLiveMode = () => Boolean(WA_WEBHOOK_URL);
 
   const [phone, setPhone] = createSignal('');
@@ -97,7 +100,7 @@ export function PharmacistVerifyCard(props: Props) {
     setError('');
     const normalized = normalizeIndianMobile(phone());
     if (!normalized) {
-      setError('Enter a valid 10-digit Indian mobile number.');
+      setError(t().invalidMobile);
       return;
     }
     setBusy(true);
@@ -140,7 +143,7 @@ export function PharmacistVerifyCard(props: Props) {
         props.onStateChange?.({ code, status: 'pending' });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not start verification.');
+      setError(err instanceof Error ? err.message : t().startFailed);
     } finally {
       setBusy(false);
     }
@@ -164,7 +167,7 @@ export function PharmacistVerifyCard(props: Props) {
         setRecord({ ...rec, status: 'verified', verifiedAt: res.verifiedAt ?? Date.now() });
       }
     } catch {
-      setError('Could not check verification status right now. Try again shortly.');
+      setError(t().checkFailed);
     }
   };
 
@@ -181,16 +184,14 @@ export function PharmacistVerifyCard(props: Props) {
 
   return (
     <section class="card" style={{ 'margin-top': '16px' }}>
-      <h3 class="section-title">Pharmacist Mobile Verification</h3>
+      <h3 class="section-title">{t().title}</h3>
       <p class="muted" style={{ margin: '0 0 12px' }}>
-        {isLiveMode()
-          ? 'Verify the appointed pharmacist’s mobile number via WhatsApp.'
-          : 'Generate a verification code for the appointed pharmacist to confirm via WhatsApp.'}
+        {isLiveMode() ? t().subLive : t().subLocal}
       </p>
 
       <div class="row-inline" style={{ 'flex-wrap': 'wrap', gap: '8px', 'align-items': 'flex-end' }}>
         <div class="field" style={{ flex: '1 1 220px', margin: '0' }}>
-          <label>Pharmacist Mobile Number (+91)</label>
+          <label>{t().mobileLabel}</label>
           <input
             type="tel"
             placeholder="9876543210"
@@ -205,12 +206,12 @@ export function PharmacistVerifyCard(props: Props) {
           onClick={() => void handleGenerate()}
         >
           {busy()
-            ? 'Generating…'
+            ? t().generating
             : cooldown() > 0 && status() !== 'verified'
-              ? `Wait ${cooldown()}s`
+              ? t().wait(cooldown())
               : record()
-                ? 'New Code'
-                : 'Generate Verification Code'}
+                ? t().newCode
+                : t().generateCode}
         </button>
       </div>
 
@@ -231,38 +232,39 @@ export function PharmacistVerifyCard(props: Props) {
             >
               <strong>
                 {status() === 'verified'
-                  ? 'Pharmacist Verified'
+                  ? t().statusVerified
                   : status() === 'expired'
-                    ? 'Code Expired'
-                    : 'Waiting for Pharmacist WhatsApp Message'}
+                    ? t().statusExpired
+                    : t().statusPending}
               </strong>{' '}
-              — Code: <code>{rec().code}</code>
+              — {t().codeLabel} <code>{rec().code}</code>
             </div>
 
             <div class="row-inline" style={{ 'flex-wrap': 'wrap', gap: '16px', 'align-items': 'flex-start' }}>
               <Show when={qrDataUrl()}>
                 <img
                   src={qrDataUrl()}
-                  alt="WhatsApp verification QR code"
+                  alt={t().qrAlt}
                   style={{ width: '160px', height: '160px', 'border-radius': '8px', background: '#fff', padding: '6px' }}
                 />
               </Show>
               <div style={{ flex: '1 1 240px', display: 'grid', gap: '8px', 'min-width': '0' }}>
                 <p class="muted" style={{ margin: '0' }}>
-                  Forward this link to the pharmacist ({rec().phone}), or let them scan the QR on screen. They tap
-                  <strong> Send</strong> on WhatsApp with <code>{rec().code}</code>. Then click{' '}
-                  <strong>Check Status</strong> to unlock <strong>Save &amp; Publish</strong>. (Does not need to
-                  match the number printed on Form 20/21.)
+                  {t().instructionsBefore(rec().phone)}{' '}
+                  <strong>{t().sendBold}</strong> {t().instructionsMid} <code>{rec().code}</code>.{' '}
+                  {t().instructionsAfter} <strong>{t().checkStatusBold}</strong>{' '}
+                  <strong>{t().savePublishBold}</strong>
+                  {t().instructionsEnd}
                 </p>
                 <div class="row-inline" style={{ 'flex-wrap': 'wrap', gap: '8px' }}>
                   <a class="btn primary" href={waShareUrl()} target="_blank" rel="noopener noreferrer">
-                    Share to Pharmacist on WhatsApp
+                    {t().shareWa}
                   </a>
                   <a class="btn" href={waVerifyUrl()} target="_blank" rel="noopener noreferrer">
-                    Open wa.me Link
+                    {t().openWa}
                   </a>
                   <button type="button" class="btn" onClick={() => void handleCopy()}>
-                    {copied() ? 'Copied' : 'Copy Link'}
+                    {copied() ? t().copied : t().copyLink}
                   </button>
                   <Show when={isLiveMode() && status() === 'pending'}>
                     <button
@@ -271,7 +273,7 @@ export function PharmacistVerifyCard(props: Props) {
                       disabled={cooldown() > 0}
                       onClick={() => void handleCheckStatus()}
                     >
-                      {cooldown() > 0 ? `Check Status (${cooldown()}s)` : 'Check Status'}
+                      {cooldown() > 0 ? t().checkStatusWait(cooldown()) : t().checkStatus}
                     </button>
                   </Show>
                 </div>

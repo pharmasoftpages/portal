@@ -1,8 +1,10 @@
 import { createEffect, createSignal, onCleanup, onMount, Show } from 'solid-js';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { getAppCopy, type Lang } from './i18n';
 
 interface MapPickerProps {
+  lang?: Lang;
   latitude: string;
   longitude: string;
   addressQuery: string;
@@ -30,6 +32,7 @@ function parseCoord(raw: string): number | null {
 }
 
 export function MapPicker(props: MapPickerProps) {
+  const t = () => getAppCopy(props.lang ?? 'en').map;
   let containerEl: HTMLDivElement | undefined;
   let map: L.Map | undefined;
   let marker: L.Marker | undefined;
@@ -110,7 +113,7 @@ export function MapPicker(props: MapPickerProps) {
   function handleUseMyLocation() {
     setMapMsg('');
     if (!navigator.geolocation) {
-      setMapMsg('Location access is not supported in this browser.');
+      setMapMsg(t().noGeo);
       return;
     }
     setLocating(true);
@@ -122,7 +125,7 @@ export function MapPicker(props: MapPickerProps) {
         setLocating(false);
       },
       () => {
-        setMapMsg('Could not get your current location. Allow location permission or click on the map.');
+        setMapMsg(t().geoError);
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 10_000 },
@@ -132,7 +135,7 @@ export function MapPicker(props: MapPickerProps) {
   async function handleSearchAddress() {
     const query = props.addressQuery.trim();
     if (!query) {
-      setMapMsg('Enter your address, city, or pincode above first.');
+      setMapMsg(t().enterAddressFirst);
       return;
     }
     setMapMsg('');
@@ -144,7 +147,7 @@ export function MapPicker(props: MapPickerProps) {
       if (!res.ok) throw new Error('search failed');
       const data = (await res.json()) as { lat: string; lon: string }[];
       if (!data.length) {
-        setMapMsg('No exact match found. Click on the map to drop your pin manually.');
+        setMapMsg(t().noMatch);
         return;
       }
       const lat = parseFloat(data[0].lat);
@@ -154,7 +157,7 @@ export function MapPicker(props: MapPickerProps) {
         props.onChange(lat.toFixed(6), lng.toFixed(6));
       }
     } catch {
-      setMapMsg('Map search is temporarily unavailable. Click directly on the map to place your pin.');
+      setMapMsg(t().searchError);
     } finally {
       setSearching(false);
     }
@@ -170,10 +173,10 @@ export function MapPicker(props: MapPickerProps) {
     <div class="map-picker">
       <div class="map-picker-actions">
         <button type="button" class="btn" disabled={locating()} onClick={handleUseMyLocation}>
-          {locating() ? 'Locating…' : 'Use My Location'}
+          {locating() ? t().locating : t().useMyLocation}
         </button>
         <button type="button" class="btn" disabled={searching()} onClick={() => void handleSearchAddress()}>
-          {searching() ? 'Searching…' : 'Find Address on Map'}
+          {searching() ? t().searching : t().findAddress}
         </button>
         <Show when={hasPin()}>
           <button
@@ -184,20 +187,20 @@ export function MapPicker(props: MapPickerProps) {
               setMapMsg('');
             }}
           >
-            Clear Pin
+            {t().clearPin}
           </button>
           <a class="btn" href={mapsLink()} target="_blank" rel="noopener noreferrer">
-            Open in Google Maps
+            {t().openGmaps}
           </a>
         </Show>
       </div>
 
-      <div ref={containerEl} class="map-picker-canvas" aria-label="Interactive pharmacy location map" />
+      <div ref={containerEl} class="map-picker-canvas" aria-label={t().mapAria} />
 
       <div class="map-picker-meta">
-        <Show when={hasPin()} fallback={<span>Click anywhere on the map to pin your exact pharmacy location.</span>}>
+        <Show when={hasPin()} fallback={<span>{t().clickToPin}</span>}>
           <span>
-            Pinned: <strong>{props.latitude}, {props.longitude}</strong> (drag pin to adjust)
+            {t().pinned} <strong>{props.latitude}, {props.longitude}</strong> {t().dragHint}
           </span>
         </Show>
         <Show when={mapMsg()}>

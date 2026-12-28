@@ -1,6 +1,8 @@
 import { createSignal, Show } from 'solid-js';
+import { getAppCopy, type Lang } from './i18n';
 
 interface Props {
+  lang?: Lang;
   username: string;
   busy: boolean;
   error?: string;
@@ -9,27 +11,28 @@ interface Props {
 }
 
 export function DelistPage(props: Props) {
+  const t = () => getAppCopy(props.lang ?? 'en').delist;
   const [confirmed, setConfirmed] = createSignal(false);
 
   return (
     <main class="spa-page">
       <div class="spa-page-inner">
         <button type="button" class="btn spa-back-btn" onClick={props.onCancel}>
-          &larr; Back to dashboard
+          {t().back}
         </button>
 
         <section class="card spa-card">
           <header class="spa-card-header">
-            <h1 class="spa-title">Delist “{props.username}”?</h1>
+            <h1 class="spa-title">{t().title(props.username)}</h1>
             <p class="muted" style={{ margin: '6px 0 0' }}>
-              This removes your public listing and deletes your backing Google Sheet.
+              {t().sub}
             </p>
           </header>
 
           <ul class="spa-warning-list">
-            <li>Your public link will stop working within 1–2 minutes.</li>
-            <li>Your listing status in the directory will be marked as <strong>delisted</strong>.</li>
-            <li>Your Google Sheet will be permanently deleted from your Google Drive.</li>
+            <li>{t().warn1}</li>
+            <li>{t().warn2Prefix} <strong>{t().warn2Bold}</strong>.</li>
+            <li>{t().warn3}</li>
           </ul>
 
           <label class="spa-checkbox">
@@ -38,7 +41,7 @@ export function DelistPage(props: Props) {
               checked={confirmed()}
               onChange={(e) => setConfirmed(e.currentTarget.checked)}
             />
-            <span>I understand my Google Sheet will be permanently deleted.</span>
+            <span>{t().confirmLabel}</span>
           </label>
 
           <Show when={props.error}>
@@ -52,10 +55,10 @@ export function DelistPage(props: Props) {
               disabled={!confirmed() || props.busy}
               onClick={() => void props.onConfirm()}
             >
-              {props.busy ? 'Delisting…' : 'Permanently Delist'}
+              {props.busy ? t().delisting : t().confirmBtn}
             </button>
             <button type="button" class="btn" disabled={props.busy} onClick={props.onCancel}>
-              Cancel
+              {t().cancel}
             </button>
           </div>
         </section>

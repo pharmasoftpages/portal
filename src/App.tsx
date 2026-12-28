@@ -22,7 +22,7 @@ import { ContactFooter } from './ContactFooter';
 import { DelistPage } from './DelistPage';
 import { buildDisputeHash, DisputePage, parseDisputeHash, type DisputeTarget } from './DisputePage';
 import { LandingPage } from './LandingPage';
-import { getInitialLang, saveLang, type Lang } from './i18n';
+import { getAppCopy, getInitialLang, saveLang, type Lang } from './i18n';
 import { MapPicker } from './MapPicker';
 import { PharmacistVerifyCard, type PharmacistVerifyState } from './PharmacistVerifyCard';
 import { checkRemoteVerificationStatus } from './pharmacistVerify';
@@ -204,6 +204,7 @@ export default function App() {
   const [ownerTab, setOwnerTab] = createSignal<OwnerTab>(readOwnerTabFromUrl());
   const [theme, setTheme] = createSignal<'light' | 'dark'>(getInitialTheme());
   const [lang, setLang] = createSignal<Lang>(getInitialLang());
+  const t = () => getAppCopy(lang());
   const toggleLang = () => {
     const next: Lang = lang() === 'en' ? 'hi' : 'en';
     setLang(next);
@@ -1313,7 +1314,7 @@ export default function App() {
           role="button"
           tabIndex={0}
           style={{ cursor: 'pointer' }}
-          title="Back to home"
+          title={t().header.backHomeTitle}
           onClick={() => navigateLanding()}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -1325,48 +1326,48 @@ export default function App() {
           <div class="brand-badge">Rx</div>
           <div>
             <h1>PharmaSoft Pages</h1>
-            <p>UPFSDA pharmacy directory &middot; by pharmasoft.pages</p>
+            <p>{t().header.subtitle}</p>
           </div>
         </div>
 
         <div class="header-actions">
           <Show when={mode() === 'owner' && isSignedIn()}>
-            <nav class="tabs" aria-label="Dashboard sections">
+            <nav class="tabs" aria-label={t().header.tabsAria}>
               <button
                 class={`tab ${ownerTab() === 'profile' ? 'active' : ''}`}
                 onClick={() => navigateOwnerTab('profile')}
               >
-                Profile
+                {t().header.tabProfile}
               </button>
               <button
                 class={`tab ${ownerTab() === 'stock' ? 'active' : ''}`}
                 onClick={() => navigateOwnerTab('stock')}
               >
-                Stock ({stock().length})
+                {t().header.tabStock(stock().length)}
               </button>
               <button
                 class={`tab ${ownerTab() === 'qr' ? 'active' : ''}`}
                 onClick={() => navigateOwnerTab('qr')}
               >
-                QR Poster
+                {t().header.tabQr}
               </button>
             </nav>
           </Show>
           <button
             type="button"
             class="btn lang-toggle"
-            aria-label={lang() === 'en' ? 'Switch to Hindi' : 'Switch to English'}
+            aria-label={t().header.langAria}
             onClick={toggleLang}
           >
-            {lang() === 'en' ? 'हिं' : 'EN'}
+            {t().header.langLabel}
           </button>
           <button
             type="button"
             class="btn theme-toggle"
-            aria-label={theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={theme() === 'dark' ? t().header.themeAriaLight : t().header.themeAriaDark}
             onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
           >
-            {theme() === 'dark' ? 'Light' : 'Dark'}
+            {theme() === 'dark' ? t().header.themeLight : t().header.themeDark}
           </button>
         </div>
       </header>
@@ -1374,7 +1375,7 @@ export default function App() {
       {/* ==================== PUBLIC STOREFRONT ==================== */}
       <Show when={mode() === 'public' && !showDispute() && !showDelist()}>
         <Show when={publicLoading()}>
-          <section class="card center-state">Loading pharmacy details…</section>
+          <section class="card center-state">{t().pub.loading}</section>
         </Show>
 
         <Show when={!publicLoading() && publicError()}>
@@ -1393,7 +1394,7 @@ export default function App() {
                 <div class="profile-grid">
                   <Show
                     when={infoData().pharmacist_photo_url}
-                    fallback={<div class="avatar">No Photo</div>}
+                    fallback={<div class="avatar">{t().pub.noPhoto}</div>}
                   >
                     <img
                       class={`avatar ${publicPerms().blurPhoto ? 'blurred' : ''}`}
@@ -1403,14 +1404,14 @@ export default function App() {
                   </Show>
                   <div>
                     <div class="profile-title">
-                      <h2>{infoData().pharmacy_name || 'Pharmacy'}</h2>
-                      <span class="pill">{infoData().pharmacy_type} Pharmacy</span>
-                      <span class="pill">Unverified</span>
+                      <h2>{infoData().pharmacy_name || t().pub.defaultPharmacy}</h2>
+                      <span class="pill">{t().pub.pharmacySuffix(infoData().pharmacy_type)}</span>
+                      <span class="pill">{t().pub.unverified}</span>
                     </div>
                     <div class="meta-grid">
                       <Show when={infoData().license_number.trim()}>
                         <div class="meta-item">
-                          <span>Drug License</span>
+                          <span>{t().pub.drugLicense}</span>
                           <strong>
                             {publicPerms().maskSensitiveFields
                               ? maskValue(infoData().license_number)
@@ -1423,13 +1424,13 @@ export default function App() {
                       </Show>
                       <Show when={!publicPerms().maskSensitiveFields && infoData().license_valid_upto.trim()}>
                         <div class="meta-item">
-                          <span>License Valid Upto</span>
+                          <span>{t().pub.licenseValidUpto}</span>
                           <strong>{formatDate(infoData().license_valid_upto)}</strong>
                         </div>
                       </Show>
                       <Show when={infoData().licensee_name.trim()}>
                         <div class="meta-item">
-                          <span>Licensee</span>
+                          <span>{t().pub.licensee}</span>
                           <strong>
                             {publicPerms().maskSensitiveFields
                               ? maskValue(infoData().licensee_name)
@@ -1439,13 +1440,13 @@ export default function App() {
                       </Show>
                       <Show when={infoData().pharmacist_name.trim()}>
                         <div class="meta-item">
-                          <span>Pharmacist</span>
+                          <span>{t().pub.pharmacist}</span>
                           <strong>{infoData().pharmacist_name}</strong>
                         </div>
                       </Show>
                       <Show when={infoData().pharmacist_reg_no.trim()}>
                         <div class="meta-item">
-                          <span>Registration No.</span>
+                          <span>{t().pub.regNo}</span>
                           <strong>
                             {publicPerms().maskSensitiveFields
                               ? maskValue(infoData().pharmacist_reg_no)
@@ -1455,7 +1456,7 @@ export default function App() {
                       </Show>
                       <Show when={!publicPerms().maskSensitiveFields && infoData().store_phone.trim()}>
                         <div class="meta-item">
-                          <span>Pharmacy Phone</span>
+                          <span>{t().pub.pharmacyPhone}</span>
                           <strong>
                             <a href={`tel:${infoData().store_phone.replace(/\s+/g, '')}`}>
                               {infoData().store_phone}
@@ -1465,13 +1466,13 @@ export default function App() {
                       </Show>
                       <Show when={infoData().store_hours.trim()}>
                         <div class="meta-item">
-                          <span>Opening Hours</span>
+                          <span>{t().pub.openingHours}</span>
                           <strong>{infoData().store_hours}</strong>
                         </div>
                       </Show>
                       <Show when={formatFullAddress(infoData())}>
                         <div class="meta-item">
-                          <span>Address</span>
+                          <span>{t().pub.address}</span>
                           <strong>
                             {publicPerms().maskSensitiveFields
                               ? maskValue(formatFullAddress(infoData()))
@@ -1484,14 +1485,14 @@ export default function App() {
                               target="_blank"
                               rel="noopener noreferrer"
                             >
-                              Get Directions &rarr;
+                              {t().pub.getDirections}
                             </a>
                           </Show>
                         </div>
                       </Show>
                       <Show when={infoData().last_updated.trim()}>
                         <div class="meta-item">
-                          <span>Updated</span>
+                          <span>{t().pub.updated}</span>
                           <strong>{formatDate(infoData().last_updated)}</strong>
                         </div>
                       </Show>
@@ -1504,18 +1505,18 @@ export default function App() {
                 <div class="controls">
                   <input
                     type="search"
-                    placeholder="Search medicine name, salt, or manufacturer"
+                    placeholder={t().pub.searchPlaceholder}
                     value={publicSearch()}
                     onInput={(e) => setPublicSearch(e.currentTarget.value)}
                   />
                   <select
-                    aria-label="Filter stock"
+                    aria-label={t().pub.filterAria}
                     value={publicFilter()}
                     onChange={(e) => setPublicFilter(e.currentTarget.value as 'all' | 'in' | 'out')}
                   >
-                    <option value="all">All ({publicStock().length})</option>
-                    <option value="in">In Stock</option>
-                    <option value="out">Out of Stock</option>
+                    <option value="all">{t().pub.filterAll(publicStock().length)}</option>
+                    <option value="in">{t().pub.filterIn}</option>
+                    <option value="out">{t().pub.filterOut}</option>
                   </select>
                 </div>
 
@@ -1523,14 +1524,14 @@ export default function App() {
                   <table>
                     <thead>
                       <tr>
-                        <th>Medicine</th>
-                        <th>Salt / Generic</th>
-                        <th>Manufacturer</th>
+                        <th>{t().pub.colMedicine}</th>
+                        <th>{t().pub.colSalt}</th>
+                        <th>{t().pub.colManufacturer}</th>
                         <Show when={infoData().pharmacy_type === 'Hospital'}>
-                          <th class="num">PTR</th>
+                          <th class="num">{t().pub.colPtr}</th>
                         </Show>
-                        <th class="num">Price (PTC)</th>
-                        <th>Availability</th>
+                        <th class="num">{t().pub.colPrice}</th>
+                        <th>{t().pub.colAvailability}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1556,7 +1557,7 @@ export default function App() {
                     </tbody>
                   </table>
                   <Show when={filteredPublicStock().length === 0}>
-                    <p class="muted center-state">No medicines match your search.</p>
+                    <p class="muted center-state">{t().pub.noResults}</p>
                   </Show>
                 </div>
               </section>
@@ -1565,6 +1566,7 @@ export default function App() {
         </Show>
 
         <ContactFooter
+          lang={lang()}
           subject={`UPFSDA Listing: ${publicInfo()?.pharmacy_name || ''}`}
           onDispute={() => {
             const pathUser = extractUsernameFromPath(window.location.pathname) || undefined;
@@ -1584,7 +1586,7 @@ export default function App() {
                 setMode('owner');
               }}
             >
-              Pharmacy owner sign in
+              {t().pub.ownerSignIn}
             </button>
           )}
         />
@@ -1601,30 +1603,27 @@ export default function App() {
 
         <Show when={!isSignedIn()}>
           <section class="hero card">
-            <h2>Publish your pharmacy stock &amp; pricing QR code in minutes.</h2>
-            <p class="muted">
-              Create your UPFSDA-compliant public price list and printable counter QR poster. Your records stay
-              under your own pharmacy account and can be updated anytime.
-            </p>
+            <h2>{t().hero.title}</h2>
+            <p class="muted">{t().hero.sub}</p>
             <button class="btn primary lg" disabled={busy()} onClick={() => void handleSignIn()}>
-              {busy() ? 'Signing in…' : 'Continue with Google'}
+              {busy() ? t().hero.ctaBusy : t().hero.cta}
             </button>
 
             <div class="steps-grid">
               <div class="step">
                 <span class="step-num">1</span>
-                <strong>Add license &amp; pharmacist</strong>
-                <p class="muted">Enter your pharmacy details and passport photo once.</p>
+                <strong>{t().hero.step1Title}</strong>
+                <p class="muted">{t().hero.step1Desc}</p>
               </div>
               <div class="step">
                 <span class="step-num">2</span>
-                <strong>Upload stock &amp; prices</strong>
-                <p class="muted">Import Excel, CSV, or scan a distributor bill photo.</p>
+                <strong>{t().hero.step2Title}</strong>
+                <p class="muted">{t().hero.step2Desc}</p>
               </div>
               <div class="step">
                 <span class="step-num">3</span>
-                <strong>Print your counter QR</strong>
-                <p class="muted">Customers and inspectors view live prices without logging in.</p>
+                <strong>{t().hero.step3Title}</strong>
+                <p class="muted">{t().hero.step3Desc}</p>
               </div>
             </div>
           </section>
@@ -1637,23 +1636,23 @@ export default function App() {
           <Show when={ownerPerms().requiresReset}>
             <section class="card center-state">
               <p class="muted" style={{ margin: '0 0 14px' }}>
-                This site was reset by the administrator. Click below to start a fresh pharmacy setup.
+                {t().actionBar.resetMsg}
               </p>
               <button class="btn primary" disabled={busy()} onClick={() => void handleResetAndSetupAgain()}>
-                {busy() ? 'Creating…' : 'Set Up Again'}
+                {busy() ? t().actionBar.creating : t().actionBar.setupAgain}
               </button>
             </section>
           </Show>
           <div class="action-bar no-print">
             <div class="muted">
-              {info().pharmacy_name || 'Your pharmacy'}
-              <Show when={dirty()}> &bull; <strong>Unsaved changes</strong></Show>
-              <Show when={dirty() && draftSavedAt() !== null}> &bull; Draft saved locally</Show>
+              {info().pharmacy_name || t().actionBar.defaultPharmacy}
+              <Show when={dirty()}> &bull; <strong>{t().actionBar.unsaved}</strong></Show>
+              <Show when={dirty() && draftSavedAt() !== null}> &bull; {t().actionBar.draftSaved}</Show>
             </div>
             <div class="row-inline">
               <Show when={sharingWarning()}>
                 <button class="btn" disabled={busy()} onClick={() => void handleRetrySharing()}>
-                  Enable Public View
+                  {t().actionBar.enablePublicView}
                 </button>
               </Show>
               <button
@@ -1662,7 +1661,7 @@ export default function App() {
                 disabled={busy() || savingDraft()}
                 onClick={() => void handleSaveDraft()}
               >
-                {savingDraft() ? 'Saving…' : 'Save Draft'}
+                {savingDraft() ? t().actionBar.saving : t().actionBar.saveDraft}
               </button>
               <Show when={!(ownerTab() === 'profile' && profileStep() === 4)}>
                 <button
@@ -1670,26 +1669,26 @@ export default function App() {
                   disabled={busy() || !ownerPerms().canSave || (requiresMobileVerify() && !isMobileVerified())}
                   title={
                     requiresMobileVerify() && !isMobileVerified()
-                      ? 'Verify pharmacist mobile number via WhatsApp before publishing'
+                      ? t().actionBar.verifyTitle
                       : undefined
                   }
                   onClick={() => void handleSave()}
                 >
-                  {saving() ? 'Publishing…' : 'Save & Publish'}
+                  {saving() ? t().actionBar.publishing : t().actionBar.savePublish}
                 </button>
               </Show>
-              <button class="btn" onClick={handleSignOut}>Sign out</button>
+              <button class="btn" onClick={handleSignOut}>{t().actionBar.signOut}</button>
             </div>
           </div>
 
           <Show when={ownerTab() === 'profile'}>
-            <nav class="wizard-stepper no-print" aria-label="Setup steps">
+            <nav class="wizard-stepper no-print" aria-label={t().wizard.aria}>
               <For
                 each={[
-                  { n: 1 as const, label: 'Pharmacy' },
-                  { n: 2 as const, label: 'Address & Map' },
-                  { n: 3 as const, label: 'Pharmacist' },
-                  { n: 4 as const, label: 'Verify & Publish' },
+                  { n: 1 as const, label: t().wizard.step1 },
+                  { n: 2 as const, label: t().wizard.step2 },
+                  { n: 3 as const, label: t().wizard.step3 },
+                  { n: 4 as const, label: t().wizard.step4 },
                 ]}
               >
                 {(step) => (
@@ -1707,30 +1706,30 @@ export default function App() {
 
             <Show when={profileStep() === 1}>
               <section class="card">
-                <h3 class="section-title">Step 1: Pharmacy &amp; Licence Details</h3>
+                <h3 class="section-title">{t().profile.s1Title}</h3>
                 <div class="form-grid">
                   <div class="field">
-                    <label>Pharmacy Name *</label>
+                    <label>{t().profile.pharmacyName}</label>
                     <input
                       type="text"
-                      placeholder="e.g. Jeevan Jyoti Hospital Pharmacy"
+                      placeholder={t().profile.pharmacyNamePh}
                       value={info().pharmacy_name}
                       onInput={(e) => updateInfo('pharmacy_name', e.currentTarget.value)}
                     />
                   </div>
                   <div class="field">
-                    <label>Pharmacy Type</label>
+                    <label>{t().profile.pharmacyType}</label>
                     <select
                       value={info().pharmacy_type}
                       onChange={(e) => updateInfo('pharmacy_type', e.currentTarget.value as 'Hospital' | 'Retail')}
                     >
-                      <option value="Hospital">Hospital Pharmacy (shows PTR)</option>
-                      <option value="Retail">Retail Pharmacy</option>
+                      <option value="Hospital">{t().profile.typeHospital}</option>
+                      <option value="Retail">{t().profile.typeRetail}</option>
                     </select>
                   </div>
                   <div class="field">
                     <label>
-                      Drug License Number (Form 20/21) *
+                      {t().profile.drugLicense}
                       <Show when={isLicenseLocked()}>
                         <LockIcon />
                       </Show>
@@ -1757,40 +1756,40 @@ export default function App() {
                     />
                     <Show when={isLicenseLocked() && lockedWarningField() === 'license'}>
                       <div class="locked-note">
-                        This field is locked after registration. To change your Drug License Number,{' '}
+                        {t().profile.lockedLicensePrefix}{' '}
                         <a href={supportLinks(`License Change Request — ${claimedUsername()}`).whatsappUrl} target="_blank" rel="noopener noreferrer">
-                          message us on WhatsApp
+                          {t().profile.waLink}
                         </a>{' '}
-                        or{' '}
+                        {t().profile.orWord}{' '}
                         <a href={supportLinks(`License Change Request — ${claimedUsername()}`).emailUrl}>
-                          email support
+                          {t().profile.emailSupportLink}
                         </a>.
                       </div>
                     </Show>
                   </div>
                   <div class="field">
-                    <label>Form Type</label>
+                    <label>{t().profile.formType}</label>
                     <select
                       value={info().license_form_type || 'Form 20 & 21'}
                       onChange={(e) => updateInfo('license_form_type', e.currentTarget.value)}
                     >
-                      <option value="Form 20 & 21">Form 20 &amp; 21 (Retail)</option>
-                      <option value="Form 20">Form 20 Only</option>
-                      <option value="Form 21">Form 21 Only</option>
-                      <option value="Form 20B & 21B">Form 20B &amp; 21B (Wholesale)</option>
+                      <option value="Form 20 & 21">{t().profile.form2021}</option>
+                      <option value="Form 20">{t().profile.form20}</option>
+                      <option value="Form 21">{t().profile.form21}</option>
+                      <option value="Form 20B & 21B">{t().profile.form20B21B}</option>
                     </select>
                   </div>
                   <div class="field">
-                    <label>Licensee / Proprietor Name</label>
+                    <label>{t().profile.licenseeName}</label>
                     <input
                       type="text"
-                      placeholder="Name printed on licence"
+                      placeholder={t().profile.licenseeNamePh}
                       value={info().licensee_name}
                       onInput={(e) => updateInfo('licensee_name', e.currentTarget.value)}
                     />
                   </div>
                   <div class="field">
-                    <label>License Valid Upto</label>
+                    <label>{t().profile.licenseValidUpto}</label>
                     <input
                       type="date"
                       value={info().license_valid_upto}
@@ -1799,9 +1798,9 @@ export default function App() {
                   </div>
                 </div>
                 <div class="wizard-nav">
-                  <span class="muted">Step 1 of 4</span>
+                  <span class="muted">{t().wizard.stepOf(1)}</span>
                   <button type="button" class="btn primary" onClick={() => setProfileStep(2)}>
-                    Next: Address &amp; Map &rarr;
+                    {t().wizard.nextAddress}
                   </button>
                 </div>
               </section>
@@ -1809,23 +1808,23 @@ export default function App() {
 
             <Show when={profileStep() === 2}>
               <section class="card">
-                <h3 class="section-title">Step 2: Address &amp; Map Location</h3>
+                <h3 class="section-title">{t().profile.s2Title}</h3>
                 <div class="form-grid">
                   <div class="field full">
-                    <label>Premises Address (Shop / Street / Landmark) *</label>
+                    <label>{t().profile.premisesAddress}</label>
                     <input
                       type="text"
-                      placeholder="Shop No., Road, Area, Landmark"
+                      placeholder={t().profile.premisesAddressPh}
                       value={info().premises_address}
                       onInput={(e) => updateInfo('premises_address', e.currentTarget.value)}
                     />
                   </div>
                   <div class="field">
-                    <label>District / City (Uttar Pradesh)</label>
+                    <label>{t().profile.district}</label>
                     <input
                       type="text"
                       list="up-districts-list"
-                      placeholder="e.g. Lucknow"
+                      placeholder={t().profile.districtPh}
                       value={info().district}
                       onInput={(e) => updateInfo('district', e.currentTarget.value)}
                     />
@@ -1834,28 +1833,29 @@ export default function App() {
                     </datalist>
                   </div>
                   <div class="field">
-                    <label>Pincode *</label>
+                    <label>{t().profile.pincode}</label>
                     <input
                       type="text"
                       inputMode="numeric"
                       maxLength={6}
-                      placeholder="e.g. 226001"
+                      placeholder={t().profile.pincodePh}
                       value={info().pincode}
                       onInput={(e) => updateInfo('pincode', e.currentTarget.value.replace(/\D/g, '').slice(0, 6))}
                     />
                   </div>
                   <div class="field full">
-                    <label>Opening Hours (Optional)</label>
+                    <label>{t().profile.openingHours}</label>
                     <input
                       type="text"
-                      placeholder="e.g. Mon–Sun 9:00 AM – 9:00 PM or Open 24×7"
+                      placeholder={t().profile.openingHoursPh}
                       value={info().store_hours}
                       onInput={(e) => updateInfo('store_hours', e.currentTarget.value)}
                     />
                   </div>
                   <div class="field full">
-                    <label>Map Pin (Optional — adds &ldquo;Get Directions&rdquo; on your page)</label>
+                    <label>{t().profile.mapPinLabel}</label>
                     <MapPicker
+                      lang={lang()}
                       latitude={info().latitude}
                       longitude={info().longitude}
                       addressQuery={mapAddressQuery()}
@@ -1868,10 +1868,10 @@ export default function App() {
                 </div>
                 <div class="wizard-nav">
                   <button type="button" class="btn" onClick={() => setProfileStep(1)}>
-                    &larr; Back
+                    {t().wizard.back}
                   </button>
                   <button type="button" class="btn primary" onClick={() => setProfileStep(3)}>
-                    Next: Pharmacist &rarr;
+                    {t().wizard.nextPharmacist}
                   </button>
                 </div>
               </section>
@@ -1879,20 +1879,20 @@ export default function App() {
 
             <Show when={profileStep() === 3}>
               <section class="card">
-                <h3 class="section-title">Step 3: Pharmacist &amp; Licence Check</h3>
+                <h3 class="section-title">{t().profile.s3Title}</h3>
                 <div class="form-grid">
                   <div class="field">
-                    <label>Appointed Pharmacist Name</label>
+                    <label>{t().profile.pharmacistName}</label>
                     <input
                       type="text"
-                      placeholder="Full name as registered"
+                      placeholder={t().profile.pharmacistNamePh}
                       value={info().pharmacist_name}
                       onInput={(e) => updateInfo('pharmacist_name', e.currentTarget.value)}
                     />
                   </div>
                   <div class="field">
                     <label>
-                      Pharmacist Registration No. (UPPC) *
+                      {t().profile.pharmacistRegNo}
                       <Show when={isPharmacistRegLocked()}>
                         <LockIcon />
                       </Show>
@@ -1919,44 +1919,44 @@ export default function App() {
                     />
                     <Show when={isPharmacistRegLocked() && lockedWarningField() === 'pharmacist'}>
                       <div class="locked-note">
-                        This field is locked after registration. To update the pharmacist registration number,{' '}
+                        {t().profile.lockedPharmacistPrefix}{' '}
                         <a href={supportLinks(`Pharmacist Registration Change — ${claimedUsername()}`).whatsappUrl} target="_blank" rel="noopener noreferrer">
-                          message us on WhatsApp
+                          {t().profile.waLink}
                         </a>{' '}
-                        or{' '}
+                        {t().profile.orWord}{' '}
                         <a href={supportLinks(`Pharmacist Registration Change — ${claimedUsername()}`).emailUrl}>
-                          email support
+                          {t().profile.emailSupportLink}
                         </a>.
                       </div>
                     </Show>
                   </div>
                   <div class="field">
-                    <label>Public Pharmacy Phone (Optional)</label>
+                    <label>{t().profile.publicPhone}</label>
                     <input
                       type="tel"
-                      placeholder="e.g. 9876543210"
+                      placeholder={t().profile.publicPhonePh}
                       value={info().store_phone}
                       onInput={(e) => updateInfo('store_phone', e.currentTarget.value)}
                     />
                   </div>
                   <div class="field">
-                    <label>Pharmacist Passport Photo</label>
+                    <label>{t().profile.passportPhoto}</label>
                     <div class="row-inline">
                       <input type="file" accept="image/*" onChange={handlePhotoUpload} />
                       <Show when={info().pharmacist_photo_url}>
                         <img class="thumb" src={info().pharmacist_photo_url} alt="Pharmacist" />
                         <button type="button" class="btn" onClick={() => updateInfo('pharmacist_photo_url', '')}>
-                          Remove
+                          {t().profile.remove}
                         </button>
                       </Show>
                     </div>
                   </div>
                   <div class="field full">
-                    <label>Form 20 / 21 Photo Cross-Check (Optional — checked locally, never uploaded)</label>
+                    <label>{t().profile.formDocLabel}</label>
                     <div class="row-inline">
                       <input type="file" accept="image/*" disabled={docOcrProgress() !== null} onChange={handleFormDocUpload} />
                       <Show when={docOcrProgress() !== null}>
-                        <span class="muted">Checking licence image… {docOcrProgress()}%</span>
+                        <span class="muted">{t().profile.checkingImg(docOcrProgress()!)}</span>
                       </Show>
                     </div>
                     <Show when={docCheckError()}>
@@ -1966,30 +1966,28 @@ export default function App() {
                       {(res) => (
                         <div class={`doc-check-panel ${res().matched ? 'ok' : 'warn'}`}>
                           <strong>
-                            {res().matched
-                              ? 'All entered licence details matched the uploaded document.'
-                              : 'Some details did not match — check for typos or upload a clearer photo.'}
+                            {res().matched ? t().profile.docMatched : t().profile.docMismatch}
                           </strong>
                           <ul class="doc-check-list">
                             <Show when={res().checks.licenseFound !== null}>
                               <li class={res().checks.licenseFound ? 'pass' : 'fail'}>
-                                {res().checks.licenseFound ? '✓' : '✕'} Drug License Number
+                                {res().checks.licenseFound ? '✓' : '✕'} {t().profile.docCheckLicense}
                               </li>
                             </Show>
                             <Show when={res().checks.pharmacistRegFound !== null}>
                               <li class={res().checks.pharmacistRegFound ? 'pass' : 'fail'}>
-                                {res().checks.pharmacistRegFound ? '✓' : '✕'} Pharmacist Registration Number
+                                {res().checks.pharmacistRegFound ? '✓' : '✕'} {t().profile.docCheckReg}
                               </li>
                             </Show>
                             <Show when={res().checks.pharmacyNameFound !== null}>
                               <li class={res().checks.pharmacyNameFound ? 'pass' : 'fail'}>
-                                {res().checks.pharmacyNameFound ? '✓' : '✕'} Pharmacy Name
+                                {res().checks.pharmacyNameFound ? '✓' : '✕'} {t().profile.docCheckName}
                               </li>
                             </Show>
                             <li class={res().extractedTokens.formTypes.length > 0 ? 'pass' : 'fail'}>
                               {res().extractedTokens.formTypes.length > 0
-                                ? `✓ Detected: ${res().extractedTokens.formTypes.join(', ')}`
-                                : '✕ Form 20 / Form 21 header not clearly detected'}
+                                ? `✓ ${t().profile.docDetected(res().extractedTokens.formTypes.join(', '))}`
+                                : `✕ ${t().profile.docFormNotDetected}`}
                             </li>
                           </ul>
                         </div>
@@ -1997,17 +1995,17 @@ export default function App() {
                     </Show>
                     <Show when={!docCheckResult() && info().form_doc_note}>
                       <p class="muted" style={{ margin: '8px 0 0' }}>
-                        Last check: <strong>{info().form_doc_note}</strong>
+                        {t().profile.lastCheck} <strong>{info().form_doc_note}</strong>
                       </p>
                     </Show>
                   </div>
                 </div>
                 <div class="wizard-nav">
                   <button type="button" class="btn" onClick={() => setProfileStep(2)}>
-                    &larr; Back
+                    {t().wizard.back}
                   </button>
                   <button type="button" class="btn primary" onClick={() => setProfileStep(4)}>
-                    Next: Verify &amp; Publish &rarr;
+                    {t().wizard.nextVerify}
                   </button>
                 </div>
               </section>
@@ -2015,6 +2013,7 @@ export default function App() {
 
             <Show when={profileStep() === 4}>
               <PharmacistVerifyCard
+                lang={lang()}
                 pharmacyName={info().pharmacy_name}
                 onStateChange={(s) => setVerifyState(s)}
                 externalStatus={verifyState()}
@@ -2022,11 +2021,11 @@ export default function App() {
               <section class="card">
                 <div class="wizard-nav" style={{ 'margin-top': 0, 'padding-top': 0, 'border-top': 'none' }}>
                   <button type="button" class="btn" onClick={() => setProfileStep(3)}>
-                    &larr; Back
+                    {t().wizard.back}
                   </button>
                   <div class="row-inline">
                     <Show when={requiresMobileVerify() && !isMobileVerified()}>
-                      <span class="muted">Verify mobile number above to unlock publishing</span>
+                      <span class="muted">{t().wizard.unlockHint}</span>
                     </Show>
                     <button
                       type="button"
@@ -2034,7 +2033,7 @@ export default function App() {
                       disabled={busy() || savingDraft()}
                       onClick={() => void handleSaveDraft()}
                     >
-                      {savingDraft() ? 'Saving…' : 'Save Draft'}
+                      {savingDraft() ? t().actionBar.saving : t().actionBar.saveDraft}
                     </button>
                     <button
                       type="button"
@@ -2042,7 +2041,7 @@ export default function App() {
                       disabled={busy() || saving() || !ownerPerms().canSave || (requiresMobileVerify() && !isMobileVerified())}
                       onClick={() => void handleSave()}
                     >
-                      {saving() ? 'Publishing…' : 'Save & Publish'}
+                      {saving() ? t().actionBar.publishing : t().actionBar.savePublish}
                     </button>
                   </div>
                 </div>
@@ -2052,9 +2051,9 @@ export default function App() {
 
           <Show when={ownerTab() === 'stock'}>
             <section class="card">
-              <h3 class="section-title">Import Stock List or Bill Photo</h3>
+              <h3 class="section-title">{t().stock.importTitle}</h3>
               <p class="muted" style={{ margin: '0 0 12px' }}>
-                Upload an Excel file, CSV export from your billing software, or a photo of a bill.
+                {t().stock.importSub}
               </p>
               <input
                 type="file"
@@ -2065,24 +2064,24 @@ export default function App() {
 
               <Show when={ocrProgress() !== null}>
                 <div class="banner warn" style={{ 'margin-top': '12px' }}>
-                  Reading bill photo… {ocrProgress()}%
+                  {t().stock.readingBill(ocrProgress()!)}
                 </div>
               </Show>
 
               <Show when={ocrReviewItems().length > 0}>
                 <div class="banner warn" style={{ 'margin-top': '12px' }}>
-                  Please double-check the scanned prices and medicine names before adding them.
+                  {t().stock.ocrWarn}
                 </div>
                 <div class="table-wrap" style={{ 'margin-bottom': '12px' }}>
                   <table>
                     <thead>
                       <tr>
-                        <th>Medicine</th>
-                        <th>Salt / Generic</th>
-                        <th>Manufacturer</th>
-                        <th>PTR</th>
-                        <th>Price (PTC)</th>
-                        <th>Stock</th>
+                        <th>{t().stock.colMedicine}</th>
+                        <th>{t().stock.colSalt}</th>
+                        <th>{t().stock.colManufacturer}</th>
+                        <th>{t().stock.colPtr}</th>
+                        <th>{t().stock.colPrice}</th>
+                        <th>{t().stock.colStock}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -2144,9 +2143,9 @@ export default function App() {
                 </div>
                 <div class="row-inline">
                   <button type="button" class="btn primary" onClick={stageOcrItems}>
-                    Add {ocrReviewItems().length} Items
+                    {t().stock.addItems(ocrReviewItems().length)}
                   </button>
-                  <button type="button" class="btn" onClick={() => setOcrReviewItems([])}>Cancel</button>
+                  <button type="button" class="btn" onClick={() => setOcrReviewItems([])}>{t().stock.cancel}</button>
                 </div>
               </Show>
 
@@ -2165,7 +2164,7 @@ export default function App() {
                             }))
                           }
                         >
-                          <option value={-1}>Skip</option>
+                          <option value={-1}>{t().stock.skip}</option>
                           <For each={csvHeaders()}>
                             {(h, i) => <option value={i()}>{h}</option>}
                           </For>
@@ -2176,7 +2175,7 @@ export default function App() {
                 </div>
                 <div class="row-inline">
                   <button type="button" class="btn primary" onClick={applyCsvImport}>
-                    Import {csvRows().length} Medicines
+                    {t().stock.importMedicines(csvRows().length)}
                   </button>
                   <button
                     type="button"
@@ -2186,17 +2185,17 @@ export default function App() {
                       setCsvRows([]);
                     }}
                   >
-                    Cancel
+                    {t().stock.cancel}
                   </button>
                 </div>
               </Show>
             </section>
 
             <section class="card">
-              <h3 class="section-title">Medicines ({stock().length})</h3>
+              <h3 class="section-title">{t().stock.medicinesTitle(stock().length)}</h3>
               <form class="form-grid" style={{ 'margin-bottom': '16px' }} onSubmit={addMedicineRow}>
                 <div class="field">
-                  <label>Brand Name</label>
+                  <label>{t().stock.brandName}</label>
                   <input
                     type="text"
                     required
@@ -2205,7 +2204,7 @@ export default function App() {
                   />
                 </div>
                 <div class="field">
-                  <label>Salt / Generic</label>
+                  <label>{t().stock.saltGeneric}</label>
                   <input
                     type="text"
                     value={newRow().generic_name}
@@ -2213,7 +2212,7 @@ export default function App() {
                   />
                 </div>
                 <div class="field">
-                  <label>Manufacturer</label>
+                  <label>{t().stock.manufacturer}</label>
                   <input
                     type="text"
                     value={newRow().manufacturer_name}
@@ -2221,7 +2220,7 @@ export default function App() {
                   />
                 </div>
                 <div class="field">
-                  <label>PTR (₹)</label>
+                  <label>{t().stock.ptr}</label>
                   <input
                     type="number"
                     step="0.01"
@@ -2230,7 +2229,7 @@ export default function App() {
                   />
                 </div>
                 <div class="field">
-                  <label>Price / PTC (₹)</label>
+                  <label>{t().stock.ptc}</label>
                   <input
                     type="number"
                     step="0.01"
@@ -2239,7 +2238,7 @@ export default function App() {
                   />
                 </div>
                 <div class="field">
-                  <label>Stock Status</label>
+                  <label>{t().stock.stockStatus}</label>
                   <input
                     type="text"
                     value={newRow().stock_status}
@@ -2247,7 +2246,7 @@ export default function App() {
                   />
                 </div>
                 <div class="full">
-                  <button type="submit" class="btn">Add Medicine</button>
+                  <button type="submit" class="btn">{t().stock.addMedicine}</button>
                 </div>
               </form>
 
@@ -2255,12 +2254,12 @@ export default function App() {
                 <table>
                   <thead>
                     <tr>
-                      <th>Medicine</th>
-                      <th>Salt / Generic</th>
-                      <th>Manufacturer</th>
-                      <th class="num">PTR</th>
-                      <th class="num">Price</th>
-                      <th>Stock</th>
+                      <th>{t().stock.colMedicine}</th>
+                      <th>{t().stock.colSalt}</th>
+                      <th>{t().stock.colManufacturer}</th>
+                      <th class="num">{t().stock.colPtr}</th>
+                      <th class="num">{t().stock.colPrice}</th>
+                      <th>{t().stock.colStock}</th>
                       <th />
                     </tr>
                   </thead>
@@ -2276,7 +2275,7 @@ export default function App() {
                           <td>{item.stock_status}</td>
                           <td class="num">
                             <button type="button" class="btn danger" onClick={() => removeRow(i())}>
-                              Remove
+                              {t().stock.remove}
                             </button>
                           </td>
                         </tr>
@@ -2285,7 +2284,7 @@ export default function App() {
                   </tbody>
                 </table>
                 <Show when={stock().length === 0}>
-                  <p class="muted center-state">No medicines added yet. Import a file or add one above.</p>
+                  <p class="muted center-state">{t().stock.empty}</p>
                 </Show>
               </div>
             </section>
@@ -2294,7 +2293,7 @@ export default function App() {
           <Show when={ownerTab() === 'qr'}>
             <Show when={registryEnabled}>
               <section class="card no-print">
-                <h3 class="section-title">Pharmacy Link</h3>
+                <h3 class="section-title">{t().qr.linkTitle}</h3>
                 <Show
                   when={!isIdentityLocked()}
                   fallback={
@@ -2305,49 +2304,46 @@ export default function App() {
                           <strong>{shareUrl()}</strong>
                         </div>
                         <p class="muted" style={{ margin: '8px 0 0' }}>
-                          Your custom link, Drug License Number, and Pharmacist Registration are locked after setup
-                          to protect your printed QR poster and prevent misuse. To request a link change, licence
-                          update, or delisting, contact support below.
+                          {t().qr.lockedDesc}
                         </p>
                       </div>
                     </>
                   }
                 >
                   <p class="muted" style={{ margin: '0 0 10px' }}>
-                    Choose your custom link carefully — it will be locked after claim to protect your printed QR
-                    poster (auto slug fallback: <code>{buildAutoSlug(sheetId())}</code>).
+                    {t().qr.chooseDesc} ({t().qr.autoFallback} <code>{buildAutoSlug(sheetId())}</code>).
                   </p>
                   <form class="row-inline" onSubmit={(e) => void handleClaimUsername(e)}>
                     <input
                       type="text"
                       style={{ flex: '1 1 240px' }}
-                      placeholder="e.g. sharma-medical"
+                      placeholder={t().qr.slugPh}
                       value={usernameDraft()}
                       onInput={(e) => setUsernameDraft(e.currentTarget.value)}
                     />
                     <button class="btn primary" type="submit" disabled={busy()}>
-                      {claimingLink() ? 'Claiming…' : 'Claim Link'}
+                      {claimingLink() ? t().qr.claiming : t().qr.claimLink}
                     </button>
                   </form>
                 </Show>
                 <Show when={claimingLink()}>
-                  <div class="progress-track" aria-label="Updating link">
+                  <div class="progress-track" aria-label={t().qr.claiming}>
                     <div class="progress-bar" />
                   </div>
                 </Show>
                 <Show when={linkPublishState() === 'publishing'}>
                   <p class="muted" style={{ margin: '10px 0 0', 'font-size': '13px' }}>
-                    Link saved. It will be live in a few minutes — checking automatically…
+                    {t().qr.publishing}
                   </p>
                 </Show>
                 <Show when={linkPublishState() === 'live'}>
                   <p style={{ margin: '10px 0 0', 'font-size': '13px', color: 'var(--success, #15803d)', 'font-weight': 600 }}>
-                    Your link is live and ready to share!
+                    {t().qr.live}
                   </p>
                 </Show>
                 <Show when={linkPublishState() === 'timeout'}>
                   <p class="muted" style={{ margin: '10px 0 0', 'font-size': '13px' }}>
-                    Your link is saved and still publishing in the background. Please refresh in a minute.
+                    {t().qr.timeout}
                   </p>
                 </Show>
               </section>
@@ -2356,19 +2352,19 @@ export default function App() {
             <Show when={shareUrl()}>
               <section class="card">
                 <div class="poster">
-                  <div class="pill" style={{ 'margin-bottom': '8px' }}>Verified Price &amp; Stock List</div>
-                  <h2>{info().pharmacy_name || 'Your Pharmacy'}</h2>
+                  <div class="pill" style={{ 'margin-bottom': '8px' }}>{t().qr.posterBadge}</div>
+                  <h2>{info().pharmacy_name || t().qr.defaultPharmacy}</h2>
                   <p class="muted" style={{ margin: '0 0 4px' }}>
-                    License: <strong>{info().license_number || '—'}</strong>
+                    {t().qr.license} <strong>{info().license_number || '—'}</strong>
                   </p>
                   <p class="muted" style={{ margin: 0 }}>
                     {formatFullAddress(info())}
                   </p>
                   <Show when={qrDataUrl()}>
-                    <img src={qrDataUrl()} alt="Pharmacy Counter QR Code" />
+                    <img src={qrDataUrl()} alt={t().qr.qrAlt} />
                   </Show>
                   <p style={{ margin: '0 0 8px', 'font-weight': 600, 'font-size': '14px' }}>
-                    Scan to view live medicine stock &amp; prices
+                    {t().qr.scanPrompt}
                   </p>
                   <div class="poster-url">{shareUrl()}</div>
                 </div>
@@ -2379,20 +2375,20 @@ export default function App() {
                     class="btn"
                     onClick={() => {
                       void navigator.clipboard?.writeText(shareUrl());
-                      setNotice('Copied public link.');
+                      setNotice(t().qr.copiedNotice);
                     }}
                   >
-                    Copy Link
+                    {t().qr.copyLink}
                   </button>
                   <a class="btn" href={shareUrl()} target="_blank" rel="noreferrer">
-                    Open Live Page
+                    {t().qr.openLive}
                   </a>
                   <button type="button" class="btn primary" onClick={() => window.print()}>
-                    Print Poster
+                    {t().qr.printPoster}
                   </button>
                   <Show when={qrDataUrl()}>
                     <a class="btn" href={qrDataUrl()} download="pharmacy-qr-poster.png">
-                      Download PNG
+                      {t().qr.downloadPng}
                     </a>
                   </Show>
                 </div>
@@ -2402,17 +2398,16 @@ export default function App() {
             <Show when={!shareUrl()}>
               <section class="card center-state">
                 <p class="muted" style={{ margin: 0 }}>
-                  Claim a custom pharmacy link above to generate your public URL and printable counter QR code.
+                  {t().qr.emptyPrompt}
                 </p>
               </section>
             </Show>
           </Show>
           <section class="card support-card no-print">
             <div>
-              <strong>Need help? Contact support</strong>
+              <strong>{t().support.title}</strong>
               <p class="muted" style={{ margin: '4px 0 0' }}>
-                We can set up your page for you, help with manual verification for a Verified badge, or assist with
-                custom link changes, licence/UPPC updates, and listing removal.
+                {t().support.desc}
               </p>
             </div>
             <div class="row-inline">
@@ -2422,13 +2417,13 @@ export default function App() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                WhatsApp Support
+                {t().support.waBtn}
               </a>
               <a
                 class="btn"
                 href={supportLinks(`Support Request — ${info().pharmacy_name || claimedUsername() || 'Pharmacy Portal'}`).emailUrl}
               >
-                Email Support
+                {t().support.emailBtn}
               </a>
             </div>
           </section>
@@ -2436,6 +2431,7 @@ export default function App() {
       </Show>
       <Show when={showDispute()}>
         <DisputePage
+          lang={lang()}
           username={disputeTarget().username}
           sheetId={disputeTarget().sheetId}
           defaultLicenseNumber={disputeTarget().licenseNumber}
@@ -2444,6 +2440,7 @@ export default function App() {
       </Show>
       <Show when={showDelist()}>
         <DelistPage
+          lang={lang()}
           username={claimedUsername()}
           busy={busy()}
           error={errorMsg()}

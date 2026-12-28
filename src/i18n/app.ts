@@ -1,0 +1,875 @@
+import type { Lang } from './index';
+
+export interface AppCopy {
+  header: {
+    subtitle: string;
+    backHomeTitle: string;
+    tabsAria: string;
+    tabProfile: string;
+    tabStock: (n: number) => string;
+    tabQr: string;
+    langLabel: string;
+    langAria: string;
+    themeLight: string;
+    themeDark: string;
+    themeAriaLight: string;
+    themeAriaDark: string;
+  };
+  pub: {
+    loading: string;
+    defaultPharmacy: string;
+    pharmacySuffix: (type: string) => string;
+    unverified: string;
+    noPhoto: string;
+    drugLicense: string;
+    licenseValidUpto: string;
+    licensee: string;
+    pharmacist: string;
+    regNo: string;
+    pharmacyPhone: string;
+    openingHours: string;
+    address: string;
+    getDirections: string;
+    updated: string;
+    searchPlaceholder: string;
+    filterAria: string;
+    filterAll: (n: number) => string;
+    filterIn: string;
+    filterOut: string;
+    colMedicine: string;
+    colSalt: string;
+    colManufacturer: string;
+    colPtr: string;
+    colPrice: string;
+    colAvailability: string;
+    noResults: string;
+    ownerSignIn: string;
+  };
+  footer: {
+    desc: string;
+    colPortal: string;
+    home: string;
+    colCompliance: string;
+    privacy: string;
+    terms: string;
+    dispute: string;
+    colContact: string;
+    whatsapp: (num: string) => string;
+    dataNote: string;
+  };
+  hero: {
+    title: string;
+    sub: string;
+    cta: string;
+    ctaBusy: string;
+    step1Title: string;
+    step1Desc: string;
+    step2Title: string;
+    step2Desc: string;
+    step3Title: string;
+    step3Desc: string;
+  };
+  actionBar: {
+    defaultPharmacy: string;
+    unsaved: string;
+    draftSaved: string;
+    enablePublicView: string;
+    saveDraft: string;
+    saving: string;
+    savePublish: string;
+    publishing: string;
+    verifyTitle: string;
+    signOut: string;
+    resetMsg: string;
+    creating: string;
+    setupAgain: string;
+  };
+  wizard: {
+    aria: string;
+    step1: string;
+    step2: string;
+    step3: string;
+    step4: string;
+    stepOf: (n: number) => string;
+    back: string;
+    nextAddress: string;
+    nextPharmacist: string;
+    nextVerify: string;
+    unlockHint: string;
+  };
+  profile: {
+    s1Title: string;
+    pharmacyName: string;
+    pharmacyNamePh: string;
+    pharmacyType: string;
+    typeHospital: string;
+    typeRetail: string;
+    drugLicense: string;
+    formType: string;
+    form2021: string;
+    form20: string;
+    form21: string;
+    form20B21B: string;
+    licenseeName: string;
+    licenseeNamePh: string;
+    licenseValidUpto: string;
+    lockedLicensePrefix: string;
+    lockedPharmacistPrefix: string;
+    waLink: string;
+    orWord: string;
+    emailSupportLink: string;
+    s2Title: string;
+    premisesAddress: string;
+    premisesAddressPh: string;
+    district: string;
+    districtPh: string;
+    pincode: string;
+    pincodePh: string;
+    openingHours: string;
+    openingHoursPh: string;
+    mapPinLabel: string;
+    s3Title: string;
+    pharmacistName: string;
+    pharmacistNamePh: string;
+    pharmacistRegNo: string;
+    publicPhone: string;
+    publicPhonePh: string;
+    passportPhoto: string;
+    remove: string;
+    formDocLabel: string;
+    checkingImg: (pct: number) => string;
+    docMatched: string;
+    docMismatch: string;
+    docCheckLicense: string;
+    docCheckReg: string;
+    docCheckName: string;
+    docDetected: (types: string) => string;
+    docFormNotDetected: string;
+    lastCheck: string;
+  };
+  verify: {
+    title: string;
+    subLive: string;
+    subLocal: string;
+    mobileLabel: string;
+    invalidMobile: string;
+    generating: string;
+    wait: (s: number) => string;
+    newCode: string;
+    generateCode: string;
+    startFailed: string;
+    checkFailed: string;
+    statusVerified: string;
+    statusExpired: string;
+    statusPending: string;
+    codeLabel: string;
+    qrAlt: string;
+    instructionsBefore: (phone: string) => string;
+    sendBold: string;
+    instructionsMid: string;
+    checkStatusBold: string;
+    instructionsAfter: string;
+    savePublishBold: string;
+    instructionsEnd: string;
+    shareWa: string;
+    openWa: string;
+    copied: string;
+    copyLink: string;
+    checkStatus: string;
+    checkStatusWait: (s: number) => string;
+  };
+  stock: {
+    importTitle: string;
+    importSub: string;
+    readingBill: (pct: number) => string;
+    ocrWarn: string;
+    colMedicine: string;
+    colSalt: string;
+    colManufacturer: string;
+    colPtr: string;
+    colPrice: string;
+    colStock: string;
+    addItems: (n: number) => string;
+    cancel: string;
+    skip: string;
+    importMedicines: (n: number) => string;
+    medicinesTitle: (n: number) => string;
+    brandName: string;
+    saltGeneric: string;
+    manufacturer: string;
+    ptr: string;
+    ptc: string;
+    stockStatus: string;
+    addMedicine: string;
+    remove: string;
+    empty: string;
+  };
+  qr: {
+    linkTitle: string;
+    lockedDesc: string;
+    chooseDesc: string;
+    autoFallback: string;
+    slugPh: string;
+    claiming: string;
+    claimLink: string;
+    publishing: string;
+    live: string;
+    timeout: string;
+    posterBadge: string;
+    defaultPharmacy: string;
+    license: string;
+    qrAlt: string;
+    scanPrompt: string;
+    copyLink: string;
+    copiedNotice: string;
+    openLive: string;
+    printPoster: string;
+    downloadPng: string;
+    emptyPrompt: string;
+  };
+  support: {
+    title: string;
+    desc: string;
+    waBtn: string;
+    emailBtn: string;
+  };
+  map: {
+    locating: string;
+    useMyLocation: string;
+    searching: string;
+    findAddress: string;
+    clearPin: string;
+    openGmaps: string;
+    mapAria: string;
+    clickToPin: string;
+    pinned: string;
+    dragHint: string;
+    noGeo: string;
+    geoError: string;
+    enterAddressFirst: string;
+    noMatch: string;
+    searchError: string;
+  };
+  dispute: {
+    back: string;
+    title: string;
+    sub: string;
+    listing: string;
+    license: string;
+    submittedPrefix: string;
+    returnToListing: string;
+    reason: string;
+    reasons: {
+      usingMyLicense: string;
+      wrongPharmacist: string;
+      fakeListing: string;
+      other: string;
+    };
+    licenseLabel: string;
+    contactLabel: string;
+    contactPh: string;
+    detailsLabel: string;
+    detailsPh: string;
+    sending: string;
+    submit: string;
+    waUs: string;
+    emailUs: string;
+  };
+  delist: {
+    back: string;
+    title: (u: string) => string;
+    sub: string;
+    warn1: string;
+    warn2Prefix: string;
+    warn2Bold: string;
+    warn3: string;
+    confirmLabel: string;
+    delisting: string;
+    confirmBtn: string;
+    cancel: string;
+  };
+}
+
+const EN: AppCopy = {
+  header: {
+    subtitle: 'UPFSDA pharmacy directory · by pharmasoft.pages',
+    backHomeTitle: 'Back to home',
+    tabsAria: 'Dashboard sections',
+    tabProfile: 'Profile',
+    tabStock: (n) => `Stock (${n})`,
+    tabQr: 'QR Poster',
+    langLabel: 'हिं',
+    langAria: 'Switch to Hindi',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    themeAriaLight: 'Switch to light mode',
+    themeAriaDark: 'Switch to dark mode',
+  },
+  pub: {
+    loading: 'Loading pharmacy details…',
+    defaultPharmacy: 'Pharmacy',
+    pharmacySuffix: (t) => `${t} Pharmacy`,
+    unverified: 'Unverified',
+    noPhoto: 'No Photo',
+    drugLicense: 'Drug License',
+    licenseValidUpto: 'License Valid Upto',
+    licensee: 'Licensee',
+    pharmacist: 'Pharmacist',
+    regNo: 'Registration No.',
+    pharmacyPhone: 'Pharmacy Phone',
+    openingHours: 'Opening Hours',
+    address: 'Address',
+    getDirections: 'Get Directions →',
+    updated: 'Updated',
+    searchPlaceholder: 'Search medicine name, salt, or manufacturer',
+    filterAria: 'Filter stock',
+    filterAll: (n) => `All (${n})`,
+    filterIn: 'In Stock',
+    filterOut: 'Out of Stock',
+    colMedicine: 'Medicine',
+    colSalt: 'Salt / Generic',
+    colManufacturer: 'Manufacturer',
+    colPtr: 'PTR',
+    colPrice: 'Price (PTC)',
+    colAvailability: 'Availability',
+    noResults: 'No medicines match your search.',
+    ownerSignIn: 'Pharmacy owner sign in',
+  },
+  footer: {
+    desc: 'UPFSDA pharmacy directory by pharmasoft.pages. Verified compliance, licence, pharmacist, and weekly stock portal.',
+    colPortal: 'Portal',
+    home: 'Home',
+    colCompliance: 'Compliance',
+    privacy: 'Privacy Policy',
+    terms: 'Terms of Service',
+    dispute: 'Dispute this listing',
+    colContact: 'Contact',
+    whatsapp: (num) => `WhatsApp ${num}`,
+    dataNote: 'Data provided by the respective licensed pharmacy',
+  },
+  hero: {
+    title: 'Publish your pharmacy stock & pricing QR code in minutes.',
+    sub: 'Create your UPFSDA-compliant public price list and printable counter QR poster. Your records stay under your own pharmacy account and can be updated anytime.',
+    cta: 'Continue with Google',
+    ctaBusy: 'Signing in…',
+    step1Title: 'Add license & pharmacist',
+    step1Desc: 'Enter your pharmacy details and passport photo once.',
+    step2Title: 'Upload stock & prices',
+    step2Desc: 'Import Excel, CSV, or scan a distributor bill photo.',
+    step3Title: 'Print your counter QR',
+    step3Desc: 'Customers and inspectors view live prices without logging in.',
+  },
+  actionBar: {
+    defaultPharmacy: 'Your pharmacy',
+    unsaved: 'Unsaved changes',
+    draftSaved: 'Draft saved locally',
+    enablePublicView: 'Enable Public View',
+    saveDraft: 'Save Draft',
+    saving: 'Saving…',
+    savePublish: 'Save & Publish',
+    publishing: 'Publishing…',
+    verifyTitle: 'Verify pharmacist mobile number via WhatsApp before publishing',
+    signOut: 'Sign out',
+    resetMsg: 'This site was reset by the administrator. Click below to start a fresh pharmacy setup.',
+    creating: 'Creating…',
+    setupAgain: 'Set Up Again',
+  },
+  wizard: {
+    aria: 'Setup steps',
+    step1: 'Pharmacy',
+    step2: 'Address & Map',
+    step3: 'Pharmacist',
+    step4: 'Verify & Publish',
+    stepOf: (n) => `Step ${n} of 4`,
+    back: '← Back',
+    nextAddress: 'Next: Address & Map →',
+    nextPharmacist: 'Next: Pharmacist →',
+    nextVerify: 'Next: Verify & Publish →',
+    unlockHint: 'Verify mobile number above to unlock publishing',
+  },
+  profile: {
+    s1Title: 'Step 1: Pharmacy & Licence Details',
+    pharmacyName: 'Pharmacy Name *',
+    pharmacyNamePh: 'e.g. Jeevan Jyoti Hospital Pharmacy',
+    pharmacyType: 'Pharmacy Type',
+    typeHospital: 'Hospital Pharmacy (shows PTR)',
+    typeRetail: 'Retail Pharmacy',
+    drugLicense: 'Drug License Number (Form 20/21) *',
+    formType: 'Form Type',
+    form2021: 'Form 20 & 21 (Retail)',
+    form20: 'Form 20 Only',
+    form21: 'Form 21 Only',
+    form20B21B: 'Form 20B & 21B (Wholesale)',
+    licenseeName: 'Licensee / Proprietor Name',
+    licenseeNamePh: 'Name printed on licence',
+    licenseValidUpto: 'License Valid Upto',
+    lockedLicensePrefix: 'This field is locked after registration. To change your Drug License Number,',
+    lockedPharmacistPrefix: 'This field is locked after registration. To update the pharmacist registration number,',
+    waLink: 'message us on WhatsApp',
+    orWord: 'or',
+    emailSupportLink: 'email support',
+    s2Title: 'Step 2: Address & Map Location',
+    premisesAddress: 'Premises Address (Shop / Street / Landmark) *',
+    premisesAddressPh: 'Shop No., Road, Area, Landmark',
+    district: 'District / City (Uttar Pradesh)',
+    districtPh: 'e.g. Lucknow',
+    pincode: 'Pincode *',
+    pincodePh: 'e.g. 226001',
+    openingHours: 'Opening Hours (Optional)',
+    openingHoursPh: 'e.g. Mon–Sun 9:00 AM – 9:00 PM or Open 24×7',
+    mapPinLabel: 'Map Pin (Optional — adds “Get Directions” on your page)',
+    s3Title: 'Step 3: Pharmacist & Licence Check',
+    pharmacistName: 'Appointed Pharmacist Name',
+    pharmacistNamePh: 'Full name as registered',
+    pharmacistRegNo: 'Pharmacist Registration No. (UPPC) *',
+    publicPhone: 'Public Pharmacy Phone (Optional)',
+    publicPhonePh: 'e.g. 9876543210',
+    passportPhoto: 'Pharmacist Passport Photo',
+    remove: 'Remove',
+    formDocLabel: 'Form 20 / 21 Photo Cross-Check (Optional — checked locally, never uploaded)',
+    checkingImg: (pct) => `Checking licence image… ${pct}%`,
+    docMatched: 'All entered licence details matched the uploaded document.',
+    docMismatch: 'Some details did not match — check for typos or upload a clearer photo.',
+    docCheckLicense: 'Drug License Number',
+    docCheckReg: 'Pharmacist Registration Number',
+    docCheckName: 'Pharmacy Name',
+    docDetected: (types) => `Detected: ${types}`,
+    docFormNotDetected: 'Form 20 / Form 21 header not clearly detected',
+    lastCheck: 'Last check:',
+  },
+  verify: {
+    title: 'Pharmacist Mobile Verification',
+    subLive: 'Verify the appointed pharmacist’s mobile number via WhatsApp.',
+    subLocal: 'Generate a verification code for the appointed pharmacist to confirm via WhatsApp.',
+    mobileLabel: 'Pharmacist Mobile Number (+91)',
+    invalidMobile: 'Enter a valid 10-digit Indian mobile number.',
+    generating: 'Generating…',
+    wait: (s) => `Wait ${s}s`,
+    newCode: 'New Code',
+    generateCode: 'Generate Verification Code',
+    startFailed: 'Could not start verification.',
+    checkFailed: 'Could not check verification status right now. Try again shortly.',
+    statusVerified: 'Pharmacist Verified',
+    statusExpired: 'Code Expired',
+    statusPending: 'Waiting for Pharmacist WhatsApp Message',
+    codeLabel: 'Code:',
+    qrAlt: 'WhatsApp verification QR code',
+    instructionsBefore: (phone) => `Forward this link to the pharmacist (${phone}), or let them scan the QR on screen. They tap`,
+    sendBold: 'Send',
+    instructionsMid: 'on WhatsApp with',
+    checkStatusBold: 'Check Status',
+    instructionsAfter: 'Then click',
+    savePublishBold: 'Save & Publish',
+    instructionsEnd: '. (Does not need to match the number printed on Form 20/21.)',
+    shareWa: 'Share to Pharmacist on WhatsApp',
+    openWa: 'Open wa.me Link',
+    copied: 'Copied',
+    copyLink: 'Copy Link',
+    checkStatus: 'Check Status',
+    checkStatusWait: (s) => `Check Status (${s}s)`,
+  },
+  stock: {
+    importTitle: 'Import Stock List or Bill Photo',
+    importSub: 'Upload an Excel file, CSV export from your billing software, or a photo of a bill.',
+    readingBill: (pct) => `Reading bill photo… ${pct}%`,
+    ocrWarn: 'Please double-check the scanned prices and medicine names before adding them.',
+    colMedicine: 'Medicine',
+    colSalt: 'Salt / Generic',
+    colManufacturer: 'Manufacturer',
+    colPtr: 'PTR',
+    colPrice: 'Price (PTC)',
+    colStock: 'Stock',
+    addItems: (n) => `Add ${n} Items`,
+    cancel: 'Cancel',
+    skip: 'Skip',
+    importMedicines: (n) => `Import ${n} Medicines`,
+    medicinesTitle: (n) => `Medicines (${n})`,
+    brandName: 'Brand Name',
+    saltGeneric: 'Salt / Generic',
+    manufacturer: 'Manufacturer',
+    ptr: 'PTR (₹)',
+    ptc: 'Price / PTC (₹)',
+    stockStatus: 'Stock Status',
+    addMedicine: 'Add Medicine',
+    remove: 'Remove',
+    empty: 'No medicines added yet. Import a file or add one above.',
+  },
+  qr: {
+    linkTitle: 'Pharmacy Link',
+    lockedDesc: 'Your custom link, Drug License Number, and Pharmacist Registration are locked after setup to protect your printed QR poster and prevent misuse. To request a link change, licence update, or delisting, contact support below.',
+    chooseDesc: 'Choose your custom link carefully — it will be locked after claim to protect your printed QR poster',
+    autoFallback: 'auto slug fallback:',
+    slugPh: 'e.g. sharma-medical',
+    claiming: 'Claiming…',
+    claimLink: 'Claim Link',
+    publishing: 'Link saved. It will be live in a few minutes — checking automatically…',
+    live: 'Your link is live and ready to share!',
+    timeout: 'Your link is saved and still publishing in the background. Please refresh in a minute.',
+    posterBadge: 'Verified Price & Stock List',
+    defaultPharmacy: 'Your Pharmacy',
+    license: 'License:',
+    qrAlt: 'Pharmacy Counter QR Code',
+    scanPrompt: 'Scan to view live medicine stock & prices',
+    copyLink: 'Copy Link',
+    copiedNotice: 'Copied public link.',
+    openLive: 'Open Live Page',
+    printPoster: 'Print Poster',
+    downloadPng: 'Download PNG',
+    emptyPrompt: 'Claim a custom pharmacy link above to generate your public URL and printable counter QR code.',
+  },
+  support: {
+    title: 'Need help? Contact support',
+    desc: 'We can set up your page for you, help with manual verification for a Verified badge, or assist with custom link changes, licence/UPPC updates, and listing removal.',
+    waBtn: 'WhatsApp Support',
+    emailBtn: 'Email Support',
+  },
+  map: {
+    locating: 'Locating…',
+    useMyLocation: 'Use My Location',
+    searching: 'Searching…',
+    findAddress: 'Find Address on Map',
+    clearPin: 'Clear Pin',
+    openGmaps: 'Open in Google Maps',
+    mapAria: 'Interactive pharmacy location map',
+    clickToPin: 'Click anywhere on the map to pin your exact pharmacy location.',
+    pinned: 'Pinned:',
+    dragHint: '(drag pin to adjust)',
+    noGeo: 'Location access is not supported in this browser.',
+    geoError: 'Could not get your current location. Allow location permission or click on the map.',
+    enterAddressFirst: 'Enter your address, city, or pincode above first.',
+    noMatch: 'No exact match found. Click on the map to drop your pin manually.',
+    searchError: 'Map search is temporarily unavailable. Click directly on the map to place your pin.',
+  },
+  dispute: {
+    back: '← Back',
+    title: 'Dispute this listing',
+    sub: 'Report unauthorized use of your drug license, pharmacist details, or an inaccurate listing.',
+    listing: 'Listing:',
+    license: 'License:',
+    submittedPrefix: 'Dispute submitted. We will review it and follow up at',
+    returnToListing: 'Return to listing',
+    reason: 'Reason',
+    reasons: {
+      usingMyLicense: 'Using my license',
+      wrongPharmacist: 'Wrong pharmacist',
+      fakeListing: 'Fake listing',
+      other: 'Other',
+    },
+    licenseLabel: 'Drug License Number (optional)',
+    contactLabel: 'Your Phone or Email',
+    contactPh: '9876543210 or name@example.com',
+    detailsLabel: 'Details',
+    detailsPh: 'Briefly describe the issue',
+    sending: 'Sending…',
+    submit: 'Submit Dispute',
+    waUs: 'WhatsApp Us',
+    emailUs: 'Email Us',
+  },
+  delist: {
+    back: '← Back to dashboard',
+    title: (u) => `Delist “${u}”?`,
+    sub: 'This removes your public listing and deletes your backing Google Sheet.',
+    warn1: 'Your public link will stop working within 1–2 minutes.',
+    warn2Prefix: 'Your listing status in the directory will be marked as',
+    warn2Bold: 'delisted',
+    warn3: 'Your Google Sheet will be permanently deleted from your Google Drive.',
+    confirmLabel: 'I understand my Google Sheet will be permanently deleted.',
+    delisting: 'Delisting…',
+    confirmBtn: 'Permanently Delist',
+    cancel: 'Cancel',
+  },
+};
+
+const HI: AppCopy = {
+  header: {
+    subtitle: 'UPFSDA फ़ार्मेसी डायरेक्टरी · pharmasoft.pages द्वारा',
+    backHomeTitle: 'होम पेज पर जाएँ',
+    tabsAria: 'डैशबोर्ड अनुभाग',
+    tabProfile: 'प्रोफ़ाइल',
+    tabStock: (n) => `स्टॉक (${n})`,
+    tabQr: 'QR पोस्टर',
+    langLabel: 'EN',
+    langAria: 'Switch to English',
+    themeLight: 'लाइट',
+    themeDark: 'डार्क',
+    themeAriaLight: 'लाइट मोड में बदलें',
+    themeAriaDark: 'डार्क मोड में बदलें',
+  },
+  pub: {
+    loading: 'फ़ार्मेसी विवरण लोड हो रहा है…',
+    defaultPharmacy: 'फ़ार्मेसी',
+    pharmacySuffix: (t) => (t === 'Hospital' ? 'अस्पताल फ़ार्मेसी' : 'रिटेल फ़ार्मेसी'),
+    unverified: 'असत्यापित',
+    noPhoto: 'फ़ोटो नहीं',
+    drugLicense: 'ड्रग लाइसेंस',
+    licenseValidUpto: 'लाइसेंस वैधता',
+    licensee: 'लाइसेंसधारी',
+    pharmacist: 'फ़ार्मासिस्ट',
+    regNo: 'पंजीकरण संख्या',
+    pharmacyPhone: 'फ़ार्मेसी फ़ोन',
+    openingHours: 'खुलने का समय',
+    address: 'पता',
+    getDirections: 'रास्ता देखें →',
+    updated: 'अंतिम अपडेट',
+    searchPlaceholder: 'दवा का नाम, सॉल्ट या निर्माता खोजें',
+    filterAria: 'स्टॉक फ़िल्टर करें',
+    filterAll: (n) => `सभी (${n})`,
+    filterIn: 'उपलब्ध',
+    filterOut: 'स्टॉक में नहीं',
+    colMedicine: 'दवा',
+    colSalt: 'सॉल्ट / जेनेरिक',
+    colManufacturer: 'निर्माता',
+    colPtr: 'PTR',
+    colPrice: 'मूल्य (PTC)',
+    colAvailability: 'उपलब्धता',
+    noResults: 'आपकी खोज से कोई दवा नहीं मिली।',
+    ownerSignIn: 'फ़ार्मेसी मालिक साइन इन',
+  },
+  footer: {
+    desc: 'pharmasoft.pages द्वारा UPFSDA फ़ार्मेसी डायरेक्टरी। लाइसेंस, फ़ार्मासिस्ट और साप्ताहिक स्टॉक पोर्टल।',
+    colPortal: 'पोर्टल',
+    home: 'होम',
+    colCompliance: 'अनुपालन',
+    privacy: 'गोपनीयता नीति',
+    terms: 'सेवा की शर्तें',
+    dispute: 'इस लिस्टिंग पर आपत्ति दर्ज करें',
+    colContact: 'संपर्क',
+    whatsapp: (num) => `WhatsApp ${num}`,
+    dataNote: 'जानकारी संबंधित लाइसेंसधारी फ़ार्मेसी द्वारा प्रदान की गई है',
+  },
+  hero: {
+    title: 'कुछ ही मिनटों में अपनी फ़ार्मेसी का स्टॉक व मूल्य QR कोड प्रकाशित करें।',
+    sub: 'UPFSDA-अनुपालक सार्वजनिक मूल्य सूची और प्रिंट करने योग्य काउंटर QR पोस्टर बनाएँ। आपका रिकॉर्ड आपके अपने खाते में रहता है और कभी भी अपडेट किया जा सकता है।',
+    cta: 'Google से जारी रखें',
+    ctaBusy: 'साइन इन हो रहा है…',
+    step1Title: 'लाइसेंस और फ़ार्मासिस्ट जोड़ें',
+    step1Desc: 'फ़ार्मेसी विवरण और पासपोर्ट फ़ोटो एक बार दर्ज करें।',
+    step2Title: 'स्टॉक और मूल्य अपलोड करें',
+    step2Desc: 'Excel, CSV या डिस्ट्रीब्यूटर बिल की फ़ोटो स्कैन करें।',
+    step3Title: 'काउंटर QR प्रिंट करें',
+    step3Desc: 'ग्राहक और निरीक्षक बिना लॉगिन के लाइव मूल्य देख सकते हैं।',
+  },
+  actionBar: {
+    defaultPharmacy: 'आपकी फ़ार्मेसी',
+    unsaved: 'बिना सहेजे बदलाव',
+    draftSaved: 'ड्राफ़्ट स्थानीय रूप से सहेजा गया',
+    enablePublicView: 'पब्लिक व्यू चालू करें',
+    saveDraft: 'ड्राफ़्ट सहेजें',
+    saving: 'सहेजा जा रहा है…',
+    savePublish: 'सहेजें और प्रकाशित करें',
+    publishing: 'प्रकाशित हो रहा है…',
+    verifyTitle: 'प्रकाशित करने से पहले WhatsApp द्वारा फ़ार्मासिस्ट मोबाइल नंबर सत्यापित करें',
+    signOut: 'साइन आउट',
+    resetMsg: 'यह साइट व्यवस्थापक द्वारा रीसेट की गई थी। नया सेटअप शुरू करने के लिए नीचे क्लिक करें।',
+    creating: 'बनाया जा रहा है…',
+    setupAgain: 'फिर से सेटअप करें',
+  },
+  wizard: {
+    aria: 'सेटअप चरण',
+    step1: 'फ़ार्मेसी',
+    step2: 'पता और नक्शा',
+    step3: 'फ़ार्मासिस्ट',
+    step4: 'सत्यापित व प्रकाशित',
+    stepOf: (n) => `चरण ${n} / 4`,
+    back: '← वापस',
+    nextAddress: 'आगे: पता और नक्शा →',
+    nextPharmacist: 'आगे: फ़ार्मासिस्ट →',
+    nextVerify: 'आगे: सत्यापित व प्रकाशित →',
+    unlockHint: 'प्रकाशित करने के लिए ऊपर मोबाइल नंबर सत्यापित करें',
+  },
+  profile: {
+    s1Title: 'चरण 1: फ़ार्मेसी और लाइसेंस विवरण',
+    pharmacyName: 'फ़ार्मेसी का नाम *',
+    pharmacyNamePh: 'जैसे जीवन ज्योति अस्पताल फ़ार्मेसी',
+    pharmacyType: 'फ़ार्मेसी प्रकार',
+    typeHospital: 'अस्पताल फ़ार्मेसी (PTR दिखाती है)',
+    typeRetail: 'रिटेल फ़ार्मेसी',
+    drugLicense: 'ड्रग लाइसेंस नंबर (फ़ॉर्म 20/21) *',
+    formType: 'फ़ॉर्म प्रकार',
+    form2021: 'फ़ॉर्म 20 और 21 (रिटेल)',
+    form20: 'केवल फ़ॉर्म 20',
+    form21: 'केवल फ़ॉर्म 21',
+    form20B21B: 'फ़ॉर्म 20B और 21B (होलसेल)',
+    licenseeName: 'लाइसेंसधारी / मालिक का नाम',
+    licenseeNamePh: 'लाइसेंस पर लिखा नाम',
+    licenseValidUpto: 'लाइसेंस वैधता तिथि',
+    lockedLicensePrefix: 'पंजीकरण के बाद यह फ़ील्ड लॉक है। ड्रग लाइसेंस नंबर बदलने के लिए,',
+    lockedPharmacistPrefix: 'पंजीकरण के बाद यह फ़ील्ड लॉक है। फ़ार्मासिस्ट पंजीकरण नंबर बदलने के लिए,',
+    waLink: 'WhatsApp पर संदेश भेजें',
+    orWord: 'या',
+    emailSupportLink: 'सपोर्ट को ईमेल करें',
+    s2Title: 'चरण 2: पता और नक्शा लोकेशन',
+    premisesAddress: 'परिसर का पता (दुकान / सड़क / लैंडमार्क) *',
+    premisesAddressPh: 'दुकान संख्या, रोड, क्षेत्र, लैंडमार्क',
+    district: 'ज़िला / शहर (उत्तर प्रदेश)',
+    districtPh: 'जैसे लखनऊ',
+    pincode: 'पिनकोड *',
+    pincodePh: 'जैसे 226001',
+    openingHours: 'खुलने का समय (वैकल्पिक)',
+    openingHoursPh: 'जैसे सोम–रवि सुबह 9:00 – रात 9:00 या 24×7 खुला',
+    mapPinLabel: 'मैप पिन (वैकल्पिक — आपके पेज पर “रास्ता देखें” जोड़ता है)',
+    s3Title: 'चरण 3: फ़ार्मासिस्ट और लाइसेंस जाँच',
+    pharmacistName: 'नियुक्त फ़ार्मासिस्ट का नाम',
+    pharmacistNamePh: 'पंजीकृत पूरा नाम',
+    pharmacistRegNo: 'फ़ार्मासिस्ट पंजीकरण संख्या (UPPC) *',
+    publicPhone: 'सार्वजनिक फ़ार्मेसी फ़ोन (वैकल्पिक)',
+    publicPhonePh: 'जैसे 9876543210',
+    passportPhoto: 'फ़ार्मासिस्ट पासपोर्ट फ़ोटो',
+    remove: 'हटाएँ',
+    formDocLabel: 'फ़ॉर्म 20 / 21 फ़ोटो क्रॉस-चेक (वैकल्पिक — स्थानीय जाँच, अपलोड नहीं होता)',
+    checkingImg: (pct) => `लाइसेंस छवि जाँची जा रही है… ${pct}%`,
+    docMatched: 'दर्ज सभी लाइसेंस विवरण अपलोड किए गए दस्तावेज़ से मेल खा गए।',
+    docMismatch: 'कुछ विवरण मेल नहीं खाए — टाइपिंग त्रुटि जाँचें या स्पष्ट फ़ोटो अपलोड करें।',
+    docCheckLicense: 'ड्रग लाइसेंस नंबर',
+    docCheckReg: 'फ़ार्मासिस्ट पंजीकरण संख्या',
+    docCheckName: 'फ़ार्मेसी का नाम',
+    docDetected: (types) => `पहचाना गया: ${types}`,
+    docFormNotDetected: 'फ़ॉर्म 20 / फ़ॉर्म 21 शीर्षक स्पष्ट रूप से नहीं मिला',
+    lastCheck: 'पिछली जाँच:',
+  },
+  verify: {
+    title: 'फ़ार्मासिस्ट मोबाइल सत्यापन',
+    subLive: 'नियुक्त फ़ार्मासिस्ट का मोबाइल नंबर WhatsApp द्वारा सत्यापित करें।',
+    subLocal: 'WhatsApp पर पुष्टि करने के लिए नियुक्त फ़ार्मासिस्ट हेतु सत्यापन कोड बनाएँ।',
+    mobileLabel: 'फ़ार्मासिस्ट मोबाइल नंबर (+91)',
+    invalidMobile: 'सही 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।',
+    generating: 'बन रहा है…',
+    wait: (s) => `${s} सेकंड प्रतीक्षा`,
+    newCode: 'नया कोड',
+    generateCode: 'सत्यापन कोड बनाएँ',
+    startFailed: 'सत्यापन शुरू नहीं हो सका।',
+    checkFailed: 'अभी सत्यापन स्थिति जाँची नहीं जा सकी। थोड़ी देर बाद प्रयास करें।',
+    statusVerified: 'फ़ार्मासिस्ट सत्यापित',
+    statusExpired: 'कोड की समय-सीमा समाप्त',
+    statusPending: 'फ़ार्मासिस्ट के WhatsApp संदेश की प्रतीक्षा',
+    codeLabel: 'कोड:',
+    qrAlt: 'WhatsApp सत्यापन QR कोड',
+    instructionsBefore: (phone) => `यह लिंक फ़ार्मासिस्ट (${phone}) को भेजें या उन्हें स्क्रीन पर QR स्कैन करने दें। वे WhatsApp पर`,
+    sendBold: 'Send',
+    instructionsMid: 'दबाकर यह कोड भेजें:',
+    checkStatusBold: 'स्थिति जाँचें',
+    instructionsAfter: 'फिर',
+    savePublishBold: 'सहेजें और प्रकाशित करें',
+    instructionsEnd: 'अनलॉक करने के लिए क्लिक करें। (फ़ॉर्म 20/21 वाले नंबर से मिलना ज़रूरी नहीं है।)',
+    shareWa: 'फ़ार्मासिस्ट को WhatsApp पर भेजें',
+    openWa: 'wa.me लिंक खोलें',
+    copied: 'कॉपी हुआ',
+    copyLink: 'लिंक कॉपी करें',
+    checkStatus: 'स्थिति जाँचें',
+    checkStatusWait: (s) => `स्थिति जाँचें (${s}s)`,
+  },
+  stock: {
+    importTitle: 'स्टॉक सूची या बिल फ़ोटो आयात करें',
+    importSub: 'Excel फ़ाइल, बिलिंग सॉफ़्टवेयर से CSV निर्यात, या बिल की फ़ोटो अपलोड करें।',
+    readingBill: (pct) => `बिल फ़ोटो पढ़ी जा रही है… ${pct}%`,
+    ocrWarn: 'जोड़ने से पहले कृपया स्कैन किए गए मूल्य और दवा के नाम जाँच लें।',
+    colMedicine: 'दवा',
+    colSalt: 'सॉल्ट / जेनेरिक',
+    colManufacturer: 'निर्माता',
+    colPtr: 'PTR',
+    colPrice: 'मूल्य (PTC)',
+    colStock: 'स्टॉक',
+    addItems: (n) => `${n} आइटम जोड़ें`,
+    cancel: 'रद्द करें',
+    skip: 'छोड़ें',
+    importMedicines: (n) => `${n} दवाएँ आयात करें`,
+    medicinesTitle: (n) => `दवाएँ (${n})`,
+    brandName: 'ब्रांड नाम',
+    saltGeneric: 'सॉल्ट / जेनेरिक',
+    manufacturer: 'निर्माता',
+    ptr: 'PTR (₹)',
+    ptc: 'मूल्य / PTC (₹)',
+    stockStatus: 'स्टॉक स्थिति',
+    addMedicine: 'दवा जोड़ें',
+    remove: 'हटाएँ',
+    empty: 'अभी कोई दवा नहीं जोड़ी गई। फ़ाइल आयात करें या ऊपर से जोड़ें।',
+  },
+  qr: {
+    linkTitle: 'फ़ार्मेसी लिंक',
+    lockedDesc: 'प्रिंट किए गए QR पोस्टर की सुरक्षा और दुरुपयोग रोकने के लिए आपका कस्टम लिंक, ड्रग लाइसेंस नंबर और फ़ार्मासिस्ट पंजीकरण लॉक हैं। बदलाव या हटाने के लिए नीचे सपोर्ट से संपर्क करें।',
+    chooseDesc: 'अपना कस्टम लिंक सावधानी से चुनें — प्रिंटेड QR पोस्टर की सुरक्षा के लिए यह दावा करने के बाद लॉक हो जाएगा',
+    autoFallback: 'ऑटो स्लग फ़ॉलबैक:',
+    slugPh: 'जैसे sharma-medical',
+    claiming: 'दावा हो रहा है…',
+    claimLink: 'लिंक सुरक्षित करें',
+    publishing: 'लिंक सहेजा गया। कुछ ही मिनटों में लाइव होगा — स्वतः जाँचा जा रहा है…',
+    live: 'आपका लिंक लाइव है और शेयर करने के लिए तैयार है!',
+    timeout: 'आपका लिंक सहेजा गया है और अभी प्रकाशित हो रहा है। कृपया एक मिनट बाद रीफ़्रेश करें।',
+    posterBadge: 'सत्यापित मूल्य और स्टॉक सूची',
+    defaultPharmacy: 'आपकी फ़ार्मेसी',
+    license: 'लाइसेंस:',
+    qrAlt: 'फ़ार्मेसी काउंटर QR कोड',
+    scanPrompt: 'लाइव दवा स्टॉक और मूल्य देखने के लिए स्कैन करें',
+    copyLink: 'लिंक कॉपी करें',
+    copiedNotice: 'पब्लिक लिंक कॉपी किया गया।',
+    openLive: 'लाइव पेज खोलें',
+    printPoster: 'पोस्टर प्रिंट करें',
+    downloadPng: 'PNG डाउनलोड करें',
+    emptyPrompt: 'अपना सार्वजनिक URL और प्रिंट करने योग्य काउंटर QR कोड बनाने के लिए ऊपर कस्टम लिंक चुनें।',
+  },
+  support: {
+    title: 'मदद चाहिए? सपोर्ट से संपर्क करें',
+    desc: 'हम आपके लिए पेज सेटअप कर सकते हैं, वेरिफ़ाइड बैज हेतु मैनुअल सत्यापन में मदद कर सकते हैं, या कस्टम लिंक, लाइसेंस/UPPC बदलाव और लिस्टिंग हटाने में सहायता कर सकते हैं।',
+    waBtn: 'WhatsApp सपोर्ट',
+    emailBtn: 'ईमेल सपोर्ट',
+  },
+  map: {
+    locating: 'लोकेशन ढूँढी जा रही है…',
+    useMyLocation: 'मेरी लोकेशन इस्तेमाल करें',
+    searching: 'खोजा जा रहा है…',
+    findAddress: 'नक्शे पर पता खोजें',
+    clearPin: 'पिन हटाएँ',
+    openGmaps: 'Google Maps में खोलें',
+    mapAria: 'इंटरैक्टिव फ़ार्मेसी लोकेशन नक्शा',
+    clickToPin: 'सटीक फ़ार्मेसी लोकेशन पिन करने के लिए नक्शे पर कहीं भी क्लिक करें।',
+    pinned: 'पिन किया गया:',
+    dragHint: '(बदलने के लिए पिन खींचें)',
+    noGeo: 'इस ब्राउज़र में लोकेशन सुविधा उपलब्ध नहीं है।',
+    geoError: 'वर्तमान लोकेशन नहीं मिल सकी। अनुमति दें या नक्शे पर क्लिक करें।',
+    enterAddressFirst: 'पहले ऊपर अपना पता, शहर या पिनकोड दर्ज करें।',
+    noMatch: 'सटीक परिणाम नहीं मिला। नक्शे पर मैनुअल रूप से पिन लगाएँ।',
+    searchError: 'मैप खोज अभी उपलब्ध नहीं है। पिन लगाने के लिए सीधे नक्शे पर क्लिक करें।',
+  },
+  dispute: {
+    back: '← वापस',
+    title: 'इस लिस्टिंग पर आपत्ति दर्ज करें',
+    sub: 'अपने ड्रग लाइसेंस, फ़ार्मासिस्ट विवरण के अनधिकृत उपयोग या गलत लिस्टिंग की रिपोर्ट करें।',
+    listing: 'लिस्टिंग:',
+    license: 'लाइसेंस:',
+    submittedPrefix: 'आपत्ति दर्ज कर ली गई है। हम इसकी समीक्षा करेंगे और यहाँ संपर्क करेंगे:',
+    returnToListing: 'लिस्टिंग पर वापस जाएँ',
+    reason: 'कारण',
+    reasons: {
+      usingMyLicense: 'मेरे लाइसेंस का उपयोग',
+      wrongPharmacist: 'गलत फ़ार्मासिस्ट',
+      fakeListing: 'नकली लिस्टिंग',
+      other: 'अन्य',
+    },
+    licenseLabel: 'ड्रग लाइसेंस नंबर (वैकल्पिक)',
+    contactLabel: 'आपका फ़ोन या ईमेल',
+    contactPh: '9876543210 या name@example.com',
+    detailsLabel: 'विवरण',
+    detailsPh: 'समस्या का संक्षिप्त विवरण लिखें',
+    sending: 'भेजा जा रहा है…',
+    submit: 'आपत्ति सबमिट करें',
+    waUs: 'WhatsApp करें',
+    emailUs: 'ईमेल करें',
+  },
+  delist: {
+    back: '← डैशबोर्ड पर वापस',
+    title: (u) => `“${u}” को हटाएँ?`,
+    sub: 'इससे आपकी सार्वजनिक लिस्टिंग हट जाएगी और संबंधित Google Sheet स्थायी रूप से डिलीट हो जाएगी।',
+    warn1: 'आपका पब्लिक लिंक 1–2 मिनट में काम करना बंद कर देगा।',
+    warn2Prefix: 'डायरेक्टरी में आपकी लिस्टिंग की स्थिति यह हो जाएगी:',
+    warn2Bold: 'हटाई गई (delisted)',
+    warn3: 'आपकी Google Sheet आपके Google Drive से स्थायी रूप से डिलीट हो जाएगी।',
+    confirmLabel: 'मैं समझता/समझती हूँ कि मेरी Google Sheet स्थायी रूप से डिलीट हो जाएगी।',
+    delisting: 'हटाया जा रहा है…',
+    confirmBtn: 'स्थायी रूप से हटाएँ',
+    cancel: 'रद्द करें',
+  },
+};
+
+export function getAppCopy(lang: Lang): AppCopy {
+  return lang === 'hi' ? HI : EN;
+}
