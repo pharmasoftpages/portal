@@ -199,6 +199,12 @@ body {
   margin-bottom: 8px;
 }
 
+:root[data-theme='dark'] .tab.active,
+:root[data-theme='dark'] .btn.primary,
+:root[data-theme='dark'] .brand-badge {
+  color: #07221e;
+}
+
 :root[data-theme='dark'] .step-num,
 :root[data-theme='dark'] .banner.ok,
 :root[data-theme='dark'] .pill:not(.out) {
