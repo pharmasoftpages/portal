@@ -1391,44 +1391,52 @@ export default function App() {
                       <span class="pill">Unverified</span>
                     </div>
                     <div class="meta-grid">
-                      <div class="meta-item">
-                        <span>Drug License</span>
-                        <strong>
-                          {publicPerms().maskSensitiveFields
-                            ? maskValue(infoData().license_number || '')
-                            : infoData().license_number || '—'}
-                          <Show when={!publicPerms().maskSensitiveFields && infoData().license_form_type}>
-                            {' '}({infoData().license_form_type})
-                          </Show>
-                        </strong>
-                      </div>
-                      <Show when={!publicPerms().maskSensitiveFields && infoData().license_valid_upto}>
+                      <Show when={infoData().license_number.trim()}>
+                        <div class="meta-item">
+                          <span>Drug License</span>
+                          <strong>
+                            {publicPerms().maskSensitiveFields
+                              ? maskValue(infoData().license_number)
+                              : infoData().license_number}
+                            <Show when={!publicPerms().maskSensitiveFields && infoData().license_form_type.trim()}>
+                              {' '}({infoData().license_form_type})
+                            </Show>
+                          </strong>
+                        </div>
+                      </Show>
+                      <Show when={!publicPerms().maskSensitiveFields && infoData().license_valid_upto.trim()}>
                         <div class="meta-item">
                           <span>License Valid Upto</span>
                           <strong>{formatDate(infoData().license_valid_upto)}</strong>
                         </div>
                       </Show>
-                      <div class="meta-item">
-                        <span>Licensee</span>
-                        <strong>
-                          {publicPerms().maskSensitiveFields
-                            ? maskValue(infoData().licensee_name || '')
-                            : infoData().licensee_name || '—'}
-                        </strong>
-                      </div>
-                      <div class="meta-item">
-                        <span>Pharmacist</span>
-                        <strong>{infoData().pharmacist_name || '—'}</strong>
-                      </div>
-                      <div class="meta-item">
-                        <span>Registration No.</span>
-                        <strong>
-                          {publicPerms().maskSensitiveFields
-                            ? maskValue(infoData().pharmacist_reg_no || '')
-                            : infoData().pharmacist_reg_no || '—'}
-                        </strong>
-                      </div>
-                      <Show when={!publicPerms().maskSensitiveFields && infoData().store_phone}>
+                      <Show when={infoData().licensee_name.trim()}>
+                        <div class="meta-item">
+                          <span>Licensee</span>
+                          <strong>
+                            {publicPerms().maskSensitiveFields
+                              ? maskValue(infoData().licensee_name)
+                              : infoData().licensee_name}
+                          </strong>
+                        </div>
+                      </Show>
+                      <Show when={infoData().pharmacist_name.trim()}>
+                        <div class="meta-item">
+                          <span>Pharmacist</span>
+                          <strong>{infoData().pharmacist_name}</strong>
+                        </div>
+                      </Show>
+                      <Show when={infoData().pharmacist_reg_no.trim()}>
+                        <div class="meta-item">
+                          <span>Registration No.</span>
+                          <strong>
+                            {publicPerms().maskSensitiveFields
+                              ? maskValue(infoData().pharmacist_reg_no)
+                              : infoData().pharmacist_reg_no}
+                          </strong>
+                        </div>
+                      </Show>
+                      <Show when={!publicPerms().maskSensitiveFields && infoData().store_phone.trim()}>
                         <div class="meta-item">
                           <span>Pharmacy Phone</span>
                           <strong>
@@ -1438,34 +1446,38 @@ export default function App() {
                           </strong>
                         </div>
                       </Show>
-                      <Show when={infoData().store_hours}>
+                      <Show when={infoData().store_hours.trim()}>
                         <div class="meta-item">
                           <span>Opening Hours</span>
                           <strong>{infoData().store_hours}</strong>
                         </div>
                       </Show>
-                      <div class="meta-item">
-                        <span>Address</span>
-                        <strong>
-                          {publicPerms().maskSensitiveFields
-                            ? maskValue(formatFullAddress(infoData()))
-                            : formatFullAddress(infoData()) || '—'}
-                        </strong>
-                        <Show when={!publicPerms().maskSensitiveFields && buildGoogleMapsUrl(infoData())}>
-                          <a
-                            class="directions-link"
-                            href={buildGoogleMapsUrl(infoData())}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Get Directions &rarr;
-                          </a>
-                        </Show>
-                      </div>
-                      <div class="meta-item">
-                        <span>Updated</span>
-                        <strong>{formatDate(infoData().last_updated)}</strong>
-                      </div>
+                      <Show when={formatFullAddress(infoData())}>
+                        <div class="meta-item">
+                          <span>Address</span>
+                          <strong>
+                            {publicPerms().maskSensitiveFields
+                              ? maskValue(formatFullAddress(infoData()))
+                              : formatFullAddress(infoData())}
+                          </strong>
+                          <Show when={!publicPerms().maskSensitiveFields && buildGoogleMapsUrl(infoData())}>
+                            <a
+                              class="directions-link"
+                              href={buildGoogleMapsUrl(infoData())}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Get Directions &rarr;
+                            </a>
+                          </Show>
+                        </div>
+                      </Show>
+                      <Show when={infoData().last_updated.trim()}>
+                        <div class="meta-item">
+                          <span>Updated</span>
+                          <strong>{formatDate(infoData().last_updated)}</strong>
+                        </div>
+                      </Show>
                     </div>
                   </div>
                 </div>
@@ -1549,7 +1561,7 @@ export default function App() {
           rightSlot={() => (
             <button
               type="button"
-              class="link-btn"
+              class="lp-footer-btn"
               onClick={() => {
                 window.history.pushState({}, '', getAppBasePath());
                 setMode('owner');

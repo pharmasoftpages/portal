@@ -17,32 +17,54 @@ export function ContactFooter(props: Props) {
     );
 
   return (
-    <footer
-      class="footer no-print"
-      style={{ 'flex-wrap': 'wrap', gap: '8px 16px', 'align-items': 'center' }}
-    >
-      <div class="row-inline" style={{ 'flex-wrap': 'wrap', gap: '8px 14px' }}>
-        <span>Contact us:</span>
-        <Show
-          when={links().whatsappUrl}
-          fallback={<span class="muted">WhatsApp Business</span>}
-        >
-          <a class="link-btn" href={links().whatsappUrl} target="_blank" rel="noopener noreferrer">
-            WhatsApp {links().whatsappDisplay}
-          </a>
-        </Show>
-        <Show when={links().emailUrl} fallback={<span class="muted">Support email</span>}>
-          <a class="link-btn" href={links().emailUrl}>
-            {links().emailDisplay}
-          </a>
-        </Show>
-        <Show when={props.onDispute}>
-          <button type="button" class="link-btn" onClick={() => props.onDispute?.()}>
-            Dispute this listing
-          </button>
-        </Show>
+    <footer class="lp-footer no-print" style={{ 'margin-top': '24px' }}>
+      <div class="lp-wrap lp-footer-grid">
+        <div>
+          <div class="lp-brand lp-brand-foot">
+            <span class="lp-mark" aria-hidden="true">Rx</span>
+            <span class="lp-brand-name">UP Pharmacy Directory</span>
+          </div>
+          <p class="lp-footer-desc">
+            Verified public pharmacy compliance, licence, pharmacist, and weekly stock portal.
+          </p>
+        </div>
+
+        <div>
+          <h4>Portal</h4>
+          <a href="./">Home</a>
+          <Show when={props.rightSlot}>
+            <div style={{ 'margin-top': '2px' }}>{props.rightSlot?.() as any}</div>
+          </Show>
+        </div>
+
+        <div>
+          <h4>Compliance</h4>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="terms.html">Terms of Service</a>
+          <Show when={props.onDispute}>
+            <button type="button" class="lp-footer-btn" onClick={() => props.onDispute?.()}>
+              Dispute this listing
+            </button>
+          </Show>
+        </div>
+
+        <div>
+          <h4>Contact</h4>
+          <Show when={links().whatsappUrl}>
+            <a href={links().whatsappUrl} target="_blank" rel="noopener noreferrer">
+              WhatsApp {links().whatsappDisplay}
+            </a>
+          </Show>
+          <Show when={links().emailUrl}>
+            <a href={links().emailUrl}>{links().emailDisplay}</a>
+          </Show>
+        </div>
       </div>
-      <Show when={props.rightSlot}>{props.rightSlot?.() as any}</Show>
+
+      <div class="lp-wrap lp-footer-bottom">
+        <span>&copy; {new Date().getFullYear()} UP Pharmacy Directory</span>
+        <span>Data provided by the respective licensed pharmacy</span>
+      </div>
     </footer>
   );
 }
