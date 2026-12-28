@@ -249,6 +249,10 @@ export default function App() {
   const [lockedIdentity, setLockedIdentity] = createSignal<{ license_number: string; pharmacist_reg_no: string } | null>(null);
   const [lockedWarningField, setLockedWarningField] = createSignal<'license' | 'pharmacist' | 'link' | null>(null);
   const isIdentityLocked = createMemo(() => Boolean(claimedUsername()));
+  const isLicenseLocked = createMemo(() => Boolean(claimedUsername() && lockedIdentity()?.license_number.trim()));
+  const isPharmacistRegLocked = createMemo(() =>
+    Boolean(claimedUsername() && lockedIdentity()?.pharmacist_reg_no.trim()),
+  );
   const supportLinks = (subject: string) => buildContactLinks(CONTACT_WHATSAPP, CONTACT_EMAIL, subject);
   const LockIcon = () => (
     <svg
@@ -856,6 +860,12 @@ export default function App() {
       setErrorMsg('Please enter your Premises Address and a valid 6-digit Pincode before publishing.');
       return;
     }
+    if (isNew && !currentInfo.pharmacist_reg_no.trim()) {
+      navigateOwnerTab('profile');
+      setProfileStep(3);
+      setErrorMsg('Please enter the Appointed Pharmacist Registration Number (UPPC) before publishing.');
+      return;
+    }
 
     // Require pharmacist WhatsApp mobile verification before initial registration (non-matching Form 20/21 number is allowed)
     if (isNew && waWebhookUrl && verifyState()?.status !== 'verified') {
@@ -894,11 +904,12 @@ export default function App() {
     setBusy(true);
     setSaving(true);
     try {
-      const locked = isIdentityLocked() ? lockedIdentity() : null;
+      const locked = lockedIdentity();
       const updatedInfo: PharmacyInfo = {
         ...currentInfo,
-        license_number: locked ? locked.license_number : currentInfo.license_number,
-        pharmacist_reg_no: locked ? locked.pharmacist_reg_no : currentInfo.pharmacist_reg_no,
+        license_number: isLicenseLocked() && locked ? locked.license_number : currentInfo.license_number,
+        pharmacist_reg_no:
+          isPharmacistRegLocked() && locked ? locked.pharmacist_reg_no : currentInfo.pharmacist_reg_no,
         last_updated: new Date().toISOString(),
       };
       if (!sheetId()) {
@@ -1691,7 +1702,7 @@ export default function App() {
                   <div class="field">
                     <label>
                       Drug License Number (Form 20/21) *
-                      <Show when={isIdentityLocked()}>
+                      <Show when={isLicenseLocked()}>
                         <LockIcon />
                       </Show>
                     </label>
@@ -1699,23 +1710,23 @@ export default function App() {
                       type="text"
                       placeholder="UP-LKO-2024-11982"
                       value={info().license_number}
-                      readOnly={isIdentityLocked()}
-                      class={isIdentityLocked() ? 'input-locked' : undefined}
+                      readOnly={isLicenseLocked()}
+                      class={isLicenseLocked() ? 'input-locked' : undefined}
                       onFocus={() => {
-                        if (isIdentityLocked()) setLockedWarningField('license');
+                        if (isLicenseLocked()) setLockedWarningField('license');
                       }}
                       onClick={() => {
-                        if (isIdentityLocked()) setLockedWarningField('license');
+                        if (isLicenseLocked()) setLockedWarningField('license');
                       }}
                       onInput={(e) => {
-                        if (isIdentityLocked()) {
+                        if (isLicenseLocked()) {
                           setLockedWarningField('license');
                           return;
                         }
                         updateInfo('license_number', e.currentTarget.value);
                       }}
                     />
-                    <Show when={isIdentityLocked() && lockedWarningField() === 'license'}>
+                    <Show when={isLicenseLocked() && lockedWarningField() === 'license'}>
                       <div class="locked-note">
                         This field is locked after registration. To change your Drug License Number,{' '}
                         <a href={supportLinks(`License Change Request — ${claimedUsername()}`).whatsappUrl} target="_blank" rel="noopener noreferrer">
@@ -1852,8 +1863,8 @@ export default function App() {
                   </div>
                   <div class="field">
                     <label>
-                      Pharmacist Registration No. (UPPC)
-                      <Show when={isIdentityLocked()}>
+                      Pharmacist Registration No. (UPPC) *
+                      <Show when={isPharmacistRegLocked()}>
                         <LockIcon />
                       </Show>
                     </label>
@@ -1861,23 +1872,23 @@ export default function App() {
                       type="text"
                       placeholder="UPPC-45892"
                       value={info().pharmacist_reg_no}
-                      readOnly={isIdentityLocked()}
-                      class={isIdentityLocked() ? 'input-locked' : undefined}
+                      readOnly={isPharmacistRegLocked()}
+                      class={isPharmacistRegLocked() ? 'input-locked' : undefined}
                       onFocus={() => {
-                        if (isIdentityLocked()) setLockedWarningField('pharmacist');
+                        if (isPharmacistRegLocked()) setLockedWarningField('pharmacist');
                       }}
                       onClick={() => {
-                        if (isIdentityLocked()) setLockedWarningField('pharmacist');
+                        if (isPharmacistRegLocked()) setLockedWarningField('pharmacist');
                       }}
                       onInput={(e) => {
-                        if (isIdentityLocked()) {
+                        if (isPharmacistRegLocked()) {
                           setLockedWarningField('pharmacist');
                           return;
                         }
                         updateInfo('pharmacist_reg_no', e.currentTarget.value);
                       }}
                     />
-                    <Show when={isIdentityLocked() && lockedWarningField() === 'pharmacist'}>
+                    <Show when={isPharmacistRegLocked() && lockedWarningField() === 'pharmacist'}>
                       <div class="locked-note">
                         This field is locked after registration. To update the pharmacist registration number,{' '}
                         <a href={supportLinks(`Pharmacist Registration Change — ${claimedUsername()}`).whatsappUrl} target="_blank" rel="noopener noreferrer">
@@ -2371,7 +2382,8 @@ export default function App() {
             <div>
               <strong>Need help? Contact support</strong>
               <p class="muted" style={{ margin: '4px 0 0' }}>
-                Request a custom link change, Drug License / UPPC update, or listing removal.
+                We can set up your page for you, help with manual verification for a Verified badge, or assist with
+                custom link changes, licence/UPPC updates, and listing removal.
               </p>
             </div>
             <div class="row-inline">
