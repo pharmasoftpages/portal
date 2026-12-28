@@ -1902,6 +1902,54 @@ export default function App() {
                       onInput={(e) => updateInfo('license_valid_upto', e.currentTarget.value)}
                     />
                   </div>
+                  <div class="field full">
+                    <label>{t().profile.formDocLabel}</label>
+                    <div class="row-inline">
+                      <input type="file" accept="image/*" disabled={docOcrProgress() !== null} onChange={handleFormDocUpload} />
+                      <Show when={docOcrProgress() !== null}>
+                        <span class="muted">{t().profile.checkingImg(docOcrProgress()!)}</span>
+                      </Show>
+                    </div>
+                    <Show when={docCheckError()}>
+                      <div class="banner error" style={{ 'margin-top': '10px' }}>{docCheckError()}</div>
+                    </Show>
+                    <Show when={docCheckResult()}>
+                      {(res) => (
+                        <div class={`doc-check-panel ${res().matched ? 'ok' : 'warn'}`}>
+                          <strong>
+                            {res().matched ? t().profile.docMatched : t().profile.docMismatch}
+                          </strong>
+                          <ul class="doc-check-list">
+                            <Show when={res().checks.licenseFound !== null}>
+                              <li class={res().checks.licenseFound ? 'pass' : 'fail'}>
+                                {res().checks.licenseFound ? '✓' : '✕'} {t().profile.docCheckLicense}
+                              </li>
+                            </Show>
+                            <Show when={res().checks.pharmacistRegFound !== null}>
+                              <li class={res().checks.pharmacistRegFound ? 'pass' : 'fail'}>
+                                {res().checks.pharmacistRegFound ? '✓' : '✕'} {t().profile.docCheckReg}
+                              </li>
+                            </Show>
+                            <Show when={res().checks.pharmacyNameFound !== null}>
+                              <li class={res().checks.pharmacyNameFound ? 'pass' : 'fail'}>
+                                {res().checks.pharmacyNameFound ? '✓' : '✕'} {t().profile.docCheckName}
+                              </li>
+                            </Show>
+                            <li class={res().extractedTokens.formTypes.length > 0 ? 'pass' : 'fail'}>
+                              {res().extractedTokens.formTypes.length > 0
+                                ? `✓ ${t().profile.docDetected(res().extractedTokens.formTypes.join(', '))}`
+                                : `✕ ${t().profile.docFormNotDetected}`}
+                            </li>
+                          </ul>
+                        </div>
+                      )}
+                    </Show>
+                    <Show when={!docCheckResult() && info().form_doc_note}>
+                      <p class="muted" style={{ margin: '8px 0 0' }}>
+                        {t().profile.lastCheck} <strong>{info().form_doc_note}</strong>
+                      </p>
+                    </Show>
+                  </div>
                 </div>
                 <div class="wizard-nav">
                   <span class="muted">{t().wizard.stepOf(1)}</span>
@@ -2077,54 +2125,6 @@ export default function App() {
                         </button>
                       </Show>
                     </div>
-                  </div>
-                  <div class="field full">
-                    <label>{t().profile.formDocLabel}</label>
-                    <div class="row-inline">
-                      <input type="file" accept="image/*" disabled={docOcrProgress() !== null} onChange={handleFormDocUpload} />
-                      <Show when={docOcrProgress() !== null}>
-                        <span class="muted">{t().profile.checkingImg(docOcrProgress()!)}</span>
-                      </Show>
-                    </div>
-                    <Show when={docCheckError()}>
-                      <div class="banner error" style={{ 'margin-top': '10px' }}>{docCheckError()}</div>
-                    </Show>
-                    <Show when={docCheckResult()}>
-                      {(res) => (
-                        <div class={`doc-check-panel ${res().matched ? 'ok' : 'warn'}`}>
-                          <strong>
-                            {res().matched ? t().profile.docMatched : t().profile.docMismatch}
-                          </strong>
-                          <ul class="doc-check-list">
-                            <Show when={res().checks.licenseFound !== null}>
-                              <li class={res().checks.licenseFound ? 'pass' : 'fail'}>
-                                {res().checks.licenseFound ? '✓' : '✕'} {t().profile.docCheckLicense}
-                              </li>
-                            </Show>
-                            <Show when={res().checks.pharmacistRegFound !== null}>
-                              <li class={res().checks.pharmacistRegFound ? 'pass' : 'fail'}>
-                                {res().checks.pharmacistRegFound ? '✓' : '✕'} {t().profile.docCheckReg}
-                              </li>
-                            </Show>
-                            <Show when={res().checks.pharmacyNameFound !== null}>
-                              <li class={res().checks.pharmacyNameFound ? 'pass' : 'fail'}>
-                                {res().checks.pharmacyNameFound ? '✓' : '✕'} {t().profile.docCheckName}
-                              </li>
-                            </Show>
-                            <li class={res().extractedTokens.formTypes.length > 0 ? 'pass' : 'fail'}>
-                              {res().extractedTokens.formTypes.length > 0
-                                ? `✓ ${t().profile.docDetected(res().extractedTokens.formTypes.join(', '))}`
-                                : `✕ ${t().profile.docFormNotDetected}`}
-                            </li>
-                          </ul>
-                        </div>
-                      )}
-                    </Show>
-                    <Show when={!docCheckResult() && info().form_doc_note}>
-                      <p class="muted" style={{ margin: '8px 0 0' }}>
-                        {t().profile.lastCheck} <strong>{info().form_doc_note}</strong>
-                      </p>
-                    </Show>
                   </div>
                 </div>
                 <div class="wizard-nav">
