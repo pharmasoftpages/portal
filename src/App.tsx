@@ -22,6 +22,7 @@ import { ContactFooter } from './ContactFooter';
 import { DelistPage } from './DelistPage';
 import { buildDisputeHash, DisputePage, parseDisputeHash, type DisputeTarget } from './DisputePage';
 import { LandingPage } from './LandingPage';
+import { getInitialLang, saveLang, type Lang } from './i18n';
 import { MapPicker } from './MapPicker';
 import { PharmacistVerifyCard, type PharmacistVerifyState } from './PharmacistVerifyCard';
 import { checkRemoteVerificationStatus } from './pharmacistVerify';
@@ -202,6 +203,12 @@ export default function App() {
   const [showDashboard, setShowDashboard] = createSignal(isOwnerTabHash());
   const [ownerTab, setOwnerTab] = createSignal<OwnerTab>(readOwnerTabFromUrl());
   const [theme, setTheme] = createSignal<'light' | 'dark'>(getInitialTheme());
+  const [lang, setLang] = createSignal<Lang>(getInitialLang());
+  const toggleLang = () => {
+    const next: Lang = lang() === 'en' ? 'hi' : 'en';
+    setLang(next);
+    saveLang(next);
+  };
 
   function navigateLanding() {
     setMode('owner');
@@ -1286,7 +1293,9 @@ export default function App() {
           errorMsg={errorMsg()}
           notice={notice()}
           theme={theme()}
+          lang={lang()}
           onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+          onToggleLang={toggleLang}
           onSignIn={() => {
             if (isSignedIn()) {
               navigateOwnerTab(isListingPublished() ? ownerTab() : 'profile');
@@ -1343,6 +1352,14 @@ export default function App() {
               </button>
             </nav>
           </Show>
+          <button
+            type="button"
+            class="btn lang-toggle"
+            aria-label={lang() === 'en' ? 'Switch to Hindi' : 'Switch to English'}
+            onClick={toggleLang}
+          >
+            {lang() === 'en' ? 'हिं' : 'EN'}
+          </button>
           <button
             type="button"
             class="btn theme-toggle"

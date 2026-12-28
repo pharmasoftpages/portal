@@ -1,6 +1,6 @@
 import { createSignal, For, Show } from 'solid-js';
 import { buildContactLinks } from './compliance';
-import { getInitialLang, getLandingCopy, saveLang, type Lang } from './i18n';
+import { getLandingCopy, type Lang } from './i18n';
 import { CONTACT_EMAIL, CONTACT_WHATSAPP } from './registry';
 
 const CIRCULAR_PDF_URL = 'circular-upfsda.pdf';
@@ -10,7 +10,9 @@ interface Props {
   errorMsg: string;
   notice: string;
   theme: 'light' | 'dark';
+  lang: Lang;
   onToggleTheme: () => void;
+  onToggleLang: () => void;
   onSignIn: () => void;
 }
 
@@ -50,12 +52,12 @@ function SampleQr(props: { size: number }) {
 }
 
 export function LandingPage(props: Props) {
-  const [lang, setLang] = createSignal<Lang>(getInitialLang());
   const [shopName, setShopName] = createSignal('');
   const [shopCity, setShopCity] = createSignal('');
   const [shopType, setShopType] = createSignal<'retail' | 'hospital'>('hospital');
   const [openFaq, setOpenFaq] = createSignal<number | null>(0);
 
+  const lang = () => props.lang;
   const t = () => getLandingCopy(lang());
   const links = () =>
     buildContactLinks(CONTACT_WHATSAPP, CONTACT_EMAIL, 'UP Pharmacy Directory Inquiry');
@@ -63,12 +65,7 @@ export function LandingPage(props: Props) {
   const previewName = () => shopName().trim() || t().preview.defaultName;
   const previewCity = () => shopCity().trim() || t().preview.defaultCity;
   const previewUrl = () => `pharmasoft.pages.dev/${makeSlug(shopName())}`;
-
-  function toggleLang() {
-    const next: Lang = lang() === 'en' ? 'hi' : 'en';
-    setLang(next);
-    saveLang(next);
-  }
+  const toggleLang = () => props.onToggleLang();
 
   return (
     <div class="lp">
