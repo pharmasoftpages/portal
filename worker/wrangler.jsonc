@@ -10,7 +10,7 @@
     }
   ],
   "vars": {
-    "WA_BUSINESS_NUMBER": "REPLACE_WITH_91XXXXXXXXXX",
+    "WA_BUSINESS_NUMBER": "916307184510",
     "META_VERIFY_TOKEN": "REPLACE_WITH_RANDOM_SECRET",
     "ALLOWED_ORIGIN": "https://pharmasoft.pages.dev"
   }

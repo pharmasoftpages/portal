@@ -4,14 +4,18 @@ const env = (import.meta as unknown as { env?: Record<string, string | undefined
 export const REGISTRY_SHEET_ID = (env.VITE_REGISTRY_SHEET_ID ?? '').trim();
 export const REGISTRY_WEBAPP_URL = (env.VITE_REGISTRY_WEBAPP_URL ?? '').trim();
 export const STATIC_REGISTRY_ENABLED = (env.VITE_STATIC_REGISTRY ?? '').trim() === '1';
+export const CONTACT_WHATSAPP = (env.VITE_CONTACT_WHATSAPP ?? '').trim() || '916307184510';
+export const CONTACT_EMAIL = (env.VITE_CONTACT_EMAIL ?? '').trim() || 'pharmasoftpages@gmail.com';
 export const REGISTRY_TAB = 'Registry';
 
 export type PharmacyStatus = 'active' | 'overdue' | 'suspended' | 'reset' | 'delisted';
+export type VerificationState = 'unverified' | 'verified';
 
 export interface RegistryEntry {
   username: string;
   sheetId: string;
   status: PharmacyStatus;
+  verificationState?: VerificationState;
 }
 
 export interface RegistryShardEntry {
@@ -268,7 +272,11 @@ export async function registerUsername(
   sheetId: string,
   accessToken: string,
   webAppUrl = REGISTRY_WEBAPP_URL,
-): Promise<{ ok: true; username: string } | { ok: false; message: string }> {
+  compliance?: { licenseHash?: string; pharmacistRegHash?: string },
+): Promise<
+  | { ok: true; username: string; verificationState?: VerificationState }
+  | { ok: false; message: string; duplicateCollision?: boolean }
+> {
   const clean = normalizeUsername(username);
   if (!isValidUsername(clean)) {
     return { ok: false, message: 'Use 3–40 letters, numbers, or hyphens (e.g. sharma-medical).' };
@@ -284,18 +292,71 @@ export async function registerUsername(
     const res = await fetch(webAppUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ username: clean, sheetId, accessToken }),
+      body: JSON.stringify({
+        username: clean,
+        sheetId,
+        accessToken,
+        licenseHash: compliance?.licenseHash ?? '',
+        pharmacistRegHash: compliance?.pharmacistRegHash ?? '',
+      }),
     });
     if (res.status === 429) {
       return { ok: false, message: 'Registration is busy right now. Please try again in a minute.' };
     }
-    const data = (await res.json()) as { ok?: boolean; error?: string; username?: string };
+    const data = (await res.json()) as {
+      ok?: boolean;
+      error?: string;
+      username?: string;
+      duplicateCollision?: boolean;
+      verificationState?: VerificationState;
+    };
     if (!data.ok) {
-      return { ok: false, message: data.error || 'Could not claim this name. Please try again shortly.' };
+      return {
+        ok: false,
+        duplicateCollision: Boolean(data.duplicateCollision),
+        message: data.error || 'Could not claim this name. Please try again shortly.',
+      };
     }
-    return { ok: true, username: data.username || clean };
+    return {
+      ok: true,
+      username: data.username || clean,
+      verificationState: data.verificationState,
+    };
   } catch {
     return { ok: false, message: 'Registration is temporarily busy. Please try again later.' };
+  }
+}
+
+export async function submitDispute(
+  payload: {
+    reason: string;
+    username?: string;
+    sheetId?: string;
+    licenseNumber?: string;
+    reporterContact: string;
+    note?: string;
+  },
+  webAppUrl = REGISTRY_WEBAPP_URL,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  if (!payload.reporterContact.trim()) {
+    return { ok: false, message: 'Enter your phone number or email.' };
+  }
+  if (!webAppUrl) {
+    return { ok: false, message: 'Use our WhatsApp or email below to submit a dispute.' };
+  }
+  try {
+    const res = await fetch(webAppUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'dispute', ...payload }),
+    });
+    const data = (await res.json()) as { ok?: boolean; error?: string };
+    if (!data.ok) {
+      return { ok: false, message: data.error || 'Could not submit dispute right now.' };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, message: 'Could not reach the portal right now. Please contact us directly.' };
   }
 }
 

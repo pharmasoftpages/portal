@@ -11,6 +11,9 @@ import {
 } from './googleApi';
 import { detectHeaderRow, parseSpreadsheetFile, runBillImageOcr } from './importers';
 import { compressPhotoToDataUrl } from './photo';
+import { buildAutoSlug, hashComplianceId } from './compliance';
+import { ContactFooter } from './ContactFooter';
+import { DisputeModal } from './DisputeModal';
 import { PharmacistVerifyCard } from './PharmacistVerifyCard';
 import {
   buildPublicPharmacyUrl,
@@ -138,6 +141,8 @@ export default function App() {
   const [ownerStatus, setOwnerStatus] = createSignal<PharmacyStatus>('active');
   const [usernameDraft, setUsernameDraft] = createSignal('');
   const [linkPublishState, setLinkPublishState] = createSignal<'idle' | 'publishing' | 'live' | 'timeout'>('idle');
+  const [showDispute, setShowDispute] = createSignal(false);
+  const [disputeTarget, setDisputeTarget] = createSignal<{ username?: string; sheetId?: string; licenseNumber?: string }>({});
   let publishTimer: ReturnType<typeof setInterval> | undefined;
 
   function stopPublishPoll() {
@@ -510,11 +515,29 @@ export default function App() {
     }
     setBusy(true);
     setClaimingLink(true);
-    const result = await registerUsername(candidate, sheetId(), accessToken());
+    const [licenseHash, pharmacistRegHash] = await Promise.all([
+      hashComplianceId(info().license_number),
+      hashComplianceId(info().pharmacist_reg_no),
+    ]);
+    const result = await registerUsername(
+      candidate,
+      sheetId(),
+      accessToken(),
+      REGISTRY_WEBAPP_URL,
+      { licenseHash, pharmacistRegHash },
+    );
     setClaimingLink(false);
     setBusy(false);
     if (!result.ok) {
       setErrorMsg(result.message);
+      if (result.duplicateCollision) {
+        setDisputeTarget({
+          username: candidate,
+          sheetId: sheetId(),
+          licenseNumber: info().license_number,
+        });
+        setShowDispute(true);
+      }
       return;
     }
     setClaimedUsername(result.username);
@@ -794,6 +817,7 @@ export default function App() {
                     <div class="profile-title">
                       <h2>{infoData().pharmacy_name || 'Pharmacy'}</h2>
                       <span class="pill">{infoData().pharmacy_type} Pharmacy</span>
+                      <span class="pill">Unverified</span>
                     </div>
                     <div class="meta-grid">
                       <div class="meta-item">
@@ -905,19 +929,31 @@ export default function App() {
           )}
         </Show>
 
-        <footer class="footer no-print">
-          <span>UPFSDA Compliance Display</span>
-          <button
-            type="button"
-            class="link-btn"
-            onClick={() => {
-              window.history.replaceState({}, '', getAppBasePath());
-              setMode('owner');
-            }}
-          >
-            Pharmacy owner sign in
-          </button>
-        </footer>
+        <ContactFooter
+          subject={`UPFSDA Listing: ${publicInfo()?.pharmacy_name || ''}`}
+          onDispute={() => {
+            const pathUser = extractUsernameFromPath(window.location.pathname) || undefined;
+            const querySheet = new URLSearchParams(window.location.search).get('id') || undefined;
+            setDisputeTarget({
+              username: pathUser,
+              sheetId: querySheet,
+              licenseNumber: publicInfo()?.license_number || undefined,
+            });
+            setShowDispute(true);
+          }}
+          rightSlot={() => (
+            <button
+              type="button"
+              class="link-btn"
+              onClick={() => {
+                window.history.replaceState({}, '', getAppBasePath());
+                setMode('owner');
+              }}
+            >
+              Pharmacy owner sign in
+            </button>
+          )}
+        />
       </Show>
 
       {/* ==================== OWNER PORTAL ==================== */}
@@ -1322,9 +1358,10 @@ export default function App() {
           <Show when={ownerTab() === 'qr'}>
             <Show when={registryEnabled}>
               <section class="card no-print">
-                <h3 class="section-title">Custom Pharmacy Link</h3>
+                <h3 class="section-title">Pharmacy Link</h3>
                 <p class="muted" style={{ margin: '0 0 10px' }}>
-                  Claim a short, memorable link for your counter poster.
+                  Unverified listings receive an automatic link (e.g. <code>{buildAutoSlug(sheetId())}</code>).
+                  Custom links unlock once verified.
                 </p>
                 <form class="row-inline" onSubmit={(e) => void handleClaimUsername(e)}>
                   <input
@@ -1424,6 +1461,15 @@ export default function App() {
             </Show>
           </Show>
         </Show>
+        <ContactFooter subject="UPFSDA Owner Portal Support" />
+      </Show>
+      <Show when={showDispute()}>
+        <DisputeModal
+          username={disputeTarget().username}
+          sheetId={disputeTarget().sheetId}
+          defaultLicenseNumber={disputeTarget().licenseNumber}
+          onClose={() => setShowDispute(false)}
+        />
       </Show>
     </div>
   );
