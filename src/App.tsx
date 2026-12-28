@@ -126,13 +126,31 @@ function readOwnerTabFromUrl(): OwnerTab {
   return OWNER_TABS.includes(hash as OwnerTab) ? (hash as OwnerTab) : 'profile';
 }
 
+function isOwnerTabHash(): boolean {
+  if (typeof window === 'undefined') return false;
+  const hash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+  return OWNER_TABS.includes(hash as OwnerTab);
+}
+
 export default function App() {
   const [mode, setMode] = createSignal<'public' | 'owner'>('owner');
+  const [showDashboard, setShowDashboard] = createSignal(isOwnerTabHash());
   const [ownerTab, setOwnerTab] = createSignal<OwnerTab>(readOwnerTabFromUrl());
   const [theme, setTheme] = createSignal<'light' | 'dark'>(getInitialTheme());
 
+  function navigateLanding() {
+    setMode('owner');
+    setShowDashboard(false);
+    if (typeof window === 'undefined') return;
+    if (window.location.hash) {
+      window.history.pushState({}, '', `${window.location.pathname}${window.location.search}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function navigateOwnerTab(tab: OwnerTab, options?: { replace?: boolean }) {
     setOwnerTab(tab);
+    setShowDashboard(true);
     if (typeof window === 'undefined' || mode() !== 'owner') return;
     const targetHash = `#${tab}`;
     if (window.location.hash === targetHash) return;
@@ -351,8 +369,11 @@ export default function App() {
         return;
       }
       setMode('owner');
-      if (accessToken()) {
+      if (isOwnerTabHash() && accessToken()) {
+        setShowDashboard(true);
         setOwnerTab(readOwnerTabFromUrl());
+      } else {
+        setShowDashboard(false);
       }
     };
 
@@ -390,20 +411,21 @@ export default function App() {
       try {
         setAccessToken(savedSession.accessToken);
         setTokenExpiresAt(savedSession.expiresAt);
-        await loadOwnerWorkspace(savedSession.accessToken, false);
+        await loadOwnerWorkspace(savedSession.accessToken, false, isOwnerTabHash());
       } catch {
         clearAuthSession();
         setAccessToken('');
         setTokenExpiresAt(0);
         setSheetId('');
         setIsListingPublished(false);
+        setShowDashboard(false);
       } finally {
         setBusy(false);
       }
     }
   });
 
-  async function loadOwnerWorkspace(token: string, showWelcome = true) {
+  async function loadOwnerWorkspace(token: string, showWelcome = true, openDashboard = true) {
     const existing = await findPortalSpreadsheet(token);
     if (existing) {
       setSheetId(existing.id);
@@ -435,11 +457,14 @@ export default function App() {
       const isPublished = Boolean(entry || hasSavedDetails);
       setIsListingPublished(isPublished);
       if (isPublished) {
-        navigateOwnerTab(readOwnerTabFromUrl(), { replace: true });
+        if (openDashboard) navigateOwnerTab(readOwnerTabFromUrl(), { replace: true });
         if (showWelcome) setNotice('Welcome back. Your pharmacy listing is loaded.');
       } else {
-        navigateOwnerTab('profile', { replace: true });
-        setNotice('Fill in your pharmacy details and click Save & Publish to create your page and QR code.');
+        if (openDashboard) navigateOwnerTab('profile', { replace: true });
+        else setOwnerTab('profile');
+        if (showWelcome) {
+          setNotice('Fill in your pharmacy details and click Save & Publish to create your page and QR code.');
+        }
       }
     } else {
       setSheetId('');
@@ -447,8 +472,11 @@ export default function App() {
       setInfo({ ...EMPTY_PHARMACY });
       setStock([]);
       setDirty(false);
-      navigateOwnerTab('profile', { replace: true });
-      setNotice('Fill in your pharmacy details and click Save & Publish to create your page and QR code.');
+      if (openDashboard) navigateOwnerTab('profile', { replace: true });
+      else setOwnerTab('profile');
+      if (showWelcome) {
+        setNotice('Fill in your pharmacy details and click Save & Publish to create your page and QR code.');
+      }
     }
   }
 
@@ -491,6 +519,7 @@ export default function App() {
     setTokenExpiresAt(0);
     setSheetId('');
     setIsListingPublished(false);
+    setShowDashboard(false);
     setDirty(false);
     setSharingWarning(false);
     clearAlerts();
@@ -863,7 +892,7 @@ export default function App() {
 
   return (
     <Show
-      when={!(mode() === 'owner' && !isSignedIn())}
+      when={!(mode() === 'owner' && (!isSignedIn() || !showDashboard()))}
       fallback={
         <LandingPage
           busy={busy()}
@@ -871,13 +900,32 @@ export default function App() {
           notice={notice()}
           theme={theme()}
           onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-          onSignIn={() => void handleSignIn()}
+          onSignIn={() => {
+            if (isSignedIn()) {
+              navigateOwnerTab(isListingPublished() ? ownerTab() : 'profile');
+            } else {
+              void handleSignIn();
+            }
+          }}
         />
       }
     >
     <div class="app">
       <header class="topbar no-print">
-        <div class="brand">
+        <div
+          class="brand"
+          role="button"
+          tabIndex={0}
+          style={{ cursor: 'pointer' }}
+          title="Back to home"
+          onClick={() => navigateLanding()}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              navigateLanding();
+            }
+          }}
+        >
           <div class="brand-badge">Rx</div>
           <div>
             <h1>UP Pharmacy Directory</h1>
