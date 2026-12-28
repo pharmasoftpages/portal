@@ -862,6 +862,20 @@ export default function App() {
     }
   }
 
+  const ArrowLeft = () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M19 12H5" />
+      <path d="m12 19-7-7 7-7" />
+    </svg>
+  );
+
+  const ArrowRight = () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </svg>
+  );
+
   function validateProfileStep(step: 1 | 2 | 3): string {
     const cur = info();
     if (step === 1 && (!cur.pharmacy_name.trim() || !cur.license_number.trim())) {
@@ -1474,7 +1488,7 @@ export default function App() {
                             <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                             <circle cx="12" cy="10" r="3" />
                           </svg>
-                          <span>{t().pub.getDirections.replace(/\s*→$/, '')}</span>
+                          <span>{t().pub.getDirections}</span>
                         </a>
                       </Show>
                     </div>
@@ -1892,7 +1906,8 @@ export default function App() {
                 <div class="wizard-nav">
                   <span class="muted">{t().wizard.stepOf(1)}</span>
                   <button type="button" class="btn primary" onClick={() => goToProfileStep(2)}>
-                    {t().wizard.next}
+                    <span>{t().wizard.next}</span>
+                    <ArrowRight />
                   </button>
                 </div>
               </section>
@@ -1960,10 +1975,12 @@ export default function App() {
                 </div>
                 <div class="wizard-nav">
                   <button type="button" class="btn" onClick={() => setProfileStep(1)}>
-                    {t().wizard.back}
+                    <ArrowLeft />
+                    <span>{t().wizard.back}</span>
                   </button>
                   <button type="button" class="btn primary" onClick={() => goToProfileStep(3)}>
-                    {t().wizard.next}
+                    <span>{t().wizard.next}</span>
+                    <ArrowRight />
                   </button>
                 </div>
               </section>
@@ -2112,10 +2129,12 @@ export default function App() {
                 </div>
                 <div class="wizard-nav">
                   <button type="button" class="btn" onClick={() => setProfileStep(2)}>
-                    {t().wizard.back}
+                    <ArrowLeft />
+                    <span>{t().wizard.back}</span>
                   </button>
                   <button type="button" class="btn primary" onClick={() => goToProfileStep(4)}>
-                    {t().wizard.next}
+                    <span>{t().wizard.next}</span>
+                    <ArrowRight />
                   </button>
                 </div>
               </section>
@@ -2131,7 +2150,8 @@ export default function App() {
               <section class="card">
                 <div class="wizard-nav" style={{ 'margin-top': 0, 'padding-top': 0, 'border-top': 'none' }}>
                   <button type="button" class="btn" onClick={() => setProfileStep(3)}>
-                    {t().wizard.back}
+                    <ArrowLeft />
+                    <span>{t().wizard.back}</span>
                   </button>
                   <div class="row-inline">
                     <Show when={requiresMobileVerify() && !isMobileVerified()}>

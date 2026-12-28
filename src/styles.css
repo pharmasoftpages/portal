@@ -445,6 +445,7 @@ input.med {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
 }
 
 .btn:hover {
@@ -485,6 +486,7 @@ input.med {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
 }
 
 .link-btn {
