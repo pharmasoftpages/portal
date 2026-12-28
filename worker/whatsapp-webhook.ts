@@ -229,16 +229,16 @@ export async function handleWebhookRequest(
   // Step 4: Meta forwards inbound WhatsApp messages here ($0 inbound)
   if (url.pathname === '/webhook' && request.method === 'POST') {
     if (!env.HMAC_SECRET) {
+      console.log('[webhook] missing HMAC_SECRET');
       return new Response('Server misconfigured', { status: 500 });
     }
     const rawBody = await request.text();
+    const sigHeader = request.headers.get('X-Hub-Signature-256');
+    console.log('[webhook] post received', { hasSig: Boolean(sigHeader), bodyLen: rawBody.length });
     if (env.META_APP_SECRET) {
-      const validSig = await verifyMetaSignature(
-        rawBody,
-        request.headers.get('X-Hub-Signature-256'),
-        env.META_APP_SECRET,
-      );
+      const validSig = await verifyMetaSignature(rawBody, sigHeader, env.META_APP_SECRET);
       if (!validSig) {
+        console.log('[webhook] invalid Meta signature');
         return new Response('Invalid signature', { status: 401 });
       }
     }
@@ -247,17 +247,26 @@ export async function handleWebhookRequest(
     try {
       payload = JSON.parse(rawBody) as MetaWebhookPayload;
     } catch {
+      console.log('[webhook] invalid JSON body');
       return new Response('Bad Request', { status: 400 });
     }
 
     const messages =
       payload.entry?.flatMap((e) => e.changes ?? []).flatMap((c) => c.value?.messages ?? []) ?? [];
+    console.log('[webhook] parsed messages', { count: messages.length });
 
     for (const msg of messages) {
-      if (msg.type !== 'text' || !msg.from || !msg.text?.body) continue;
+      if (msg.type !== 'text' || !msg.from || !msg.text?.body) {
+        console.log('[webhook] skipped non-text or incomplete message', { type: msg.type });
+        continue;
+      }
       const extracted = extractVerifyCode(msg.text.body);
-      if (!extracted) continue;
+      if (!extracted) {
+        console.log('[webhook] no verify code found in text');
+        continue;
+      }
       const check = await verifyStatelessCodeForPhone(env.HMAC_SECRET, extracted, msg.from, nowMs);
+      console.log('[webhook] verify check', { ok: check.ok, reason: check.ok ? 'ok' : check.reason });
       if (check.ok) {
         // Atomic replay-safe insert (PRIMARY KEY on code). Propagate DB errors (500) so Meta retries.
         await env.VERIFY_DB.prepare(
@@ -265,6 +274,7 @@ export async function handleWebhookRequest(
         )
           .bind(check.code, nowMs, nowMs + VERIFIED_RETENTION_MS, msg.id ?? null)
           .run();
+        console.log('[webhook] stored verified code');
 
         // Opportunistic cleanup of expired rows (~1% of verified inserts)
         if (nowMs % 100 === 0) {
