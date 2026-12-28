@@ -295,7 +295,7 @@ export interface AppCopy {
 
 const EN: AppCopy = {
   header: {
-    subtitle: 'UPFSDA pharmacy directory · by pharmasoft.pages',
+    subtitle: '· by pharmasoft.pages',
     backHomeTitle: 'Back to home',
     tabsAria: 'Dashboard sections',
     tabProfile: 'Profile',
@@ -588,7 +588,7 @@ const EN: AppCopy = {
 
 const HI: AppCopy = {
   header: {
-    subtitle: 'UPFSDA फ़ार्मेसी डायरेक्टरी · pharmasoft.pages द्वारा',
+    subtitle: '· pharmasoft.pages द्वारा',
     backHomeTitle: 'होम पेज पर जाएँ',
     tabsAria: 'डैशबोर्ड अनुभाग',
     tabProfile: 'प्रोफ़ाइल',
