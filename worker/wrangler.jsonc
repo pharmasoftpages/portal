@@ -6,12 +6,12 @@
   "kv_namespaces": [
     {
       "binding": "VERIFY_KV",
-      "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+      "id": "6236a5304f044544b6941127d320f024"
     }
   ],
   "vars": {
     "WA_BUSINESS_NUMBER": "916307184510",
-    "META_VERIFY_TOKEN": "REPLACE_WITH_RANDOM_SECRET",
+    "META_VERIFY_TOKEN": "SET_VIA_WRANGLER_SECRET",
     "ALLOWED_ORIGIN": "https://pharmasoft.pages.dev"
   }
 }

@@ -8,14 +8,15 @@ import {
   generateVerifyCode,
   normalizeIndianMobile,
   startRemoteVerification,
-  verifyInboundWhatsAppMatch,
   type VerificationRecord,
   type VerifyStatus,
 } from './pharmacistVerify';
 
+import { CONTACT_WHATSAPP } from './registry';
+
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
 const WA_WEBHOOK_URL = (env.VITE_WA_WEBHOOK_URL ?? '').trim();
-const WA_BUSINESS_NUMBER = (env.VITE_WA_BUSINESS_NUMBER ?? '').trim();
+const WA_BUSINESS_NUMBER = (env.VITE_WA_BUSINESS_NUMBER ?? '').trim() || CONTACT_WHATSAPP;
 
 interface Props {
   pharmacyName: string;
@@ -32,9 +33,6 @@ export function PharmacistVerifyCard(props: Props) {
   const [waShareUrl, setWaShareUrl] = createSignal('');
   const [qrDataUrl, setQrDataUrl] = createSignal('');
   const [status, setStatus] = createSignal<VerifyStatus>('pending');
-  const [simFrom, setSimFrom] = createSignal('');
-  const [simMsg, setSimMsg] = createSignal('');
-  const [simResult, setSimResult] = createSignal<{ ok: boolean; text: string } | null>(null);
   const [copied, setCopied] = createSignal(false);
 
   let pollTimer: number | undefined;
@@ -61,7 +59,6 @@ export function PharmacistVerifyCard(props: Props) {
 
   const handleGenerate = async () => {
     setError('');
-    setSimResult(null);
     stopPolling();
     const normalized = normalizeIndianMobile(phone());
     if (!normalized) {
@@ -89,8 +86,7 @@ export function PharmacistVerifyCard(props: Props) {
         pollTimer = window.setInterval(() => void handleCheckStatus(), 5000);
       } else {
         const code = generateVerifyCode();
-        const biz = WA_BUSINESS_NUMBER || '919000000000';
-        const verifyUrl = buildWhatsAppVerifyUrl(biz, code);
+        const verifyUrl = buildWhatsAppVerifyUrl(WA_BUSINESS_NUMBER, code);
         const shareUrl = buildWhatsAppShareUrl(normalized, props.pharmacyName, verifyUrl);
         const now = Date.now();
         setRecord({
@@ -104,8 +100,6 @@ export function PharmacistVerifyCard(props: Props) {
         setWaVerifyUrl(verifyUrl);
         setWaShareUrl(shareUrl);
         setStatus('pending');
-        setSimFrom(normalized.slice(2));
-        setSimMsg(code);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not start verification.');
@@ -134,25 +128,6 @@ export function PharmacistVerifyCard(props: Props) {
       }
     } catch {
       // silent retry on next poll
-    }
-  };
-
-  const handleSimulateReply = () => {
-    const rec = record();
-    if (!rec) return;
-    const match = verifyInboundWhatsAppMatch(rec, simFrom(), simMsg(), Date.now());
-    if (match.ok) {
-      setRecord(match.record);
-      setStatus('verified');
-      setSimResult({
-        ok: true,
-        text: `Webhook matched sender ${match.record.phone} and code ${match.record.code} -> status flipped to VERIFIED.`,
-      });
-    } else {
-      setSimResult({
-        ok: false,
-        text: `Webhook rejected (${match.reason}): ${match.message}`,
-      });
     }
   };
 
@@ -248,47 +223,6 @@ export function PharmacistVerifyCard(props: Props) {
               </div>
             </div>
 
-            <Show when={!isLiveMode()}>
-              <div
-                style={{
-                  'border-top': '1px solid var(--border, #d1d5db)',
-                  'padding-top': '12px',
-                  display: 'grid',
-                  gap: '8px',
-                }}
-              >
-                <strong style={{ 'font-size': '0.9rem' }}>Test Verification Reply</strong>
-                <div class="row-inline" style={{ 'flex-wrap': 'wrap', gap: '8px', 'align-items': 'flex-end' }}>
-                  <div class="field" style={{ flex: '1 1 160px', margin: '0' }}>
-                    <label>Sender Phone</label>
-                    <input
-                      type="tel"
-                      value={simFrom()}
-                      onInput={(e) => setSimFrom(e.currentTarget.value)}
-                      placeholder="Try wrong number too"
-                    />
-                  </div>
-                  <div class="field" style={{ flex: '1 1 180px', margin: '0' }}>
-                    <label>Message Text</label>
-                    <input
-                      type="text"
-                      value={simMsg()}
-                      onInput={(e) => setSimMsg(e.currentTarget.value)}
-                    />
-                  </div>
-                  <button type="button" class="btn" onClick={handleSimulateReply}>
-                    Simulate Reply
-                  </button>
-                </div>
-                <Show when={simResult()}>
-                  {(res) => (
-                    <div class={`banner ${res().ok ? 'ok' : 'error'}`} style={{ margin: '0' }}>
-                      {res().text}
-                    </div>
-                  )}
-                </Show>
-              </div>
-            </Show>
           </div>
         )}
       </Show>
