@@ -156,6 +156,44 @@ function isOwnerTabHash(): boolean {
   return OWNER_TABS.includes(hash as OwnerTab);
 }
 
+function isAuthExpiredError(err: unknown): boolean {
+  const status = (err as { status?: number } | null)?.status;
+  if (status === 401) return true;
+  const msg = (err instanceof Error ? err.message : '').toLowerCase();
+  return msg.includes('http 401') || msg.includes('invalid authentication credentials') || msg.includes('unauthenticated');
+}
+
+function toUserErrorMessage(err: unknown, fallback: string): string {
+  const status = (err as { status?: number } | null)?.status;
+  const raw = err instanceof Error ? err.message : '';
+  const lower = raw.toLowerCase();
+  if (status === 401 || lower.includes('http 401') || lower.includes('invalid authentication credentials') || lower.includes('unauthenticated')) {
+    return 'Your session expired. Please sign in again to continue — your draft is saved on this device.';
+  }
+  if (lower.includes('public link sharing') || lower.includes('domainpolicy') || lower.includes('cannotshare')) {
+    return 'Your organization account restricts public sharing. Please sign in with a personal Gmail account.';
+  }
+  if (status === 403 || lower.includes('http 403')) {
+    return 'Permission was denied. Please sign out and sign in again, then allow access when prompted.';
+  }
+  if (status === 404 || lower.includes('http 404')) {
+    return 'Your saved listing could not be found. Please sign out and sign in again.';
+  }
+  if (status === 429 || lower.includes('http 429') || (typeof status === 'number' && status >= 500)) {
+    return 'The service is busy right now. Please try again in a moment.';
+  }
+  if (
+    !raw ||
+    lower.includes('google api') ||
+    lower.includes('oauth') ||
+    lower.includes('developers.google.com') ||
+    lower.includes('access token')
+  ) {
+    return fallback;
+  }
+  return raw;
+}
+
 export default function App() {
   const [mode, setMode] = createSignal<'public' | 'owner'>('owner');
   const [showDashboard, setShowDashboard] = createSignal(isOwnerTabHash());
@@ -606,12 +644,8 @@ export default function App() {
       const lower = msg.toLowerCase();
       if (lower.includes('public link sharing') || lower.includes('domainpolicy') || lower.includes('cannotshare')) {
         setSharingWarning(true);
-        setErrorMsg(msg || 'Your organization account restricts public sharing. Please use a personal Gmail account.');
-      } else if (msg) {
-        setErrorMsg(msg);
-      } else {
-        setErrorMsg('Could not sign in with Google. Please try again.');
       }
+      setErrorMsg(toUserErrorMessage(err, 'Could not sign in with Google. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -787,8 +821,14 @@ export default function App() {
       );
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      setErrorMsg(msg || 'Could not save changes right now. Please try again in a moment.');
+      if (isAuthExpiredError(err)) {
+        clearAuthSession();
+        setAccessToken('');
+        setTokenExpiresAt(0);
+        setShowDashboard(false);
+        navigateLanding();
+      }
+      setErrorMsg(toUserErrorMessage(err, 'Could not save changes right now. Please try again in a moment.'));
     } finally {
       setSaving(false);
       setBusy(false);
