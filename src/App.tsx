@@ -747,6 +747,8 @@ export default function App() {
           busy={busy()}
           errorMsg={errorMsg()}
           notice={notice()}
+          theme={theme()}
+          onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
           onSignIn={() => void handleSignIn()}
         />
       }

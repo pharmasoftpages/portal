@@ -16,6 +16,10 @@
           var saved = localStorage.getItem('upfsda_theme');
           var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
           document.documentElement.setAttribute('data-theme', theme);
+          var lang = localStorage.getItem('upfsda_lang');
+          if (lang === 'hi' || lang === 'en') {
+            document.documentElement.setAttribute('lang', lang);
+          }
         } catch (e) {}
       })();
     </script>
