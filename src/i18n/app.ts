@@ -95,10 +95,11 @@ export interface AppCopy {
     step4: string;
     stepOf: (n: number) => string;
     back: string;
-    nextAddress: string;
-    nextPharmacist: string;
-    nextVerify: string;
+    next: string;
     unlockHint: string;
+    errStep1: string;
+    errStep2: string;
+    errStep3: string;
   };
   profile: {
     s1Title: string;
@@ -388,10 +389,11 @@ const EN: AppCopy = {
     step4: 'Verify & Publish',
     stepOf: (n) => `Step ${n} of 4`,
     back: '← Back',
-    nextAddress: 'Next: Address & Map →',
-    nextPharmacist: 'Next: Pharmacist →',
-    nextVerify: 'Next: Verify & Publish →',
+    next: 'Next →',
     unlockHint: 'Verify mobile number above to unlock publishing',
+    errStep1: 'Please enter Pharmacy Name and Drug License Number before continuing.',
+    errStep2: 'Please enter Premises Address and a valid 6-digit Pincode before continuing.',
+    errStep3: 'Please enter the Pharmacist Registration No. (UPPC) before continuing.',
   },
   profile: {
     s1Title: 'Step 1: Pharmacy & Licence Details',
@@ -681,10 +683,11 @@ const HI: AppCopy = {
     step4: 'सत्यापित व प्रकाशित',
     stepOf: (n) => `चरण ${n} / 4`,
     back: '← वापस',
-    nextAddress: 'आगे: पता और नक्शा →',
-    nextPharmacist: 'आगे: फ़ार्मासिस्ट →',
-    nextVerify: 'आगे: सत्यापित व प्रकाशित →',
+    next: 'आगे →',
     unlockHint: 'प्रकाशित करने के लिए ऊपर मोबाइल नंबर सत्यापित करें',
+    errStep1: 'आगे बढ़ने से पहले फ़ार्मेसी का नाम और ड्रग लाइसेंस नंबर दर्ज करें।',
+    errStep2: 'आगे बढ़ने से पहले परिसर का पता और सही 6 अंकों का पिनकोड दर्ज करें।',
+    errStep3: 'आगे बढ़ने से पहले फ़ार्मासिस्ट पंजीकरण संख्या (UPPC) दर्ज करें।',
   },
   profile: {
     s1Title: 'चरण 1: फ़ार्मेसी और लाइसेंस विवरण',

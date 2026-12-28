@@ -845,6 +845,37 @@ export default function App() {
     }
   }
 
+  function validateProfileStep(step: 1 | 2 | 3): string {
+    const cur = info();
+    if (step === 1 && (!cur.pharmacy_name.trim() || !cur.license_number.trim())) {
+      return t().wizard.errStep1;
+    }
+    if (step === 2 && (!cur.premises_address.trim() || !/^\d{6}$/.test(cur.pincode.trim()))) {
+      return t().wizard.errStep2;
+    }
+    if (step === 3 && !cur.pharmacist_reg_no.trim()) {
+      return t().wizard.errStep3;
+    }
+    return '';
+  }
+
+  function goToProfileStep(target: 1 | 2 | 3 | 4) {
+    const current = profileStep();
+    if (target > current) {
+      for (let s = current; s < target; s += 1) {
+        const err = validateProfileStep(s as 1 | 2 | 3);
+        if (err) {
+          setProfileStep(s as 1 | 2 | 3);
+          setErrorMsg(err);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+      }
+    }
+    setErrorMsg('');
+    setProfileStep(target);
+  }
+
   async function handleSave() {
     clearAlerts();
     if (!ownerPerms().canSave) {
@@ -1725,7 +1756,7 @@ export default function App() {
                   <button
                     type="button"
                     class={`wizard-step ${profileStep() === step.n ? 'active' : ''} ${profileStep() > step.n ? 'done' : ''}`}
-                    onClick={() => setProfileStep(step.n)}
+                    onClick={() => goToProfileStep(step.n)}
                   >
                     <span class="wizard-step-num">{profileStep() > step.n ? '✓' : step.n}</span>
                     <span>{step.label}</span>
@@ -1847,8 +1878,8 @@ export default function App() {
                 </div>
                 <div class="wizard-nav">
                   <span class="muted">{t().wizard.stepOf(1)}</span>
-                  <button type="button" class="btn primary" onClick={() => setProfileStep(2)}>
-                    {t().wizard.nextAddress}
+                  <button type="button" class="btn primary" onClick={() => goToProfileStep(2)}>
+                    {t().wizard.next}
                   </button>
                 </div>
               </section>
@@ -1918,8 +1949,8 @@ export default function App() {
                   <button type="button" class="btn" onClick={() => setProfileStep(1)}>
                     {t().wizard.back}
                   </button>
-                  <button type="button" class="btn primary" onClick={() => setProfileStep(3)}>
-                    {t().wizard.nextPharmacist}
+                  <button type="button" class="btn primary" onClick={() => goToProfileStep(3)}>
+                    {t().wizard.next}
                   </button>
                 </div>
               </section>
@@ -2070,8 +2101,8 @@ export default function App() {
                   <button type="button" class="btn" onClick={() => setProfileStep(2)}>
                     {t().wizard.back}
                   </button>
-                  <button type="button" class="btn primary" onClick={() => setProfileStep(4)}>
-                    {t().wizard.nextVerify}
+                  <button type="button" class="btn primary" onClick={() => goToProfileStep(4)}>
+                    {t().wizard.next}
                   </button>
                 </div>
               </section>
