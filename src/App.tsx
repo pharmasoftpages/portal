@@ -1310,18 +1310,20 @@ export default function App() {
                   Enable Public View
                 </button>
               </Show>
-              <button
-                class="btn primary"
-                disabled={busy() || !ownerPerms().canSave || (requiresMobileVerify() && !isMobileVerified())}
-                title={
-                  requiresMobileVerify() && !isMobileVerified()
-                    ? 'Verify pharmacist mobile number via WhatsApp before publishing'
-                    : undefined
-                }
-                onClick={() => void handleSave()}
-              >
-                {saving() ? 'Publishing…' : 'Save & Publish'}
-              </button>
+              <Show when={!(ownerTab() === 'profile' && profileStep() === 4)}>
+                <button
+                  class="btn primary"
+                  disabled={busy() || !ownerPerms().canSave || (requiresMobileVerify() && !isMobileVerified())}
+                  title={
+                    requiresMobileVerify() && !isMobileVerified()
+                      ? 'Verify pharmacist mobile number via WhatsApp before publishing'
+                      : undefined
+                  }
+                  onClick={() => void handleSave()}
+                >
+                  {saving() ? 'Publishing…' : 'Save & Publish'}
+                </button>
+              </Show>
               <button class="btn" onClick={handleSignOut}>Sign out</button>
             </div>
           </div>
@@ -1606,14 +1608,19 @@ export default function App() {
                   <button type="button" class="btn" onClick={() => setProfileStep(3)}>
                     &larr; Back
                   </button>
-                  <button
-                    type="button"
-                    class="btn primary lg"
-                    disabled={saving() || !ownerPerms().canSave || (requiresMobileVerify() && !isMobileVerified())}
-                    onClick={() => void handleSave()}
-                  >
-                    {saving() ? 'Publishing…' : 'Save & Publish'}
-                  </button>
+                  <div class="row-inline">
+                    <Show when={requiresMobileVerify() && !isMobileVerified()}>
+                      <span class="muted">Verify mobile number above to unlock publishing</span>
+                    </Show>
+                    <button
+                      type="button"
+                      class="btn primary lg"
+                      disabled={busy() || saving() || !ownerPerms().canSave || (requiresMobileVerify() && !isMobileVerified())}
+                      onClick={() => void handleSave()}
+                    >
+                      {saving() ? 'Publishing…' : 'Save & Publish'}
+                    </button>
+                  </div>
                 </div>
               </section>
             </Show>
