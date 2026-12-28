@@ -12,6 +12,8 @@
     "test:stress": "node --experimental-strip-types tests/stress.test.ts"
   },
   "dependencies": {
+    "@types/leaflet": "^1.9.23",
+    "leaflet": "^1.9.4",
     "papaparse": "^5.4.1",
     "qrcode": "^1.5.4",
     "solid-js": "^1.9.3",

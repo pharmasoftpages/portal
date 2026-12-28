@@ -26,6 +26,11 @@ import {
   resolveEntryFromShard,
 } from '../src/registry.ts';
 import {
+  buildGoogleMapsUrl,
+  formatFullAddress,
+  type PharmacyInfo,
+} from '../src/types.ts';
+import {
   autoMapHeaders,
   extractSheetId,
   mapCsvRows,
@@ -82,20 +87,46 @@ assert.deepEqual(
   [INFO_TAB, STOCK_TAB],
 );
 
-// 6. Round-trip Pharmacy_Info serialize/deserialize
-const sampleInfo = {
+// 6. Round-trip Pharmacy_Info serialize/deserialize (including pincode, map coords, licence & Form 20/21 status)
+const sampleInfo: PharmacyInfo = {
   pharmacy_name: 'Shree Ram Medicals',
-  pharmacy_type: 'Retail' as const,
+  pharmacy_type: 'Retail',
   license_number: 'UP-VNS-2025-001',
+  license_form_type: 'Form 20 & 21',
+  license_valid_upto: '2029-12-31',
   licensee_name: 'R. K. Singh',
-  premises_address: 'Lanka, Varanasi, UP',
+  store_phone: '9876543210',
+  store_hours: 'Mon-Sun 9 AM - 9 PM',
+  premises_address: 'Shop 4, Lanka',
+  landmark: 'BHU Gate',
+  city: 'Varanasi',
+  district: 'Varanasi',
+  state: 'Uttar Pradesh',
+  pincode: '221005',
+  latitude: '25.280000',
+  longitude: '82.998000',
   pharmacist_name: 'Neha Verma',
   pharmacist_reg_no: 'UPPC-12345',
+  pharmacist_valid_upto: '2028-06-30',
   pharmacist_photo_url: 'data:image/webp;base64,AAA',
+  form_doc_checked: 'matched',
+  form_doc_note: 'Form 20 & 21 matched locally',
   last_updated: '2026-12-26T00:00:00.000Z',
 };
 const roundTripInfo = deserializePharmacyInfoRows(serializePharmacyInfoRows(sampleInfo));
 assert.deepEqual(roundTripInfo, sampleInfo);
+assert.equal(
+  formatFullAddress(roundTripInfo),
+  'Shop 4, Lanka, Near BHU Gate, Varanasi, Varanasi, Uttar Pradesh - 221005',
+);
+assert.equal(
+  buildGoogleMapsUrl(roundTripInfo),
+  'https://www.google.com/maps/search/?api=1&query=25.280000,82.998000',
+);
+assert.equal(
+  buildGoogleMapsUrl({ premises_address: 'Hazratganj', city: 'Lucknow', pincode: '226001' }),
+  'https://www.google.com/maps/search/?api=1&query=Hazratganj%2C%20Lucknow%2C%20Uttar%20Pradesh%20-%20226001',
+);
 
 // 7. Round-trip Stock_And_Pricing serialize/deserialize
 const stockRows = serializeStockRows(mapped).map((r) => r.map(String));
