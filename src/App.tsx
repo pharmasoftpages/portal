@@ -527,9 +527,17 @@ export default function App() {
         setSheetId('');
         setIsListingPublished(false);
         setShowDashboard(false);
+        if (isOwnerTabHash()) {
+          window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
+          setNotice('Your session expired. Please sign in to continue — your draft is saved on this device.');
+        }
       } finally {
         setBusy(false);
       }
+    } else if (isOwnerTabHash()) {
+      setShowDashboard(false);
+      window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
+      setNotice('Please sign in to access your pharmacy dashboard.');
     }
   });
 
