@@ -11,6 +11,12 @@ import {
 } from './googleApi';
 import { detectHeaderRow, parseSpreadsheetFile, runBillImageOcr } from './importers';
 import { compressPhotoToDataUrl } from './photo';
+import {
+  clearLocalDraft,
+  loadLocalDraft,
+  saveLocalDraft,
+  shouldRestoreDraft,
+} from './draft';
 import { buildAutoSlug, checkDocumentTextConsistency, hashComplianceId, type DocumentCheckResult } from './compliance';
 import { ContactFooter } from './ContactFooter';
 import { DisputeModal } from './DisputeModal';
@@ -253,6 +259,9 @@ export default function App() {
   const [stock, setStock] = createSignal<StockItem[]>([]);
   const [busy, setBusy] = createSignal(false);
   const [saving, setSaving] = createSignal(false);
+  const [savingDraft, setSavingDraft] = createSignal(false);
+  const [draftReady, setDraftReady] = createSignal(false);
+  const [draftSavedAt, setDraftSavedAt] = createSignal<number | null>(null);
   const [claimingLink, setClaimingLink] = createSignal(false);
   const [notice, setNotice] = createSignal('');
   const [errorMsg, setErrorMsg] = createSignal('');
@@ -335,6 +344,37 @@ export default function App() {
     void QRCode.toDataURL(url, { width: 520, margin: 2, errorCorrectionLevel: 'M' }).then(setQrDataUrl);
   });
 
+  // Auto-save unsaved edits locally so page reloads never wipe form entries
+  let draftSaveTimer: ReturnType<typeof setTimeout> | undefined;
+  createEffect(() => {
+    if (!draftReady() || mode() !== 'owner') return;
+    const currentInfo = info();
+    const currentStock = stock();
+    const currentStep = profileStep();
+    const currentVerify = verifyState();
+    const currentSheetId = sheetId();
+    const isDirty = dirty();
+    const hasPendingVerify = !isListingPublished() && currentVerify !== null;
+    if (!isDirty && !hasPendingVerify) return;
+
+    if (draftSaveTimer !== undefined) clearTimeout(draftSaveTimer);
+    draftSaveTimer = setTimeout(() => {
+      const now = Date.now();
+      const res = saveLocalDraft(localStorage, {
+        info: currentInfo,
+        stock: currentStock,
+        profileStep: currentStep,
+        verifyState: currentVerify,
+        sheetId: currentSheetId,
+        updatedAt: now,
+      });
+      if (res.saved) setDraftSavedAt(now);
+    }, 250);
+  });
+  onCleanup(() => {
+    if (draftSaveTimer !== undefined) clearTimeout(draftSaveTimer);
+  });
+
   function clearAlerts() {
     setNotice('');
     setErrorMsg('');
@@ -399,11 +439,19 @@ export default function App() {
       }
     };
 
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (mode() !== 'owner' || !dirty()) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+
     window.addEventListener('popstate', syncFromHistory);
     window.addEventListener('hashchange', syncFromHistory);
+    window.addEventListener('beforeunload', onBeforeUnload);
     onCleanup(() => {
       window.removeEventListener('popstate', syncFromHistory);
       window.removeEventListener('hashchange', syncFromHistory);
+      window.removeEventListener('beforeunload', onBeforeUnload);
     });
 
     const params = new URLSearchParams(window.location.search);
@@ -448,13 +496,26 @@ export default function App() {
   });
 
   async function loadOwnerWorkspace(token: string, showWelcome = true, openDashboard = true) {
+    setDraftReady(false);
+    const localDraft = loadLocalDraft(localStorage, EMPTY_PHARMACY);
     const existing = await findPortalSpreadsheet(token);
     if (existing) {
       setSheetId(existing.id);
       const data = await loadPortalDataAuthenticated(token, existing.id);
-      setInfo(data.info);
-      setStock(data.stock);
-      setDirty(false);
+      const restore = shouldRestoreDraft(localDraft, existing.id, data.info.last_updated);
+      if (restore && localDraft) {
+        setInfo(localDraft.info);
+        setStock(localDraft.stock);
+        setProfileStep(localDraft.profileStep);
+        setVerifyState(localDraft.verifyState);
+        setDirty(true);
+        setDraftSavedAt(localDraft.updatedAt || Date.now());
+      } else {
+        setInfo(data.info);
+        setStock(data.stock);
+        setDirty(false);
+        setDraftSavedAt(null);
+      }
       const entry = await lookupRegistryBySheetId(existing.id).catch(() => null);
       if (entry) {
         setClaimedUsername(entry.username);
@@ -478,7 +539,14 @@ export default function App() {
       );
       const isPublished = Boolean(entry || hasSavedDetails);
       setIsListingPublished(isPublished);
-      if (isPublished) {
+      if (restore) {
+        if (openDashboard) navigateOwnerTab('profile', { replace: true });
+        setNotice(
+          localDraft?.photoOmitted
+            ? 'Restored your unsaved draft. Please re-attach your pharmacist photo if needed.'
+            : 'Restored your unsaved draft.',
+        );
+      } else if (isPublished) {
         if (openDashboard) navigateOwnerTab(readOwnerTabFromUrl(), { replace: true });
         if (showWelcome) setNotice('Welcome back. Your pharmacy listing is loaded.');
       } else {
@@ -491,15 +559,33 @@ export default function App() {
     } else {
       setSheetId('');
       setIsListingPublished(false);
-      setInfo({ ...EMPTY_PHARMACY });
-      setStock([]);
-      setDirty(false);
-      if (openDashboard) navigateOwnerTab('profile', { replace: true });
-      else setOwnerTab('profile');
-      if (showWelcome) {
-        setNotice('Fill in your pharmacy details and click Save & Publish to create your page and QR code.');
+      const restore = shouldRestoreDraft(localDraft, '');
+      if (restore && localDraft) {
+        setInfo(localDraft.info);
+        setStock(localDraft.stock);
+        setProfileStep(localDraft.profileStep);
+        setVerifyState(localDraft.verifyState);
+        setDirty(true);
+        setDraftSavedAt(localDraft.updatedAt || Date.now());
+        if (openDashboard) navigateOwnerTab('profile', { replace: true });
+        setNotice(
+          localDraft.photoOmitted
+            ? 'Restored your unsaved draft. Please re-attach your pharmacist photo if needed.'
+            : 'Restored your unsaved draft.',
+        );
+      } else {
+        setInfo({ ...EMPTY_PHARMACY });
+        setStock([]);
+        setDirty(false);
+        setDraftSavedAt(null);
+        if (openDashboard) navigateOwnerTab('profile', { replace: true });
+        else setOwnerTab('profile');
+        if (showWelcome) {
+          setNotice('Fill in your pharmacy details and click Save & Publish to create your page and QR code.');
+        }
       }
     }
+    setDraftReady(true);
   }
 
   async function handleSignIn() {
@@ -557,6 +643,69 @@ export default function App() {
   const requiresMobileVerify = () => !isListingPublished() && Boolean(waWebhookUrl);
   const isMobileVerified = () => verifyState()?.status === 'verified';
 
+  async function handleSaveDraft() {
+    clearAlerts();
+    if (draftSaveTimer !== undefined) {
+      clearTimeout(draftSaveTimer);
+      draftSaveTimer = undefined;
+    }
+    const now = Date.now();
+    const currentInfo = info();
+    const currentStock = stock();
+    const localRes = saveLocalDraft(localStorage, {
+      info: currentInfo,
+      stock: currentStock,
+      profileStep: profileStep(),
+      verifyState: verifyState(),
+      sheetId: sheetId(),
+      updatedAt: now,
+    });
+    if (localRes.saved) setDraftSavedAt(now);
+
+    const token = accessToken();
+    if (!token || !ownerPerms().canSave) {
+      setNotice(
+        localRes.photoOmitted
+          ? 'Draft saved in this browser (photo skipped due to browser storage limit).'
+          : 'Draft saved in this browser. Sign in and click Save & Publish when ready.',
+      );
+      return;
+    }
+
+    setBusy(true);
+    setSavingDraft(true);
+    try {
+      const updatedInfo: PharmacyInfo = { ...currentInfo, last_updated: new Date(now).toISOString() };
+      let activeSheetId = sheetId();
+      if (!activeSheetId) {
+        activeSheetId = await createPortalSpreadsheet(token, updatedInfo, currentStock);
+        setSheetId(activeSheetId);
+      } else {
+        await savePortalData(token, activeSheetId, updatedInfo, currentStock);
+      }
+      setInfo(updatedInfo);
+      saveLocalDraft(localStorage, {
+        info: updatedInfo,
+        stock: currentStock,
+        profileStep: profileStep(),
+        verifyState: verifyState(),
+        sheetId: activeSheetId,
+        updatedAt: now,
+      });
+      setDirty(false);
+      setNotice('Draft saved. You can finish the remaining steps and publish anytime.');
+    } catch {
+      setNotice(
+        localRes.saved
+          ? 'Draft saved locally in this browser. Could not sync to Google Drive right now.'
+          : 'Could not save draft right now. Please try again.',
+      );
+    } finally {
+      setSavingDraft(false);
+      setBusy(false);
+    }
+  }
+
   async function handleSave() {
     clearAlerts();
     if (!ownerPerms().canSave) {
@@ -571,7 +720,13 @@ export default function App() {
     if (isNew && (!currentInfo.pharmacy_name.trim() || !currentInfo.license_number.trim())) {
       navigateOwnerTab('profile');
       setProfileStep(1);
-      setErrorMsg('Please enter at least your Pharmacy Name and Drug License Number before publishing.');
+      setErrorMsg('Please enter your Pharmacy Name and Drug License Number before publishing.');
+      return;
+    }
+    if (isNew && (!currentInfo.premises_address.trim() || !/^\d{6}$/.test(currentInfo.pincode.trim()))) {
+      navigateOwnerTab('profile');
+      setProfileStep(2);
+      setErrorMsg('Please enter your Premises Address and a valid 6-digit Pincode before publishing.');
       return;
     }
 
@@ -622,6 +777,8 @@ export default function App() {
       setIsListingPublished(true);
       setInfo(updatedInfo);
       setDirty(false);
+      clearLocalDraft(localStorage);
+      setDraftSavedAt(null);
       navigateOwnerTab('qr');
       setNotice(
         isNew
@@ -652,7 +809,10 @@ export default function App() {
       setStock([]);
       setClaimedUsername('');
       setOwnerStatus('active');
+      setVerifyState(null);
       setDirty(false);
+      clearLocalDraft(localStorage);
+      setDraftSavedAt(null);
       navigateOwnerTab('profile', { replace: true });
       try {
         localStorage.removeItem(USERNAME_STORAGE_KEY);
@@ -754,7 +914,10 @@ export default function App() {
     setIsListingPublished(false);
     setInfo({ ...EMPTY_PHARMACY });
     setStock([]);
+    setVerifyState(null);
     setDirty(false);
+    clearLocalDraft(localStorage);
+    setDraftSavedAt(null);
     setSharingWarning(false);
     clearAuthSession();
     setAccessToken('');
@@ -1303,6 +1466,7 @@ export default function App() {
             <div class="muted">
               {info().pharmacy_name || 'Your pharmacy'}
               <Show when={dirty()}> &bull; <strong>Unsaved changes</strong></Show>
+              <Show when={dirty() && draftSavedAt() !== null}> &bull; Draft saved locally</Show>
             </div>
             <div class="row-inline">
               <Show when={sharingWarning()}>
@@ -1310,6 +1474,14 @@ export default function App() {
                   Enable Public View
                 </button>
               </Show>
+              <button
+                type="button"
+                class="btn"
+                disabled={busy() || savingDraft()}
+                onClick={() => void handleSaveDraft()}
+              >
+                {savingDraft() ? 'Saving…' : 'Save Draft'}
+              </button>
               <Show when={!(ownerTab() === 'profile' && profileStep() === 4)}>
                 <button
                   class="btn primary"
@@ -1427,7 +1599,7 @@ export default function App() {
                 <h3 class="section-title">Step 2: Address &amp; Map Location</h3>
                 <div class="form-grid">
                   <div class="field full">
-                    <label>Premises Address (Shop / Street / Landmark)</label>
+                    <label>Premises Address (Shop / Street / Landmark) *</label>
                     <input
                       type="text"
                       placeholder="Shop No., Road, Area, Landmark"
@@ -1449,7 +1621,7 @@ export default function App() {
                     </datalist>
                   </div>
                   <div class="field">
-                    <label>Pincode</label>
+                    <label>Pincode *</label>
                     <input
                       type="text"
                       inputMode="numeric"
@@ -1612,6 +1784,14 @@ export default function App() {
                     <Show when={requiresMobileVerify() && !isMobileVerified()}>
                       <span class="muted">Verify mobile number above to unlock publishing</span>
                     </Show>
+                    <button
+                      type="button"
+                      class="btn"
+                      disabled={busy() || savingDraft()}
+                      onClick={() => void handleSaveDraft()}
+                    >
+                      {savingDraft() ? 'Saving…' : 'Save Draft'}
+                    </button>
                     <button
                       type="button"
                       class="btn primary lg"
