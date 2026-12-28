@@ -1658,7 +1658,7 @@ export default function App() {
               <button
                 type="button"
                 class="btn"
-                disabled={busy() || savingDraft()}
+                disabled={busy() || savingDraft() || !dirty()}
                 onClick={() => void handleSaveDraft()}
               >
                 {savingDraft() ? t().actionBar.saving : t().actionBar.saveDraft}
@@ -1666,7 +1666,13 @@ export default function App() {
               <Show when={!(ownerTab() === 'profile' && profileStep() === 4)}>
                 <button
                   class="btn primary"
-                  disabled={busy() || !ownerPerms().canSave || (requiresMobileVerify() && !isMobileVerified())}
+                  disabled={
+                    busy() ||
+                    saving() ||
+                    !ownerPerms().canSave ||
+                    (requiresMobileVerify() && !isMobileVerified()) ||
+                    (isListingPublished() && !dirty())
+                  }
                   title={
                     requiresMobileVerify() && !isMobileVerified()
                       ? t().actionBar.verifyTitle
@@ -1756,14 +1762,32 @@ export default function App() {
                     />
                     <Show when={isLicenseLocked() && lockedWarningField() === 'license'}>
                       <div class="locked-note">
-                        {t().profile.lockedLicensePrefix}{' '}
-                        <a href={supportLinks(`License Change Request — ${claimedUsername()}`).whatsappUrl} target="_blank" rel="noopener noreferrer">
-                          {t().profile.waLink}
-                        </a>{' '}
-                        {t().profile.orWord}{' '}
-                        <a href={supportLinks(`License Change Request — ${claimedUsername()}`).emailUrl}>
-                          {t().profile.emailSupportLink}
-                        </a>.
+                        <span>{t().profile.lockedLicensePrefix}</span>
+                        <span class="locked-note-actions">
+                          <a
+                            class="locked-icon-btn wa"
+                            href={supportLinks(`License Change Request — ${claimedUsername()}`).whatsappUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="WhatsApp support"
+                            title="WhatsApp"
+                          >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                              <path d="M12.04 2a9.9 9.9 0 0 0-8.49 15.02L2 22l5.12-1.51A9.9 9.9 0 1 0 12.04 2Zm0 18.08a8.18 8.18 0 0 1-4.17-1.14l-.3-.18-3.04.9.9-2.96-.2-.31a8.18 8.18 0 1 1 6.81 3.69Zm4.49-6.13c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.12-.17.25-.63.8-.78.96-.14.17-.29.19-.54.06-.24-.12-1.04-.38-1.98-1.22-.73-.65-1.22-1.46-1.37-1.7-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05s.88 2.38 1 2.54c.13.17 1.73 2.65 4.2 3.71.59.25 1.05.4 1.4.52.59.19 1.13.16 1.55.1.48-.07 1.46-.6 1.67-1.17.2-.58.2-1.07.14-1.17-.06-.1-.22-.16-.47-.29Z" />
+                            </svg>
+                          </a>
+                          <a
+                            class="locked-icon-btn mail"
+                            href={supportLinks(`License Change Request — ${claimedUsername()}`).emailUrl}
+                            aria-label="Email support"
+                            title="Email"
+                          >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <rect x="3" y="5" width="18" height="14" rx="2" />
+                              <path d="m3 7 9 6 9-6" />
+                            </svg>
+                          </a>
+                        </span>
                       </div>
                     </Show>
                   </div>
@@ -1919,14 +1943,32 @@ export default function App() {
                     />
                     <Show when={isPharmacistRegLocked() && lockedWarningField() === 'pharmacist'}>
                       <div class="locked-note">
-                        {t().profile.lockedPharmacistPrefix}{' '}
-                        <a href={supportLinks(`Pharmacist Registration Change — ${claimedUsername()}`).whatsappUrl} target="_blank" rel="noopener noreferrer">
-                          {t().profile.waLink}
-                        </a>{' '}
-                        {t().profile.orWord}{' '}
-                        <a href={supportLinks(`Pharmacist Registration Change — ${claimedUsername()}`).emailUrl}>
-                          {t().profile.emailSupportLink}
-                        </a>.
+                        <span>{t().profile.lockedPharmacistPrefix}</span>
+                        <span class="locked-note-actions">
+                          <a
+                            class="locked-icon-btn wa"
+                            href={supportLinks(`Pharmacist Registration Change — ${claimedUsername()}`).whatsappUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="WhatsApp support"
+                            title="WhatsApp"
+                          >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                              <path d="M12.04 2a9.9 9.9 0 0 0-8.49 15.02L2 22l5.12-1.51A9.9 9.9 0 1 0 12.04 2Zm0 18.08a8.18 8.18 0 0 1-4.17-1.14l-.3-.18-3.04.9.9-2.96-.2-.31a8.18 8.18 0 1 1 6.81 3.69Zm4.49-6.13c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.12-.17.25-.63.8-.78.96-.14.17-.29.19-.54.06-.24-.12-1.04-.38-1.98-1.22-.73-.65-1.22-1.46-1.37-1.7-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05s.88 2.38 1 2.54c.13.17 1.73 2.65 4.2 3.71.59.25 1.05.4 1.4.52.59.19 1.13.16 1.55.1.48-.07 1.46-.6 1.67-1.17.2-.58.2-1.07.14-1.17-.06-.1-.22-.16-.47-.29Z" />
+                            </svg>
+                          </a>
+                          <a
+                            class="locked-icon-btn mail"
+                            href={supportLinks(`Pharmacist Registration Change — ${claimedUsername()}`).emailUrl}
+                            aria-label="Email support"
+                            title="Email"
+                          >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <rect x="3" y="5" width="18" height="14" rx="2" />
+                              <path d="m3 7 9 6 9-6" />
+                            </svg>
+                          </a>
+                        </span>
                       </div>
                     </Show>
                   </div>
@@ -2030,7 +2072,7 @@ export default function App() {
                     <button
                       type="button"
                       class="btn"
-                      disabled={busy() || savingDraft()}
+                      disabled={busy() || savingDraft() || !dirty()}
                       onClick={() => void handleSaveDraft()}
                     >
                       {savingDraft() ? t().actionBar.saving : t().actionBar.saveDraft}
@@ -2038,7 +2080,13 @@ export default function App() {
                     <button
                       type="button"
                       class="btn primary lg"
-                      disabled={busy() || saving() || !ownerPerms().canSave || (requiresMobileVerify() && !isMobileVerified())}
+                      disabled={
+                        busy() ||
+                        saving() ||
+                        !ownerPerms().canSave ||
+                        (requiresMobileVerify() && !isMobileVerified()) ||
+                        (isListingPublished() && !dirty())
+                      }
                       onClick={() => void handleSave()}
                     >
                       {saving() ? t().actionBar.publishing : t().actionBar.savePublish}
