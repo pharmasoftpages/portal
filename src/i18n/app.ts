@@ -292,6 +292,42 @@ export interface AppCopy {
     confirmBtn: string;
     cancel: string;
   };
+  msg: {
+    draftRestored: string;
+    draftRestoredPhoto: string;
+    welcomeBack: string;
+    fillToPublish: string;
+    sessionExpired: string;
+    signInRequired: string;
+    draftSaved: string;
+    draftSavedLocalOnly: string;
+    draftSaveFailed: string;
+    publishedClaimed: string;
+    publishedLive: string;
+    publishedNewLive: string;
+    verifyWaitErr: string;
+    verifyCheckErr: string;
+    verifyStartErr: string;
+    invalidSlug: string;
+    photoUpdated: string;
+    photoErr: string;
+    fileEmpty: string;
+    fileReadErr: string;
+    noValidRows: string;
+    noClearLines: string;
+    addedMedicines: (n: number) => string;
+    addedScanned: (n: number) => string;
+    foundRows: (n: number) => string;
+    scannedItems: (n: number) => string;
+    linkLive: (url: string) => string;
+    linkSaved: string;
+    publicVisible: string;
+    publicBlocked: string;
+    resetOk: string;
+    resetErr: string;
+    saveErr: string;
+    signInErr: string;
+  };
 }
 
 const EN: AppCopy = {
@@ -586,6 +622,42 @@ const EN: AppCopy = {
     confirmBtn: 'Permanently Delist',
     cancel: 'Cancel',
   },
+  msg: {
+    draftRestored: 'Restored your unsaved draft.',
+    draftRestoredPhoto: 'Restored your unsaved draft. Please re-attach your pharmacist photo if needed.',
+    welcomeBack: 'Welcome back. Your pharmacy listing is loaded.',
+    fillToPublish: 'Fill in your pharmacy details and click Save & Publish to create your page and QR code.',
+    sessionExpired: 'Your session expired. Please sign in to continue — your draft is saved on this device.',
+    signInRequired: 'Please sign in to access your pharmacy dashboard.',
+    draftSaved: 'Draft saved. You can finish the remaining steps and publish anytime.',
+    draftSavedLocalOnly: 'Draft saved locally in this browser. Could not sync to Google Drive right now.',
+    draftSaveFailed: 'Could not save draft right now. Please try again.',
+    publishedClaimed: 'Published! Your custom link is claimed and will be live in a few minutes.',
+    publishedLive: 'Published. Your QR code and public price list are now live.',
+    publishedNewLive: 'Page created and published. Pharmacist mobile number verified. Your QR code and public price list are now live.',
+    verifyWaitErr: 'Pharmacist mobile verification is required before publishing. Wait for the WhatsApp confirmation, then click Check Status.',
+    verifyCheckErr: 'Could not confirm pharmacist mobile verification. Please try again shortly.',
+    verifyStartErr: 'Please complete Pharmacist Mobile Verification via WhatsApp before publishing.',
+    invalidSlug: 'Use 3–40 letters, numbers, or hyphens (for example: sharma-medical).',
+    photoUpdated: 'Photo updated. Remember to click Save & Publish.',
+    photoErr: 'Please choose a smaller or clearer image.',
+    fileEmpty: 'This file appears to be empty.',
+    fileReadErr: 'Could not read that file. Please try another Excel, CSV, or image file.',
+    noValidRows: 'No valid medicine rows found.',
+    noClearLines: 'No clear medicine lines were found in that photo. Try a sharper, well-lit image.',
+    addedMedicines: (n) => `Added ${n} medicines. Click Save & Publish to update your live page.`,
+    addedScanned: (n) => `Added ${n} scanned items. Click Save & Publish to update your live page.`,
+    foundRows: (n) => `Found ${n} rows. Confirm the column matches below and import.`,
+    scannedItems: (n) => `Scanned ${n} items. Review prices carefully before adding.`,
+    linkLive: (url) => `Your custom link is live: ${url}`,
+    linkSaved: 'Link saved. It will be live in a few minutes.',
+    publicVisible: 'Your listing is now publicly visible.',
+    publicBlocked: 'Public sharing is still blocked by your Google Workspace admin. Try a personal Gmail account.',
+    resetOk: 'Fresh pharmacy setup created. Add your details and claim a new link.',
+    resetErr: 'Could not reset your setup right now. Please try again.',
+    saveErr: 'Could not save changes right now. Please try again in a moment.',
+    signInErr: 'Could not sign in with Google. Please try again.',
+  },
 };
 
 const HI: AppCopy = {
@@ -879,6 +951,42 @@ const HI: AppCopy = {
     delisting: 'हटाया जा रहा है…',
     confirmBtn: 'स्थायी रूप से हटाएँ',
     cancel: 'रद्द करें',
+  },
+  msg: {
+    draftRestored: 'आपका बिना सहेजा ड्राफ़्ट वापस लोड कर दिया गया है।',
+    draftRestoredPhoto: 'आपका बिना सहेजा ड्राफ़्ट वापस लोड हो गया है। ज़रूरत हो तो फ़ार्मासिस्ट फ़ोटो फिर से जोड़ें।',
+    welcomeBack: 'वापस स्वागत है। आपकी फ़ार्मेसी लिस्टिंग लोड हो गई है।',
+    fillToPublish: 'अपना पेज और QR कोड बनाने के लिए फ़ार्मेसी विवरण भरें और सहेजें और प्रकाशित करें पर क्लिक करें।',
+    sessionExpired: 'आपका सत्र समाप्त हो गया है। जारी रखने के लिए कृपया फिर से साइन इन करें — आपका ड्राफ़्ट इस डिवाइस पर सुरक्षित है।',
+    signInRequired: 'अपने फ़ार्मेसी डैशबोर्ड तक पहुँचने के लिए कृपया साइन इन करें।',
+    draftSaved: 'ड्राफ़्ट सहेजा गया। आप बाकी चरण कभी भी पूरा कर प्रकाशित कर सकते हैं।',
+    draftSavedLocalOnly: 'ड्राफ़्ट इस ब्राउज़र में सहेजा गया। अभी Google Drive से सिंक नहीं हो सका।',
+    draftSaveFailed: 'अभी ड्राफ़्ट सहेजा नहीं जा सका। कृपया फिर से प्रयास करें।',
+    publishedClaimed: 'प्रकाशित हो गया! आपका कस्टम लिंक सुरक्षित कर लिया गया है और कुछ ही मिनटों में लाइव होगा।',
+    publishedLive: 'प्रकाशित हो गया। आपका QR कोड और सार्वजनिक मूल्य सूची अब लाइव हैं।',
+    publishedNewLive: 'पेज बनकर प्रकाशित हो गया। फ़ार्मासिस्ट मोबाइल नंबर सत्यापित है। आपका QR कोड और मूल्य सूची अब लाइव हैं।',
+    verifyWaitErr: 'प्रकाशित करने से पहले फ़ार्मासिस्ट मोबाइल सत्यापन आवश्यक है। WhatsApp पुष्टि की प्रतीक्षा करें और फिर स्थिति जाँचें पर क्लिक करें।',
+    verifyCheckErr: 'फ़ार्मासिस्ट मोबाइल सत्यापन की पुष्टि नहीं हो सकी। कृपया थोड़ी देर में फिर प्रयास करें।',
+    verifyStartErr: 'प्रकाशित करने से पहले कृपया WhatsApp द्वारा फ़ार्मासिस्ट मोबाइल सत्यापन पूरा करें।',
+    invalidSlug: '3–40 अक्षर, अंक या हाइफ़न का उपयोग करें (जैसे: sharma-medical)।',
+    photoUpdated: 'फ़ोटो अपडेट हुई। बदलाव लागू करने के लिए सहेजें और प्रकाशित करें पर क्लिक करें।',
+    photoErr: 'कृपया छोटी या स्पष्ट छवि चुनें।',
+    fileEmpty: 'यह फ़ाइल खाली प्रतीत होती है।',
+    fileReadErr: 'यह फ़ाइल पढ़ी नहीं जा सकी। कृपया दूसरी Excel, CSV या इमेज फ़ाइल आज़माएँ।',
+    noValidRows: 'कोई मान्य दवा पंक्ति नहीं मिली।',
+    noClearLines: 'उस फ़ोटो में दवा के स्पष्ट नाम नहीं मिले। अधिक साफ़ और उजली फ़ोटो का प्रयास करें।',
+    addedMedicines: (n) => `${n} दवाएँ जोड़ी गईं। लाइव पेज अपडेट करने के लिए सहेजें और प्रकाशित करें पर क्लिक करें।`,
+    addedScanned: (n) => `${n} स्कैन किए गए आइटम जोड़े गए। लाइव पेज अपडेट करने के लिए सहेजें और प्रकाशित करें पर क्लिक करें।`,
+    foundRows: (n) => `${n} पंक्तियाँ मिलीं। नीचे कॉलम मिलान की पुष्टि कर आयात करें।`,
+    scannedItems: (n) => `${n} आइटम स्कैन हुए। जोड़ने से पहले मूल्य ध्यान से जाँच लें।`,
+    linkLive: (url) => `आपका कस्टम लिंक लाइव है: ${url}`,
+    linkSaved: 'लिंक सहेजा गया। यह कुछ ही मिनटों में लाइव होगा।',
+    publicVisible: 'आपकी लिस्टिंग अब सार्वजनिक रूप से दिखाई दे रही है।',
+    publicBlocked: 'आपके Google Workspace एडमिन द्वारा पब्लिक शेयरिंग ब्लॉक है। कृपया व्यक्तिगत Gmail खाते से प्रयास करें।',
+    resetOk: 'नया फ़ार्मेसी सेटअप बन गया है। अपना विवरण भरें और नया लिंक चुनें।',
+    resetErr: 'अभी सेटअप रीसेट नहीं हो सका। कृपया फिर प्रयास करें।',
+    saveErr: 'अभी बदलाव सहेजे नहीं जा सके। कृपया थोड़ी देर में फिर प्रयास करें।',
+    signInErr: 'Google से साइन इन नहीं हो सका। कृपया फिर प्रयास करें।',
   },
 };
 

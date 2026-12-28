@@ -347,7 +347,7 @@ export default function App() {
       if (live) {
         stopPublishPoll();
         setLinkPublishState('live');
-        setNotice(`Your custom link is live: ${buildPublicPharmacyUrl({ username })}`);
+        setNotice(t().msg.linkLive(buildPublicPharmacyUrl({ username })));
         return;
       }
       if (attempts >= maxAttempts) {
@@ -621,7 +621,7 @@ export default function App() {
         setShowDashboard(false);
         if (isOwnerTabHash()) {
           window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
-          setNotice('Your session expired. Please sign in to continue — your draft is saved on this device.');
+          setNotice(t().msg.sessionExpired);
         }
       } finally {
         setBusy(false);
@@ -629,7 +629,7 @@ export default function App() {
     } else if (isOwnerTabHash()) {
       setShowDashboard(false);
       window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
-      setNotice('Please sign in to access your pharmacy dashboard.');
+      setNotice(t().msg.signInRequired);
     }
   });
 
@@ -684,19 +684,15 @@ export default function App() {
       setIsListingPublished(isPublished);
       if (restore) {
         if (openDashboard) navigateOwnerTab('profile', { replace: true });
-        setNotice(
-          localDraft?.photoOmitted
-            ? 'Restored your unsaved draft. Please re-attach your pharmacist photo if needed.'
-            : 'Restored your unsaved draft.',
-        );
+        setNotice(localDraft?.photoOmitted ? t().msg.draftRestoredPhoto : t().msg.draftRestored);
       } else if (isPublished) {
         if (openDashboard) navigateOwnerTab(readOwnerTabFromUrl(), { replace: true });
-        if (showWelcome) setNotice('Welcome back. Your pharmacy listing is loaded.');
+        if (showWelcome) setNotice(t().msg.welcomeBack);
       } else {
         if (openDashboard) navigateOwnerTab('profile', { replace: true });
         else setOwnerTab('profile');
         if (showWelcome) {
-          setNotice('Fill in your pharmacy details and click Save & Publish to create your page and QR code.');
+          setNotice(t().msg.fillToPublish);
         }
       }
     } else {
@@ -711,11 +707,7 @@ export default function App() {
         setDirty(true);
         setDraftSavedAt(localDraft.updatedAt || Date.now());
         if (openDashboard) navigateOwnerTab('profile', { replace: true });
-        setNotice(
-          localDraft.photoOmitted
-            ? 'Restored your unsaved draft. Please re-attach your pharmacist photo if needed.'
-            : 'Restored your unsaved draft.',
-        );
+        setNotice(localDraft.photoOmitted ? t().msg.draftRestoredPhoto : t().msg.draftRestored);
       } else {
         setInfo({ ...EMPTY_PHARMACY });
         setStock([]);
@@ -724,7 +716,7 @@ export default function App() {
         if (openDashboard) navigateOwnerTab('profile', { replace: true });
         else setOwnerTab('profile');
         if (showWelcome) {
-          setNotice('Fill in your pharmacy details and click Save & Publish to create your page and QR code.');
+          setNotice(t().msg.fillToPublish);
         }
       }
     }
@@ -750,7 +742,7 @@ export default function App() {
       if (lower.includes('public link sharing') || lower.includes('domainpolicy') || lower.includes('cannotshare')) {
         setSharingWarning(true);
       }
-      setErrorMsg(toUserErrorMessage(err, 'Could not sign in with Google. Please try again.'));
+      setErrorMsg(toUserErrorMessage(err, t().msg.signInErr));
     } finally {
       setBusy(false);
     }
@@ -850,13 +842,9 @@ export default function App() {
         updatedAt: now,
       });
       setDirty(false);
-      setNotice('Draft saved. You can finish the remaining steps and publish anytime.');
+      setNotice(t().msg.draftSaved);
     } catch {
-      setNotice(
-        localRes.saved
-          ? 'Draft saved locally in this browser. Could not sync to Google Drive right now.'
-          : 'Could not save draft right now. Please try again.',
-      );
+      setNotice(localRes.saved ? t().msg.draftSavedLocalOnly : t().msg.draftSaveFailed);
     } finally {
       setSavingDraft(false);
       setBusy(false);
@@ -922,19 +910,19 @@ export default function App() {
     if (isNew && (!currentInfo.pharmacy_name.trim() || !currentInfo.license_number.trim())) {
       navigateOwnerTab('profile');
       setProfileStep(1);
-      setErrorMsg('Please enter your Pharmacy Name and Drug License Number before publishing.');
+      setErrorMsg(t().wizard.errStep1);
       return;
     }
     if (isNew && (!currentInfo.premises_address.trim() || !/^\d{6}$/.test(currentInfo.pincode.trim()))) {
       navigateOwnerTab('profile');
       setProfileStep(2);
-      setErrorMsg('Please enter your Premises Address and a valid 6-digit Pincode before publishing.');
+      setErrorMsg(t().wizard.errStep2);
       return;
     }
     if (isNew && !currentInfo.pharmacist_reg_no.trim()) {
       navigateOwnerTab('profile');
       setProfileStep(3);
-      setErrorMsg('Please enter the Appointed Pharmacist Registration Number (UPPC) before publishing.');
+      setErrorMsg(t().wizard.errStep3);
       return;
     }
 
@@ -953,21 +941,19 @@ export default function App() {
           if (check.status !== 'verified') {
             navigateOwnerTab('profile');
             setProfileStep(4);
-            setErrorMsg(
-              'Pharmacist mobile verification is required before publishing. Wait for the WhatsApp confirmation, then click Check Status.',
-            );
+            setErrorMsg(t().msg.verifyWaitErr);
             return;
           }
         } catch {
           navigateOwnerTab('profile');
           setProfileStep(4);
-          setErrorMsg('Could not confirm pharmacist mobile verification. Please try again shortly.');
+          setErrorMsg(t().msg.verifyCheckErr);
           return;
         }
       } else {
         navigateOwnerTab('profile');
         setProfileStep(4);
-        setErrorMsg('Please complete Pharmacist Mobile Verification via WhatsApp before publishing.');
+        setErrorMsg(t().msg.verifyStartErr);
         return;
       }
     }
@@ -999,7 +985,7 @@ export default function App() {
         if (!isValidUsername(candidate)) {
           navigateOwnerTab('profile');
           setProfileStep(4);
-          setErrorMsg('Use 3–40 letters, numbers, or hyphens (for example: sharma-medical).');
+          setErrorMsg(t().msg.invalidSlug);
           return;
         }
         setClaimingLink(true);
@@ -1042,7 +1028,7 @@ export default function App() {
         clearLocalDraft(localStorage);
         setDraftSavedAt(null);
         navigateOwnerTab('qr');
-        setNotice('Published! Your custom link is claimed and will be live in a few minutes.');
+        setNotice(t().msg.publishedClaimed);
         startPublishPoll(claimResult.username, activeSheetId);
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
@@ -1053,11 +1039,7 @@ export default function App() {
       clearLocalDraft(localStorage);
       setDraftSavedAt(null);
       navigateOwnerTab('qr');
-      setNotice(
-        isNew
-          ? 'Page created and published. Pharmacist mobile number verified. Your QR code and public price list are now live.'
-          : 'Published. Your QR code and public price list are now live.',
-      );
+      setNotice(isNew ? t().msg.publishedNewLive : t().msg.publishedLive);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       if (isAuthExpiredError(err)) {
@@ -1067,7 +1049,7 @@ export default function App() {
         setShowDashboard(false);
         navigateLanding();
       }
-      setErrorMsg(toUserErrorMessage(err, 'Could not save changes right now. Please try again in a moment.'));
+      setErrorMsg(toUserErrorMessage(err, t().msg.saveErr));
     } finally {
       setSaving(false);
       setBusy(false);
@@ -1098,9 +1080,9 @@ export default function App() {
       } catch {
         // ignore
       }
-      setNotice('Fresh pharmacy setup created. Add your details and claim a new link.');
+      setNotice(t().msg.resetOk);
     } catch {
-      setErrorMsg('Could not reset your setup right now. Please try again.');
+      setErrorMsg(t().msg.resetErr);
     } finally {
       setBusy(false);
     }
@@ -1113,9 +1095,9 @@ export default function App() {
     try {
       await setPublicReaderPermission(accessToken(), sheetId());
       setSharingWarning(false);
-      setNotice('Your listing is now publicly visible.');
+      setNotice(t().msg.publicVisible);
     } catch {
-      setErrorMsg('Public sharing is still blocked by your Google Workspace admin. Try a personal Gmail account.');
+      setErrorMsg(t().msg.publicBlocked);
     } finally {
       setBusy(false);
     }
@@ -1173,7 +1155,7 @@ export default function App() {
     } catch {
       // ignore
     }
-    setNotice('Link saved. It will be live in a few minutes.');
+    setNotice(t().msg.linkSaved);
     startPublishPoll(result.username, sheetId());
   }
 
@@ -1230,9 +1212,9 @@ export default function App() {
     try {
       const dataUrl = await compressPhotoToDataUrl(file);
       updateInfo('pharmacist_photo_url', dataUrl);
-      setNotice('Photo updated. Remember to click Save & Publish.');
+      setNotice(t().msg.photoUpdated);
     } catch {
-      setErrorMsg('Please choose a smaller or clearer image.');
+      setErrorMsg(t().msg.photoErr);
     }
   }
 
@@ -1276,7 +1258,7 @@ export default function App() {
     setCsvHeaders(headers);
     setCsvRows(rows);
     setCsvMapping(auto);
-    setNotice(`Found ${rows.length} rows. Confirm the column matches below and import.`);
+    setNotice(t().msg.foundRows(rows.length));
   }
 
   async function handleBillUpload(e: Event) {
@@ -1298,9 +1280,9 @@ export default function App() {
         setOcrProgress(null);
         setOcrReviewItems(items);
         if (!items.length) {
-          setErrorMsg('No clear medicine lines were found in that photo. Try a sharper, well-lit image.');
+          setErrorMsg(t().msg.noClearLines);
         } else {
-          setNotice(`Scanned ${items.length} items. Review prices carefully before adding.`);
+          setNotice(t().msg.scannedItems(items.length));
         }
       } else if (isSpreadsheet) {
         const parsed = await parseSpreadsheetFile(file);
@@ -1309,7 +1291,7 @@ export default function App() {
         const text = await file.text();
         const result = Papa.parse<string[]>(text, { skipEmptyLines: true });
         if (result.data.length < 2) {
-          setErrorMsg('This file appears to be empty.');
+          setErrorMsg(t().msg.fileEmpty);
           return;
         }
         const cleaned = result.data.map((r) => r.map((c) => String(c ?? '').trim()));
@@ -1318,7 +1300,7 @@ export default function App() {
       }
     } catch {
       setOcrProgress(null);
-      setErrorMsg('Could not read that file. Please try another Excel, CSV, or image file.');
+      setErrorMsg(t().msg.fileReadErr);
     } finally {
       setBusy(false);
       input.value = '';
@@ -1330,7 +1312,7 @@ export default function App() {
     const headers = csvHeaders();
     const imported = mapCsvRows(csvRows(), mapping);
     if (!imported.length) {
-      setErrorMsg('No valid medicine rows found.');
+      setErrorMsg(t().msg.noValidRows);
       return;
     }
     try {
@@ -1346,7 +1328,7 @@ export default function App() {
     setDirty(true);
     setCsvHeaders([]);
     setCsvRows([]);
-    setNotice(`Added ${imported.length} medicines. Click Save & Publish to update your live page.`);
+    setNotice(t().msg.addedMedicines(imported.length));
   }
 
   async function handleFormDocUpload(e: Event) {
@@ -1403,7 +1385,7 @@ export default function App() {
     setStock((prev) => [...items, ...prev]);
     setDirty(true);
     setOcrReviewItems([]);
-    setNotice(`Added ${items.length} scanned items. Click Save & Publish to update your live page.`);
+    setNotice(t().msg.addedScanned(items.length));
   }
 
   return (
