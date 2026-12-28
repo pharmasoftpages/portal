@@ -781,6 +781,23 @@ export default function App() {
   ).trim();
   const requiresMobileVerify = () => !isListingPublished() && Boolean(waWebhookUrl);
   const isMobileVerified = () => verifyState()?.status === 'verified';
+  const hasRequiredPublishFields = () => {
+    const cur = info();
+    return Boolean(
+      cur.pharmacy_name.trim() &&
+        cur.license_number.trim() &&
+        cur.premises_address.trim() &&
+        /^\d{6}$/.test(cur.pincode.trim()) &&
+        cur.pharmacist_reg_no.trim(),
+    );
+  };
+  const isSavePublishDisabled = () =>
+    busy() ||
+    saving() ||
+    !ownerPerms().canSave ||
+    !hasRequiredPublishFields() ||
+    (requiresMobileVerify() && !isMobileVerified()) ||
+    (isListingPublished() && !dirty());
 
   async function handleSaveDraft() {
     clearAlerts();
@@ -1721,17 +1738,13 @@ export default function App() {
               <Show when={!(ownerTab() === 'profile' && profileStep() === 4)}>
                 <button
                   class="btn primary"
-                  disabled={
-                    busy() ||
-                    saving() ||
-                    !ownerPerms().canSave ||
-                    (requiresMobileVerify() && !isMobileVerified()) ||
-                    (isListingPublished() && !dirty())
-                  }
+                  disabled={isSavePublishDisabled()}
                   title={
-                    requiresMobileVerify() && !isMobileVerified()
-                      ? t().actionBar.verifyTitle
-                      : undefined
+                    !hasRequiredPublishFields()
+                      ? 'Complete all required fields before publishing'
+                      : requiresMobileVerify() && !isMobileVerified()
+                        ? t().actionBar.verifyTitle
+                        : undefined
                   }
                   onClick={() => void handleSave()}
                 >
@@ -2135,13 +2148,7 @@ export default function App() {
                     <button
                       type="button"
                       class="btn primary lg"
-                      disabled={
-                        busy() ||
-                        saving() ||
-                        !ownerPerms().canSave ||
-                        (requiresMobileVerify() && !isMobileVerified()) ||
-                        (isListingPublished() && !dirty())
-                      }
+                      disabled={isSavePublishDisabled()}
                       onClick={() => void handleSave()}
                     >
                       {saving() ? t().actionBar.publishing : t().actionBar.savePublish}
