@@ -1800,15 +1800,15 @@ export default function App() {
                   {t().actionBar.enablePublicView}
                 </button>
               </Show>
-              <button
-                type="button"
-                class="btn"
-                disabled={busy() || savingDraft() || !dirty()}
-                onClick={() => void handleSaveDraft()}
-              >
-                {savingDraft() ? t().actionBar.saving : t().actionBar.saveDraft}
-              </button>
               <Show when={!(ownerTab() === 'profile' && profileStep() === 4)}>
+                <button
+                  type="button"
+                  class="btn"
+                  disabled={busy() || savingDraft() || !dirty()}
+                  onClick={() => void handleSaveDraft()}
+                >
+                  {savingDraft() ? t().actionBar.saving : t().actionBar.saveDraft}
+                </button>
                 <button
                   class="btn primary"
                   disabled={isSavePublishDisabled()}
