@@ -89,7 +89,7 @@ export function LandingPage(props: Props) {
   const [sampleCity, setSampleCity] = createSignal('');
   const [openFaq, setOpenFaq] = createSignal<number | null>(0);
 
-  const displayName = () => sampleName().trim() || 'Sharma Medical Store';
+  const displayName = () => sampleName().trim() || 'Sharma Medical';
   const displayCity = () => sampleCity().trim() || 'Sector C, Aliganj, Lucknow';
   const displaySlug = () => previewSlug(displayName());
   const displayInitial = () => (displayName()[0] || 'S').toUpperCase();
@@ -152,13 +152,13 @@ export function LandingPage(props: Props) {
               <div class="lp-cta-fields">
                 <input
                   type="text"
-                  placeholder="Pharmacy name (e.g. Sharma Medical)"
+                  placeholder="Pharmacy name"
                   value={sampleName()}
                   onInput={(e) => setSampleName(e.currentTarget.value)}
                 />
                 <input
                   type="text"
-                  placeholder="Area / City (e.g. Aliganj, Lucknow)"
+                  placeholder="Area / City"
                   value={sampleCity()}
                   onInput={(e) => setSampleCity(e.currentTarget.value)}
                 />
