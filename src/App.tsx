@@ -127,6 +127,7 @@ export default function App() {
   const [accessToken, setAccessToken] = createSignal('');
   const [tokenExpiresAt, setTokenExpiresAt] = createSignal(0);
   const [sheetId, setSheetId] = createSignal('');
+  const [isListingPublished, setIsListingPublished] = createSignal(false);
   const [dirty, setDirty] = createSignal(false);
   const [sharingWarning, setSharingWarning] = createSignal(false);
 
@@ -348,6 +349,7 @@ export default function App() {
         setAccessToken('');
         setTokenExpiresAt(0);
         setSheetId('');
+        setIsListingPublished(false);
       } finally {
         setBusy(false);
       }
@@ -380,9 +382,20 @@ export default function App() {
           // ignore
         }
       }
-      if (showWelcome) setNotice('Welcome back. Your pharmacy listing is loaded.');
+      const hasSavedDetails = Boolean(
+        data.info.pharmacy_name.trim() || data.info.license_number.trim() || data.stock.length > 0,
+      );
+      const isPublished = Boolean(entry || hasSavedDetails);
+      setIsListingPublished(isPublished);
+      if (isPublished) {
+        if (showWelcome) setNotice('Welcome back. Your pharmacy listing is loaded.');
+      } else {
+        setOwnerTab('profile');
+        setNotice('Fill in your pharmacy details and click Save & Publish to create your page and QR code.');
+      }
     } else {
       setSheetId('');
+      setIsListingPublished(false);
       setInfo({ ...EMPTY_PHARMACY });
       setStock([]);
       setDirty(false);
@@ -429,6 +442,7 @@ export default function App() {
     setAccessToken('');
     setTokenExpiresAt(0);
     setSheetId('');
+    setIsListingPublished(false);
     setDirty(false);
     setSharingWarning(false);
     clearAlerts();
@@ -438,7 +452,7 @@ export default function App() {
   const waWebhookUrl = (
     ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_WA_WEBHOOK_URL ?? '')
   ).trim();
-  const requiresMobileVerify = () => !sheetId() && Boolean(waWebhookUrl);
+  const requiresMobileVerify = () => !isListingPublished() && Boolean(waWebhookUrl);
   const isMobileVerified = () => verifyState()?.status === 'verified';
 
   async function handleSave() {
@@ -451,7 +465,7 @@ export default function App() {
     if (!token) return;
 
     const currentInfo = info();
-    const isNew = !sheetId();
+    const isNew = !isListingPublished();
     if (isNew && (!currentInfo.pharmacy_name.trim() || !currentInfo.license_number.trim())) {
       setOwnerTab('profile');
       setErrorMsg('Please enter at least your Pharmacy Name and Drug License Number before publishing.');
@@ -493,12 +507,13 @@ export default function App() {
     setSaving(true);
     try {
       const updatedInfo: PharmacyInfo = { ...currentInfo, last_updated: new Date().toISOString() };
-      if (isNew) {
+      if (!sheetId()) {
         const createdId = await createPortalSpreadsheet(token, updatedInfo, stock());
         setSheetId(createdId);
       } else {
         await savePortalData(token, sheetId(), updatedInfo, stock());
       }
+      setIsListingPublished(true);
       setInfo(updatedInfo);
       setDirty(false);
       setOwnerTab('qr');
@@ -526,6 +541,7 @@ export default function App() {
       const initial: PharmacyInfo = { ...EMPTY_PHARMACY, last_updated: new Date().toISOString() };
       const newSheetId = await createPortalSpreadsheet(token, initial, []);
       setSheetId(newSheetId);
+      setIsListingPublished(false);
       setInfo(initial);
       setStock([]);
       setClaimedUsername('');
@@ -629,6 +645,7 @@ export default function App() {
     setClaimedUsername('');
     setOwnerStatus('active');
     setSheetId('');
+    setIsListingPublished(false);
     setInfo({ ...EMPTY_PHARMACY });
     setStock([]);
     setDirty(false);
