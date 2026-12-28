@@ -17,7 +17,7 @@ import {
   saveLocalDraft,
   shouldRestoreDraft,
 } from './draft';
-import { buildAutoSlug, checkDocumentTextConsistency, hashComplianceId, type DocumentCheckResult } from './compliance';
+import { buildAutoSlug, buildContactLinks, checkDocumentTextConsistency, hashComplianceId, type DocumentCheckResult } from './compliance';
 import { ContactFooter } from './ContactFooter';
 import { DisputeModal } from './DisputeModal';
 import { LandingPage } from './LandingPage';
@@ -27,6 +27,8 @@ import { checkRemoteVerificationStatus } from './pharmacistVerify';
 import {
   buildPublicPharmacyUrl,
   checkStaticRegistryLive,
+  CONTACT_EMAIL,
+  CONTACT_WHATSAPP,
   delistListing,
   extractUsernameFromPath,
   getAppBasePath,
@@ -243,6 +245,10 @@ export default function App() {
     })(),
   );
   const [ownerStatus, setOwnerStatus] = createSignal<PharmacyStatus>('active');
+  const [lockedIdentity, setLockedIdentity] = createSignal<{ license_number: string; pharmacist_reg_no: string } | null>(null);
+  const [lockedWarningField, setLockedWarningField] = createSignal<'license' | 'pharmacist' | 'link' | null>(null);
+  const isIdentityLocked = createMemo(() => Boolean(claimedUsername()));
+  const supportLinks = (subject: string) => buildContactLinks(CONTACT_WHATSAPP, CONTACT_EMAIL, subject);
   const [usernameDraft, setUsernameDraft] = createSignal('');
   const [linkPublishState, setLinkPublishState] = createSignal<'idle' | 'publishing' | 'live' | 'timeout'>('idle');
   const [showDispute, setShowDispute] = createSignal(false);
@@ -566,6 +572,10 @@ export default function App() {
       if (entry) {
         setClaimedUsername(entry.username);
         setOwnerStatus(entry.status);
+        setLockedIdentity({
+          license_number: data.info.license_number,
+          pharmacist_reg_no: data.info.pharmacist_reg_no,
+        });
         try {
           localStorage.setItem(USERNAME_STORAGE_KEY, entry.username);
         } catch {
@@ -574,6 +584,7 @@ export default function App() {
       } else {
         setClaimedUsername('');
         setOwnerStatus('active');
+        setLockedIdentity(null);
         try {
           localStorage.removeItem(USERNAME_STORAGE_KEY);
         } catch {
@@ -809,7 +820,13 @@ export default function App() {
     setBusy(true);
     setSaving(true);
     try {
-      const updatedInfo: PharmacyInfo = { ...currentInfo, last_updated: new Date().toISOString() };
+      const locked = isIdentityLocked() ? lockedIdentity() : null;
+      const updatedInfo: PharmacyInfo = {
+        ...currentInfo,
+        license_number: locked ? locked.license_number : currentInfo.license_number,
+        pharmacist_reg_no: locked ? locked.pharmacist_reg_no : currentInfo.pharmacist_reg_no,
+        last_updated: new Date().toISOString(),
+      };
       if (!sheetId()) {
         const createdId = await createPortalSpreadsheet(token, updatedInfo, stock());
         setSheetId(createdId);
@@ -893,6 +910,13 @@ export default function App() {
   async function handleClaimUsername(e: Event) {
     e.preventDefault();
     clearAlerts();
+    if (claimedUsername()) {
+      setLockedWarningField('link');
+      setErrorMsg(
+        'Your custom link is locked after setup to protect your QR poster. Please contact support via WhatsApp or Email to request a change.',
+      );
+      return;
+    }
     const candidate = normalizeUsername(usernameDraft());
     if (!isValidUsername(candidate)) {
       setErrorMsg('Use 3–40 letters, numbers, or hyphens (for example: sharma-medical).');
@@ -926,6 +950,10 @@ export default function App() {
       return;
     }
     setClaimedUsername(result.username);
+    setLockedIdentity({
+      license_number: info().license_number,
+      pharmacist_reg_no: info().pharmacist_reg_no,
+    });
     setUsernameDraft('');
     try {
       localStorage.setItem(USERNAME_STORAGE_KEY, result.username);
@@ -1595,13 +1623,44 @@ export default function App() {
                     </select>
                   </div>
                   <div class="field">
-                    <label>Drug License Number (Form 20/21) *</label>
+                    <label>
+                      Drug License Number (Form 20/21) *
+                      <Show when={isIdentityLocked()}>
+                        <span class="locked-pill">Locked</span>
+                      </Show>
+                    </label>
                     <input
                       type="text"
                       placeholder="UP-LKO-2024-11982"
                       value={info().license_number}
-                      onInput={(e) => updateInfo('license_number', e.currentTarget.value)}
+                      readOnly={isIdentityLocked()}
+                      class={isIdentityLocked() ? 'input-locked' : undefined}
+                      onFocus={() => {
+                        if (isIdentityLocked()) setLockedWarningField('license');
+                      }}
+                      onClick={() => {
+                        if (isIdentityLocked()) setLockedWarningField('license');
+                      }}
+                      onInput={(e) => {
+                        if (isIdentityLocked()) {
+                          setLockedWarningField('license');
+                          return;
+                        }
+                        updateInfo('license_number', e.currentTarget.value);
+                      }}
                     />
+                    <Show when={isIdentityLocked() && lockedWarningField() === 'license'}>
+                      <div class="locked-note">
+                        This field is locked after registration. To change your Drug License Number,{' '}
+                        <a href={supportLinks(`License Change Request — ${claimedUsername()}`).whatsappUrl} target="_blank" rel="noopener noreferrer">
+                          message us on WhatsApp
+                        </a>{' '}
+                        or{' '}
+                        <a href={supportLinks(`License Change Request — ${claimedUsername()}`).emailUrl}>
+                          email support
+                        </a>.
+                      </div>
+                    </Show>
                   </div>
                   <div class="field">
                     <label>Form Type</label>
@@ -1726,13 +1785,44 @@ export default function App() {
                     />
                   </div>
                   <div class="field">
-                    <label>Pharmacist Registration No. (UPPC)</label>
+                    <label>
+                      Pharmacist Registration No. (UPPC)
+                      <Show when={isIdentityLocked()}>
+                        <span class="locked-pill">Locked</span>
+                      </Show>
+                    </label>
                     <input
                       type="text"
                       placeholder="UPPC-45892"
                       value={info().pharmacist_reg_no}
-                      onInput={(e) => updateInfo('pharmacist_reg_no', e.currentTarget.value)}
+                      readOnly={isIdentityLocked()}
+                      class={isIdentityLocked() ? 'input-locked' : undefined}
+                      onFocus={() => {
+                        if (isIdentityLocked()) setLockedWarningField('pharmacist');
+                      }}
+                      onClick={() => {
+                        if (isIdentityLocked()) setLockedWarningField('pharmacist');
+                      }}
+                      onInput={(e) => {
+                        if (isIdentityLocked()) {
+                          setLockedWarningField('pharmacist');
+                          return;
+                        }
+                        updateInfo('pharmacist_reg_no', e.currentTarget.value);
+                      }}
                     />
+                    <Show when={isIdentityLocked() && lockedWarningField() === 'pharmacist'}>
+                      <div class="locked-note">
+                        This field is locked after registration. To update the pharmacist registration number,{' '}
+                        <a href={supportLinks(`Pharmacist Registration Change — ${claimedUsername()}`).whatsappUrl} target="_blank" rel="noopener noreferrer">
+                          message us on WhatsApp
+                        </a>{' '}
+                        or{' '}
+                        <a href={supportLinks(`Pharmacist Registration Change — ${claimedUsername()}`).emailUrl}>
+                          email support
+                        </a>.
+                      </div>
+                    </Show>
                   </div>
                   <div class="field">
                     <label>Public Pharmacy Phone (Optional)</label>
@@ -2099,22 +2189,41 @@ export default function App() {
             <Show when={registryEnabled}>
               <section class="card no-print">
                 <h3 class="section-title">Pharmacy Link</h3>
-                <p class="muted" style={{ margin: '0 0 10px' }}>
-                  Unverified listings receive an automatic link (e.g. <code>{buildAutoSlug(sheetId())}</code>).
-                  Custom links unlock once verified.
-                </p>
-                <form class="row-inline" onSubmit={(e) => void handleClaimUsername(e)}>
-                  <input
-                    type="text"
-                    style={{ flex: '1 1 240px' }}
-                    placeholder="e.g. sharma-medical"
-                    value={usernameDraft()}
-                    onInput={(e) => setUsernameDraft(e.currentTarget.value)}
-                  />
-                  <button class="btn primary" type="submit" disabled={busy()}>
-                    {claimingLink() ? 'Updating…' : claimedUsername() ? 'Update Link' : 'Claim Link'}
-                  </button>
-                </form>
+                <Show
+                  when={!isIdentityLocked()}
+                  fallback={
+                    <>
+                      <div class="locked-link-box">
+                        <div>
+                          <span class="locked-pill">Locked</span>{' '}
+                          <strong>{shareUrl()}</strong>
+                        </div>
+                        <p class="muted" style={{ margin: '8px 0 0' }}>
+                          Your custom link, Drug License Number, and Pharmacist Registration are locked after setup
+                          to protect your printed QR poster and prevent misuse. To request a link change, licence
+                          update, or delisting, contact support below.
+                        </p>
+                      </div>
+                    </>
+                  }
+                >
+                  <p class="muted" style={{ margin: '0 0 10px' }}>
+                    Choose your custom link carefully — it will be locked after claim to protect your printed QR
+                    poster (auto slug fallback: <code>{buildAutoSlug(sheetId())}</code>).
+                  </p>
+                  <form class="row-inline" onSubmit={(e) => void handleClaimUsername(e)}>
+                    <input
+                      type="text"
+                      style={{ flex: '1 1 240px' }}
+                      placeholder="e.g. sharma-medical"
+                      value={usernameDraft()}
+                      onInput={(e) => setUsernameDraft(e.currentTarget.value)}
+                    />
+                    <button class="btn primary" type="submit" disabled={busy()}>
+                      {claimingLink() ? 'Claiming…' : 'Claim Link'}
+                    </button>
+                  </form>
+                </Show>
                 <Show when={claimingLink()}>
                   <div class="progress-track" aria-label="Updating link">
                     <div class="progress-bar" />
@@ -2180,14 +2289,6 @@ export default function App() {
                       Download PNG
                     </a>
                   </Show>
-                  <button
-                    type="button"
-                    class="btn danger"
-                    disabled={busy() || ownerStatus() === 'suspended'}
-                    onClick={() => void handleDelist()}
-                  >
-                    Delist Listing
-                  </button>
                 </div>
               </section>
             </Show>
@@ -2200,8 +2301,31 @@ export default function App() {
               </section>
             </Show>
           </Show>
+          <section class="card support-card no-print">
+            <div>
+              <strong>Need help? Contact support</strong>
+              <p class="muted" style={{ margin: '4px 0 0' }}>
+                Request a custom link change, Drug License / UPPC update, or listing removal.
+              </p>
+            </div>
+            <div class="row-inline">
+              <a
+                class="btn primary"
+                href={supportLinks(`Support Request — ${info().pharmacy_name || claimedUsername() || 'Pharmacy Portal'}`).whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                WhatsApp Support
+              </a>
+              <a
+                class="btn"
+                href={supportLinks(`Support Request — ${info().pharmacy_name || claimedUsername() || 'Pharmacy Portal'}`).emailUrl}
+              >
+                Email Support
+              </a>
+            </div>
+          </section>
         </Show>
-        <ContactFooter subject="UPFSDA Owner Portal Support" />
       </Show>
       <Show when={showDispute()}>
         <DisputeModal
