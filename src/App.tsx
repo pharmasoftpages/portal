@@ -19,7 +19,8 @@ import {
 } from './draft';
 import { buildAutoSlug, buildContactLinks, checkDocumentTextConsistency, hashComplianceId, type DocumentCheckResult } from './compliance';
 import { ContactFooter } from './ContactFooter';
-import { DisputeModal } from './DisputeModal';
+import { DelistPage } from './DelistPage';
+import { buildDisputeHash, DisputePage, parseDisputeHash, type DisputeTarget } from './DisputePage';
 import { LandingPage } from './LandingPage';
 import { MapPicker } from './MapPicker';
 import { PharmacistVerifyCard, type PharmacistVerifyState } from './PharmacistVerifyCard';
@@ -249,10 +250,68 @@ export default function App() {
   const [lockedWarningField, setLockedWarningField] = createSignal<'license' | 'pharmacist' | 'link' | null>(null);
   const isIdentityLocked = createMemo(() => Boolean(claimedUsername()));
   const supportLinks = (subject: string) => buildContactLinks(CONTACT_WHATSAPP, CONTACT_EMAIL, subject);
+  const LockIcon = () => (
+    <svg
+      class="locked-icon"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      role="img"
+      aria-label="Locked"
+    >
+      <title>Locked — contact support to change</title>
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
+  );
   const [usernameDraft, setUsernameDraft] = createSignal('');
   const [linkPublishState, setLinkPublishState] = createSignal<'idle' | 'publishing' | 'live' | 'timeout'>('idle');
-  const [showDispute, setShowDispute] = createSignal(false);
-  const [disputeTarget, setDisputeTarget] = createSignal<{ username?: string; sheetId?: string; licenseNumber?: string }>({});
+  const [showDispute, setShowDispute] = createSignal(Boolean(parseDisputeHash(window.location.hash)));
+  const [disputeTarget, setDisputeTarget] = createSignal<DisputeTarget>(
+    parseDisputeHash(window.location.hash) ?? {},
+  );
+  const [showDelist, setShowDelist] = createSignal(
+    window.location.hash.replace(/^#/, '').toLowerCase() === 'delist',
+  );
+
+  function openDisputePage(target: DisputeTarget) {
+    setDisputeTarget(target);
+    setShowDispute(true);
+    setShowDelist(false);
+    const hash = buildDisputeHash(target);
+    if (window.location.hash !== hash) {
+      window.history.pushState({ page: 'dispute' }, '', `${window.location.pathname}${window.location.search}${hash}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function closeDisputePage() {
+    setShowDispute(false);
+    if (parseDisputeHash(window.location.hash)) {
+      window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
+    }
+  }
+
+  function openDelistPage() {
+    setShowDelist(true);
+    setShowDispute(false);
+    if (window.location.hash !== '#delist') {
+      window.history.pushState({ page: 'delist' }, '', `${window.location.pathname}${window.location.search}#delist`);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function closeDelistPage() {
+    setShowDelist(false);
+    if (window.location.hash.replace(/^#/, '').toLowerCase() === 'delist') {
+      window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}#qr`);
+    }
+  }
   let publishTimer: ReturnType<typeof setInterval> | undefined;
 
   function stopPublishPoll() {
@@ -467,6 +526,21 @@ export default function App() {
 
   onMount(async () => {
     const syncFromHistory = () => {
+      const disputeFromHash = parseDisputeHash(window.location.hash);
+      if (disputeFromHash) {
+        setDisputeTarget(disputeFromHash);
+        setShowDispute(true);
+        setShowDelist(false);
+        return;
+      }
+      setShowDispute(false);
+
+      if (window.location.hash.replace(/^#/, '').toLowerCase() === 'delist' && accessToken()) {
+        setShowDelist(true);
+        return;
+      }
+      setShowDelist(false);
+
       const pathUser = extractUsernameFromPath(window.location.pathname);
       const queryUser = new URLSearchParams(window.location.search).get('u');
       const targetUser = pathUser || queryUser;
@@ -940,12 +1014,11 @@ export default function App() {
     if (!result.ok) {
       setErrorMsg(result.message);
       if (result.duplicateCollision) {
-        setDisputeTarget({
+        openDisputePage({
           username: candidate,
           sheetId: sheetId(),
           licenseNumber: info().license_number,
         });
-        setShowDispute(true);
       }
       return;
     }
@@ -964,17 +1037,10 @@ export default function App() {
     startPublishPoll(result.username, sheetId());
   }
 
-  async function handleDelist() {
+  async function handleDelistConfirm() {
     clearAlerts();
     const current = claimedUsername();
     if (!current) return;
-    if (
-      !window.confirm(
-        `Delist "${current}" from the public portal? Your public link will stop working within 1–2 minutes, your status will be marked as delisted, and your Google Sheet will be permanently deleted from your Drive.`,
-      )
-    ) {
-      return;
-    }
     setBusy(true);
     const result = await delistListing(sheetId(), accessToken());
     setBusy(false);
@@ -982,6 +1048,7 @@ export default function App() {
       setErrorMsg(result.message);
       return;
     }
+    setShowDelist(false);
     stopPublishPoll();
     setLinkPublishState('idle');
     setClaimedUsername('');
@@ -1277,7 +1344,7 @@ export default function App() {
       </header>
 
       {/* ==================== PUBLIC STOREFRONT ==================== */}
-      <Show when={mode() === 'public'}>
+      <Show when={mode() === 'public' && !showDispute() && !showDelist()}>
         <Show when={publicLoading()}>
           <section class="card center-state">Loading pharmacy details…</section>
         </Show>
@@ -1462,12 +1529,11 @@ export default function App() {
           onDispute={() => {
             const pathUser = extractUsernameFromPath(window.location.pathname) || undefined;
             const querySheet = new URLSearchParams(window.location.search).get('id') || undefined;
-            setDisputeTarget({
+            openDisputePage({
               username: pathUser,
               sheetId: querySheet,
               licenseNumber: publicInfo()?.license_number || undefined,
             });
-            setShowDispute(true);
           }}
           rightSlot={() => (
             <button
@@ -1485,7 +1551,7 @@ export default function App() {
       </Show>
 
       {/* ==================== OWNER PORTAL ==================== */}
-      <Show when={mode() === 'owner'}>
+      <Show when={mode() === 'owner' && !showDispute() && !showDelist()}>
         <Show when={errorMsg()}>
           <div class="banner error no-print">{errorMsg()}</div>
         </Show>
@@ -1626,7 +1692,7 @@ export default function App() {
                     <label>
                       Drug License Number (Form 20/21) *
                       <Show when={isIdentityLocked()}>
-                        <span class="locked-pill">Locked</span>
+                        <LockIcon />
                       </Show>
                     </label>
                     <input
@@ -1788,7 +1854,7 @@ export default function App() {
                     <label>
                       Pharmacist Registration No. (UPPC)
                       <Show when={isIdentityLocked()}>
-                        <span class="locked-pill">Locked</span>
+                        <LockIcon />
                       </Show>
                     </label>
                     <input
@@ -2194,8 +2260,8 @@ export default function App() {
                   fallback={
                     <>
                       <div class="locked-link-box">
-                        <div>
-                          <span class="locked-pill">Locked</span>{' '}
+                        <div class="locked-link-row">
+                          <LockIcon />
                           <strong>{shareUrl()}</strong>
                         </div>
                         <p class="muted" style={{ margin: '8px 0 0' }}>
@@ -2328,11 +2394,20 @@ export default function App() {
         </Show>
       </Show>
       <Show when={showDispute()}>
-        <DisputeModal
+        <DisputePage
           username={disputeTarget().username}
           sheetId={disputeTarget().sheetId}
           defaultLicenseNumber={disputeTarget().licenseNumber}
-          onClose={() => setShowDispute(false)}
+          onBack={closeDisputePage}
+        />
+      </Show>
+      <Show when={showDelist()}>
+        <DelistPage
+          username={claimedUsername()}
+          busy={busy()}
+          error={errorMsg()}
+          onConfirm={handleDelistConfirm}
+          onCancel={closeDelistPage}
         />
       </Show>
     </div>

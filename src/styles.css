@@ -2228,22 +2228,23 @@ th {
 }
 
 /* Locked identity fields & Need help support card */
-.locked-pill {
+.locked-icon {
   display: inline-block;
-  margin-left: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  background: color-mix(in srgb, #d97706 18%, transparent);
-  color: #b45309;
-  vertical-align: middle;
+  margin-left: 6px;
+  color: var(--muted);
+  vertical-align: -2px;
+  flex-shrink: 0;
 }
 
-[data-theme='dark'] .locked-pill {
-  color: #fbbf24;
+.locked-link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.locked-link-row .locked-icon {
+  margin-left: 0;
+  color: var(--accent);
 }
 
 .input-locked {
@@ -2281,4 +2282,122 @@ th {
   align-items: center;
   gap: 14px;
   margin-top: 16px;
+}
+
+/* Dedicated full-page SPA routes (#dispute, #delist) */
+.spa-page {
+  width: 100%;
+  padding: 20px 0 40px;
+}
+
+.spa-page-inner {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  display: grid;
+  gap: 14px;
+}
+
+.spa-back-btn {
+  justify-self: start;
+}
+
+.spa-card {
+  margin: 0;
+  padding: 24px;
+  display: grid;
+  gap: 18px;
+}
+
+.spa-card-header {
+  display: grid;
+  gap: 4px;
+}
+
+.spa-title {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.spa-target-meta {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  font-size: 0.9rem;
+}
+
+.spa-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.spa-stack textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 96px;
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.spa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.spa-actions-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.spa-warning-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.spa-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.spa-checkbox input[type='checkbox'] {
+  margin-top: 3px;
+}
+
+@media (max-width: 520px) {
+  .spa-card {
+    padding: 18px;
+  }
+
+  .spa-actions,
+  .spa-actions-secondary {
+    width: 100%;
+  }
+
+  .spa-actions .btn,
+  .spa-actions-secondary .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }
