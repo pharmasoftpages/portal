@@ -14,6 +14,7 @@ import { compressPhotoToDataUrl } from './photo';
 import { buildAutoSlug, hashComplianceId } from './compliance';
 import { ContactFooter } from './ContactFooter';
 import { DisputeModal } from './DisputeModal';
+import { LandingPage } from './LandingPage';
 import { PharmacistVerifyCard } from './PharmacistVerifyCard';
 import {
   buildPublicPharmacyUrl,
@@ -739,6 +740,17 @@ export default function App() {
   }
 
   return (
+    <Show
+      when={!(mode() === 'owner' && !isSignedIn())}
+      fallback={
+        <LandingPage
+          busy={busy()}
+          errorMsg={errorMsg()}
+          notice={notice()}
+          onSignIn={() => void handleSignIn()}
+        />
+      }
+    >
     <div class="app">
       <header class="topbar no-print">
         <div class="brand">
@@ -1472,5 +1484,6 @@ export default function App() {
         />
       </Show>
     </div>
+    </Show>
   );
 }
