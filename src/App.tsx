@@ -1518,7 +1518,7 @@ export default function App() {
 
         <Show when={!publicLoading() && publicError()}>
           <section class="card center-state">
-            <p class="error-text">{publicError()}</p>
+            <p class="error-text">{localizeServerMessage(publicError(), lang())}</p>
           </section>
         </Show>
 
@@ -1526,7 +1526,7 @@ export default function App() {
           {(infoData) => (
             <>
               <Show when={publicPerms().publicMessage}>
-                <div class="banner warn">{publicPerms().publicMessage}</div>
+                <div class="banner warn">{localizeServerMessage(publicPerms().publicMessage, lang())}</div>
               </Show>
               <section class="pub-card">
                 <div class="pub-top">
@@ -1730,7 +1730,7 @@ export default function App() {
           <div class="banner error no-print">{localizeServerMessage(errorMsg(), lang())}</div>
         </Show>
         <Show when={notice()}>
-          <div class="banner ok no-print">{notice()}</div>
+          <div class="banner ok no-print">{localizeServerMessage(notice(), lang())}</div>
         </Show>
 
         <Show when={!isSignedIn()}>
@@ -1763,7 +1763,7 @@ export default function App() {
 
         <Show when={isSignedIn()}>
           <Show when={ownerPerms().ownerMessage}>
-            <div class="banner warn no-print">{ownerPerms().ownerMessage}</div>
+            <div class="banner warn no-print">{localizeServerMessage(ownerPerms().ownerMessage, lang())}</div>
           </Show>
           <Show when={ownerPerms().requiresReset}>
             <section class="card center-state">
@@ -1957,7 +1957,7 @@ export default function App() {
                       </Show>
                     </div>
                     <Show when={docCheckError()}>
-                      <div class="banner error" style={{ 'margin-top': '10px' }}>{docCheckError()}</div>
+                      <div class="banner error" style={{ 'margin-top': '10px' }}>{localizeServerMessage(docCheckError(), lang())}</div>
                     </Show>
                     <Show when={docCheckResult()}>
                       {(res) => (
