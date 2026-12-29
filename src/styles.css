@@ -2592,7 +2592,7 @@ th {
   line-height: 1.25;
 }
 
-.lp2-trust-item span {
+.lp2-trust-item > div span {
   display: block;
   font-size: 0.8rem;
   color: var(--lp-muted);
@@ -2608,6 +2608,11 @@ th {
   place-items: center;
   flex-shrink: 0;
   color: #ffffff;
+}
+
+.lp2-icon-badge svg {
+  display: block;
+  flex-shrink: 0;
 }
 
 .lp2-icon-lg {
@@ -2825,11 +2830,11 @@ th {
 }
 
 .lp2-fact-tile {
-  background: var(--lp-bg);
+  background: var(--lp-surface);
   border: 1px solid var(--lp-border);
-  border-top: 3px solid var(--lp-accent);
-  border-radius: 12px;
-  padding: 16px;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: var(--lp-shadow-sm);
 }
 
 .lp2-fact-tile span {
@@ -2855,10 +2860,11 @@ th {
 }
 
 .lp2-soft-card {
-  background: var(--lp-bg);
+  background: var(--lp-surface);
   border: 1px solid var(--lp-border);
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 22px;
+  box-shadow: var(--lp-shadow-sm);
 }
 
 .lp2-soft-card-tint {
@@ -2970,7 +2976,7 @@ th {
   font-size: 0.95rem;
 }
 
-.lp2-urgency-left span {
+.lp2-urgency-left > div span {
   display: block;
   font-size: 0.85rem;
   color: var(--lp-muted);
