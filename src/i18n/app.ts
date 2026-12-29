@@ -993,3 +993,39 @@ const HI: AppCopy = {
 export function getAppCopy(lang: Lang): AppCopy {
   return lang === 'hi' ? HI : EN;
 }
+
+const SERVER_MSG_HI: Array<[RegExp, string | ((m: RegExpMatchArray) => string)]> = [
+  [/^That name is already taken\. Try another one\.$/i, 'यह नाम पहले से उपयोग में है। कोई दूसरा नाम आज़माएँ।'],
+  [/^This Google account already has an active pharmacy listing \(([^)]+)\)\./i, (m) => `इस Google खाते से पहले से एक सक्रिय फ़ार्मेसी लिस्टिंग (${m[1]}) जुड़ी है। बदलाव या हटाने के लिए सपोर्ट से संपर्क करें।`],
+  [/^This mobile number is already used on another active listing\./i, 'यह मोबाइल नंबर पहले से किसी अन्य सक्रिय लिस्टिंग में उपयोग किया जा चुका है। यदि यह आपकी फ़ार्मेसी है तो सपोर्ट से संपर्क करें।'],
+  [/^This license (or pharmacist registration )?is already registered on another account\./i, 'यह लाइसेंस या फ़ार्मासिस्ट पंजीकरण पहले से किसी अन्य खाते पर दर्ज है। यदि यह आपकी फ़ार्मेसी है तो सपोर्ट से संपर्क करें।'],
+  [/^Registration is (temporarily )?busy right now\.|^Registration is temporarily busy\./i, 'पंजीकरण अभी व्यस्त है। कृपया एक मिनट बाद फिर प्रयास करें।'],
+  [/^Service is busy right now\./i, 'सेवा अभी व्यस्त है। कृपया एक मिनट बाद फिर प्रयास करें।'],
+  [/^Please try again later\.$/i, 'कृपया बाद में फिर प्रयास करें।'],
+  [/^Could not claim this name\./i, 'यह नाम सुरक्षित नहीं किया जा सका। कृपया थोड़ी देर में फिर प्रयास करें।'],
+  [/^Use 3[–-]40 letters, numbers, or hyphens/i, '3–40 अक्षर, अंक या हाइफ़न का उपयोग करें (जैसे: sharma-medical)।'],
+  [/^Please sign in with Google again/i, 'कृपया पहले Google से फिर से साइन इन करें।'],
+  [/^Sign in with Google to manage your pharmacy link\./i, 'अपना फ़ार्मेसी लिंक प्रबंधित करने के लिए Google से साइन इन करें।'],
+  [/^Unauthorized: you can only manage a link for your own pharmacy sheet\./i, 'अनधिकृत: आप केवल अपनी फ़ार्मेसी शीट का लिंक प्रबंधित कर सकते हैं।'],
+  [/^Custom web addresses are not enabled yet\./i, 'कस्टम वेब पता अभी सक्षम नहीं है।'],
+  [/^Invalid sheet identifier\./i, 'अमान्य शीट पहचानकर्ता।'],
+  [/^No active listing found for this pharmacy\./i, 'इस फ़ार्मेसी के लिए कोई सक्रिय लिस्टिंग नहीं मिली।'],
+  [/^This listing is suspended by the administrator/i, 'यह लिस्टिंग व्यवस्थापक द्वारा निलंबित है और स्वयं हटाई नहीं जा सकती।'],
+  [/^Enter your phone number or email\.$/i, 'अपना फ़ोन नंबर या ईमेल दर्ज करें।'],
+  [/^Please provide your phone number or email/i, 'कृपया अपना फ़ोन नंबर या ईमेल दर्ज करें ताकि हम आपसे संपर्क कर सकें।'],
+  [/^Use our WhatsApp or email below to submit a dispute\./i, 'आपत्ति दर्ज करने के लिए नीचे WhatsApp या ईमेल का उपयोग करें।'],
+  [/^Could not submit dispute right now\./i, 'अभी आपत्ति दर्ज नहीं की जा सकी। कृपया बाद में फिर प्रयास करें।'],
+  [/^Could not reach the portal right now\./i, 'अभी पोर्टल से संपर्क नहीं हो पा रहा है। कृपया सीधे संपर्क करें।'],
+  [/^Could not delist your listing right now\./i, 'अभी आपकी लिस्टिंग हटाई नहीं जा सकी। कृपया बाद में फिर प्रयास करें।'],
+  [/^Your custom link is locked after setup/i, 'आपका QR पोस्टर सुरक्षित रखने के लिए सेटअप के बाद कस्टम लिंक लॉक है। बदलाव के लिए WhatsApp या ईमेल से सपोर्ट से संपर्क करें।'],
+];
+
+export function localizeServerMessage(msg: string, lang: Lang): string {
+  if (!msg || lang !== 'hi') return msg;
+  const trimmed = msg.trim();
+  for (const [re, out] of SERVER_MSG_HI) {
+    const match = trimmed.match(re);
+    if (match) return typeof out === 'function' ? out(match) : out;
+  }
+  return msg;
+}

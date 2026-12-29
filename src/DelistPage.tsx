@@ -1,5 +1,5 @@
 import { createSignal, Show } from 'solid-js';
-import { getAppCopy, type Lang } from './i18n';
+import { getAppCopy, localizeServerMessage, type Lang } from './i18n';
 
 interface Props {
   lang?: Lang;
@@ -49,7 +49,7 @@ export function DelistPage(props: Props) {
           </label>
 
           <Show when={props.error}>
-            <div class="banner error" style={{ margin: '0' }}>{props.error}</div>
+            <div class="banner error" style={{ margin: '0' }}>{localizeServerMessage(props.error!, props.lang ?? 'en')}</div>
           </Show>
 
           <div class="spa-actions">

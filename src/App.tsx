@@ -22,7 +22,7 @@ import { ContactFooter } from './ContactFooter';
 import { DelistPage } from './DelistPage';
 import { buildDisputeHash, DisputePage, parseDisputeHash, type DisputeTarget } from './DisputePage';
 import { LandingPage } from './LandingPage';
-import { getAppCopy, getInitialLang, saveLang, type Lang } from './i18n';
+import { getAppCopy, getInitialLang, localizeServerMessage, saveLang, type Lang } from './i18n';
 import { MapPicker } from './MapPicker';
 import { PharmacistVerifyCard, type PharmacistVerifyState } from './PharmacistVerifyCard';
 import { checkRemoteVerificationStatus } from './pharmacistVerify';
@@ -1724,7 +1724,7 @@ export default function App() {
       {/* ==================== OWNER PORTAL ==================== */}
       <Show when={mode() === 'owner' && !showDispute() && !showDelist()}>
         <Show when={errorMsg()}>
-          <div class="banner error no-print">{errorMsg()}</div>
+          <div class="banner error no-print">{localizeServerMessage(errorMsg(), lang())}</div>
         </Show>
         <Show when={notice()}>
           <div class="banner ok no-print">{notice()}</div>

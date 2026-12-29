@@ -31,4 +31,4 @@ export function getLandingCopy(lang: Lang): LandingCopy {
   return DICT[lang];
 }
 
-export { getAppCopy, type AppCopy } from './app';
+export { getAppCopy, localizeServerMessage, type AppCopy } from './app';

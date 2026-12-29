@@ -1,6 +1,6 @@
 import { createSignal, Show } from 'solid-js';
 import { buildContactLinks } from './compliance';
-import { getAppCopy, type Lang } from './i18n';
+import { getAppCopy, localizeServerMessage, type Lang } from './i18n';
 import { CONTACT_EMAIL, CONTACT_WHATSAPP, submitDispute } from './registry';
 
 export interface DisputeTarget {
@@ -170,7 +170,7 @@ export function DisputePage(props: Props) {
               </div>
 
               <Show when={error()}>
-                <div class="banner error" style={{ margin: '0' }}>{error()}</div>
+                <div class="banner error" style={{ margin: '0' }}>{localizeServerMessage(error(), props.lang ?? 'en')}</div>
               </Show>
 
               <div class="spa-actions">
