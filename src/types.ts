@@ -21,6 +21,7 @@ export interface PharmacyInfo {
   pharmacist_photo_url: string;
   form_doc_checked: string;
   form_doc_note: string;
+  csv_column_map?: string;
   last_updated: string;
 }
 

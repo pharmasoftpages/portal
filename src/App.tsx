@@ -137,6 +137,7 @@ const EMPTY_PHARMACY: PharmacyInfo = {
   pharmacist_photo_url: '',
   form_doc_checked: '',
   form_doc_note: '',
+  csv_column_map: '',
   last_updated: '',
 };
 
@@ -1276,9 +1277,10 @@ export default function App() {
   function applyHeadersAndRows(headers: string[], rows: string[][]) {
     const auto = autoMapHeaders(headers);
     try {
-      const saved = localStorage.getItem(MAPPING_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as Record<string, string>;
+      const sheetMapRaw = info().csv_column_map?.trim();
+      const raw = sheetMapRaw || localStorage.getItem(MAPPING_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Record<string, string>;
         (Object.keys(auto) as StockColumnKey[]).forEach((field) => {
           if (auto[field] === -1 && parsed[field]) {
             const idx = headers.indexOf(parsed[field]);
@@ -1354,7 +1356,9 @@ export default function App() {
       (Object.keys(mapping) as StockColumnKey[]).forEach((k) => {
         if (mapping[k] >= 0 && headers[mapping[k]]) saved[k] = headers[mapping[k]];
       });
-      localStorage.setItem(MAPPING_STORAGE_KEY, JSON.stringify(saved));
+      const json = JSON.stringify(saved);
+      updateInfo('csv_column_map', json);
+      localStorage.setItem(MAPPING_STORAGE_KEY, json);
     } catch {
       // ignore
     }
