@@ -1471,7 +1471,11 @@ export default function App() {
             <BrandLogo size={24} />
           </div>
           <div>
-            <h1>UPFSDA Pharmacy Directory</h1>
+            <h1>
+              {mode() === 'public' && publicInfo()?.pharmacy_name
+                ? publicInfo()!.pharmacy_name
+                : 'UPFSDA Pharmacy Directory'}
+            </h1>
             <p>{t().header.subtitle}</p>
           </div>
         </div>
