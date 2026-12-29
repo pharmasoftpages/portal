@@ -717,10 +717,7 @@ export default function App() {
           // ignore
         }
       }
-      const hasSavedDetails = Boolean(
-        data.info.pharmacy_name.trim() || data.info.license_number.trim() || data.stock.length > 0,
-      );
-      const isPublished = Boolean(entry || hasSavedDetails);
+      const isPublished = Boolean(entry);
       setIsListingPublished(isPublished);
       if (restore) {
         if (openDashboard) navigateOwnerTab('profile', { replace: true });
