@@ -1006,6 +1006,13 @@ export function getAppCopy(lang: Lang): AppCopy {
 const SERVER_MSG_HI: Array<[RegExp, string | ((m: RegExpMatchArray) => string)]> = [
   [/^That name is already taken\. Try another one\.$/i, 'यह नाम पहले से उपयोग में है। कोई दूसरा नाम आज़माएँ।'],
   [/^This Google account already has an active pharmacy listing \(([^)]+)\)\./i, (m) => `इस Google खाते से पहले से एक सक्रिय फ़ार्मेसी लिस्टिंग (${m[1]}) जुड़ी है। बदलाव या हटाने के लिए सपोर्ट से संपर्क करें।`],
+  [/^Already registered on another active listing:\s*([^.]+)\./i, (m) => {
+    const hiFields = m[1]
+      .replace(/drug license number/gi, 'ड्रग लाइसेंस संख्या')
+      .replace(/pharmacist registration number/gi, 'फ़ार्मासिस्ट पंजीकरण संख्या')
+      .replace(/verified mobile number/gi, 'सत्यापित मोबाइल नंबर');
+    return `यह पहले से किसी अन्य सक्रिय लिस्टिंग पर दर्ज है: ${hiFields}। कृपया दूसरा मान दर्ज करें या यदि यह आपकी फ़ार्मेसी है तो सपोर्ट से संपर्क करें।`;
+  }],
   [/^This mobile number is already used on another active listing\./i, 'यह मोबाइल नंबर पहले से किसी अन्य सक्रिय लिस्टिंग में उपयोग किया जा चुका है। यदि यह आपकी फ़ार्मेसी है तो सपोर्ट से संपर्क करें।'],
   [/^This license (or pharmacist registration )?is already registered on another account\./i, 'यह लाइसेंस या फ़ार्मासिस्ट पंजीकरण पहले से किसी अन्य खाते पर दर्ज है। यदि यह आपकी फ़ार्मेसी है तो सपोर्ट से संपर्क करें।'],
   [/^Registration is (temporarily )?busy right now\.|^Registration is temporarily busy\./i, 'पंजीकरण अभी व्यस्त है। कृपया एक मिनट बाद फिर प्रयास करें।'],

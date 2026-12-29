@@ -310,20 +310,23 @@ function doPost(e) {
       var pharmCollision = Boolean(incomingPharmRegHash && rPharmHash && incomingPharmRegHash === rPharmHash);
       var phoneCollision = Boolean(incomingPhoneHash && rPhoneHash && incomingPhoneHash === rPhoneHash);
       if (licCollision || pharmCollision || phoneCollision) {
-        var collisionReason = licCollision
-          ? 'Duplicate drug license'
-          : pharmCollision
-            ? 'Duplicate pharmacist registration'
-            : 'Duplicate verified mobile number';
+        var collisionFields = [];
+        if (licCollision) collisionFields.push('drug license number');
+        if (pharmCollision) collisionFields.push('pharmacist registration number');
+        if (phoneCollision) collisionFields.push('verified mobile number');
+        var fieldSummary = collisionFields.join(', ');
+        var collisionReason = 'Duplicate ' + fieldSummary;
         var collisionHash = licCollision ? incomingLicenseHash : pharmCollision ? incomingPharmRegHash : incomingPhoneHash;
         logDispute_('duplicate_collision', collisionReason, rUser, rSheet, collisionHash, callerEmail, 'Blocked automatic duplicate claim');
         notifyAdminDispute_('duplicate_collision', collisionReason, rUser, rSheet, callerEmail, 'Blocked duplicate claim on new sheetId ' + sheetId);
         return jsonResponse({
           ok: false,
           duplicateCollision: true,
-          error: phoneCollision
-            ? 'This mobile number is already used on another active listing. Contact support if this is your pharmacy.'
-            : 'This license or pharmacist registration is already registered on another account. Contact support if this is your pharmacy.',
+          collisionFields: collisionFields,
+          error:
+            'Already registered on another active listing: ' +
+            fieldSummary +
+            '. Use a different value or contact support if this is your pharmacy.',
         });
       }
     }

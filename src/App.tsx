@@ -1048,13 +1048,7 @@ export default function App() {
         setClaimingLink(false);
         if (!claimResult.ok) {
           setErrorMsg(claimResult.message);
-          if (claimResult.duplicateCollision) {
-            openDisputePage({
-              username: candidate,
-              sheetId: activeSheetId,
-              licenseNumber: updatedInfo.license_number,
-            });
-          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
         }
         setClaimedUsername(claimResult.username);
@@ -1181,13 +1175,7 @@ export default function App() {
     setBusy(false);
     if (!result.ok) {
       setErrorMsg(result.message);
-      if (result.duplicateCollision) {
-        openDisputePage({
-          username: candidate,
-          sheetId: sheetId(),
-          licenseNumber: info().license_number,
-        });
-      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     setClaimedUsername(result.username);
