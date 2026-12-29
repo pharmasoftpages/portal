@@ -24,9 +24,11 @@ import { DelistPage } from './DelistPage';
 import { buildDisputeHash, DisputePage, parseDisputeHash, type DisputeTarget } from './DisputePage';
 import { LandingPage } from './LandingPage';
 import { buildPolicyHash, parsePolicyHash, PolicyPage, type PolicyType } from './PolicyPage';
+import { parseOwnerHash, syncOwnerHash } from './router';
 import { StorefrontView } from './StorefrontView';
 import { TemplatePicker } from './TemplatePicker';
-import { type StoreTemplate } from './templates';
+import { TemplatePreviewPage } from './TemplatePreviewPage';
+import { DEFAULT_TEMPLATE_ID, type StoreTemplate } from './templates';
 import { getAppCopy, getInitialLang, localizeServerMessage, saveLang, type Lang } from './i18n';
 import { MapPicker } from './MapPicker';
 import { PharmacistVerifyCard, type PharmacistVerifyState } from './PharmacistVerifyCard';
@@ -164,18 +166,14 @@ function formatDate(iso: string): string {
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-const OWNER_TABS: readonly OwnerTab[] = ['profile', 'stock', 'qr'];
-
 function readOwnerTabFromUrl(): OwnerTab {
-  if (typeof window === 'undefined') return 'profile';
-  const hash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
-  return OWNER_TABS.includes(hash as OwnerTab) ? (hash as OwnerTab) : 'profile';
+  const parsed = parseOwnerHash();
+  if (!parsed) return 'profile';
+  return parsed.route === 'template-preview' ? 'qr' : parsed.route;
 }
 
 function isOwnerTabHash(): boolean {
-  if (typeof window === 'undefined') return false;
-  const hash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
-  return OWNER_TABS.includes(hash as OwnerTab);
+  return parseOwnerHash() !== null;
 }
 
 function isAuthExpiredError(err: unknown): boolean {
@@ -217,9 +215,23 @@ function toUserErrorMessage(err: unknown, fallback: string): string {
 }
 
 export default function App() {
+  const initialRoute = parseOwnerHash();
   const [mode, setMode] = createSignal<'public' | 'owner'>('owner');
-  const [showDashboard, setShowDashboard] = createSignal(isOwnerTabHash());
+  const [showDashboard, setShowDashboard] = createSignal(initialRoute !== null);
   const [ownerTab, setOwnerTab] = createSignal<OwnerTab>(readOwnerTabFromUrl());
+  const [showTemplatePreview, setShowTemplatePreview] = createSignal(
+    initialRoute?.route === 'template-preview',
+  );
+  const [templateTier, setTemplateTier] = createSignal<'all' | 'free' | 'paid'>(
+    initialRoute?.tier ?? 'all',
+  );
+  const [previewTplId, setPreviewTplId] = createSignal<string>(
+    initialRoute?.tpl ?? DEFAULT_TEMPLATE_ID,
+  );
+  const [previewDevice, setPreviewDevice] = createSignal<'desktop' | 'mobile'>(
+    initialRoute?.device ?? 'desktop',
+  );
+  const [previewSearch, setPreviewSearch] = createSignal<string>(initialRoute?.q ?? '');
   const [theme, setTheme] = createSignal<'light' | 'dark'>(getInitialTheme());
   const [lang, setLang] = createSignal<Lang>(getInitialLang());
   const t = () => getAppCopy(lang());
@@ -232,6 +244,7 @@ export default function App() {
   function navigateLanding() {
     setMode('owner');
     setShowDashboard(false);
+    setShowTemplatePreview(false);
     setShowDispute(false);
     setShowDelist(false);
     setActivePolicy(null);
@@ -246,17 +259,74 @@ export default function App() {
   function navigateOwnerTab(tab: OwnerTab, options?: { replace?: boolean }) {
     setOwnerTab(tab);
     setShowDashboard(true);
+    setShowTemplatePreview(false);
     setShowDispute(false);
     setShowDelist(false);
     setActivePolicy(null);
     if (typeof window === 'undefined' || mode() !== 'owner') return;
-    const targetHash = `#${tab}`;
-    if (window.location.hash === targetHash) return;
-    const nextUrl = `${window.location.pathname}${window.location.search}${targetHash}`;
-    if (options?.replace) {
-      window.history.replaceState({ ownerTab: tab }, '', nextUrl);
-    } else {
-      window.history.pushState({ ownerTab: tab }, '', nextUrl);
+    syncOwnerHash(
+      {
+        route: tab,
+        step: tab === 'profile' ? profileStep() : undefined,
+        tier: tab === 'qr' ? templateTier() : undefined,
+      },
+      options?.replace ? 'replace' : 'push',
+    );
+  }
+
+  function openTemplatePreview(tplId: string) {
+    setPreviewTplId(tplId);
+    setShowTemplatePreview(true);
+    setShowDashboard(true);
+    setShowDispute(false);
+    setShowDelist(false);
+    setActivePolicy(null);
+    syncOwnerHash(
+      {
+        route: 'template-preview',
+        tpl: tplId,
+        device: previewDevice(),
+        q: previewSearch() || undefined,
+      },
+      'push',
+    );
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function changeTemplateTier(tier: 'all' | 'free' | 'paid') {
+    setTemplateTier(tier);
+    if (mode() === 'owner' && showDashboard() && !showTemplatePreview() && ownerTab() === 'qr') {
+      syncOwnerHash({ route: 'qr', tier }, 'replace');
+    }
+  }
+
+  function updatePreviewDevice(device: 'desktop' | 'mobile') {
+    setPreviewDevice(device);
+    if (showTemplatePreview()) {
+      syncOwnerHash(
+        { route: 'template-preview', tpl: previewTplId(), device, q: previewSearch() || undefined },
+        'replace',
+      );
+    }
+  }
+
+  function updatePreviewSearch(q: string) {
+    setPreviewSearch(q);
+    if (showTemplatePreview()) {
+      syncOwnerHash(
+        { route: 'template-preview', tpl: previewTplId(), device: previewDevice(), q: q || undefined },
+        'replace',
+      );
+    }
+  }
+
+  function stepPreviewTemplate(tpl: StoreTemplate) {
+    setPreviewTplId(tpl.id);
+    if (showTemplatePreview()) {
+      syncOwnerHash(
+        { route: 'template-preview', tpl: tpl.id, device: previewDevice(), q: previewSearch() || undefined },
+        'replace',
+      );
     }
   }
 
@@ -619,10 +689,26 @@ export default function App() {
         return;
       }
       setMode('owner');
-      if (isOwnerTabHash() && accessToken()) {
+      const parsedRoute = parseOwnerHash();
+      if (parsedRoute && accessToken()) {
         setShowDashboard(true);
-        setOwnerTab(readOwnerTabFromUrl());
+        if (parsedRoute.route === 'template-preview') {
+          setShowTemplatePreview(true);
+          if (parsedRoute.tpl) setPreviewTplId(parsedRoute.tpl);
+          if (parsedRoute.device) setPreviewDevice(parsedRoute.device);
+          setPreviewSearch(parsedRoute.q ?? '');
+        } else {
+          setShowTemplatePreview(false);
+          setOwnerTab(parsedRoute.route);
+          if (parsedRoute.route === 'profile' && parsedRoute.step) {
+            setProfileStep(parsedRoute.step as 1 | 2 | 3 | 4);
+          }
+          if (parsedRoute.route === 'qr' && parsedRoute.tier) {
+            setTemplateTier(parsedRoute.tier);
+          }
+        }
       } else {
+        setShowTemplatePreview(false);
         setShowDashboard(false);
       }
     };
@@ -1443,6 +1529,20 @@ export default function App() {
     setNotice(t().msg.addedScanned(items.length));
   }
 
+  createEffect(() => {
+    const step = profileStep();
+    if (
+      typeof window !== 'undefined' &&
+      mode() === 'owner' &&
+      isSignedIn() &&
+      showDashboard() &&
+      !showTemplatePreview() &&
+      ownerTab() === 'profile'
+    ) {
+      syncOwnerHash({ route: 'profile', step }, 'replace');
+    }
+  });
+
   async function handleSelectTemplate(tpl: StoreTemplate) {
     if (tpl.tier !== 'free') return;
     const token = accessToken();
@@ -1599,6 +1699,31 @@ export default function App() {
 
       {/* ==================== OWNER PORTAL ==================== */}
       <Show when={mode() === 'owner' && isSignedIn() && showDashboard() && !showDispute() && !showDelist() && !activePolicy()}>
+        <Show
+          when={!showTemplatePreview()}
+          fallback={
+            <TemplatePreviewPage
+              lang={lang()}
+              tplId={previewTplId()}
+              selectedId={info().template_id || ''}
+              device={previewDevice()}
+              search={previewSearch()}
+              busy={busy()}
+              info={info()}
+              stock={stock()}
+              slug={claimedUsername() || 'your-pharmacy'}
+              shareUrl={shareUrl()}
+              formatDate={formatDate}
+              mapEmbedUrl={buildOsmEmbedUrl(info())}
+              labels={t().pub}
+              onBack={() => navigateOwnerTab('qr')}
+              onChangeTemplate={stepPreviewTemplate}
+              onChangeDevice={updatePreviewDevice}
+              onSearchChange={updatePreviewSearch}
+              onSelectFree={(tpl) => void handleSelectTemplate(tpl)}
+            />
+          }
+        >
         <Show when={errorMsg()}>
           <div class="banner error no-print">{localizeServerMessage(errorMsg(), lang())}</div>
         </Show>
@@ -2491,13 +2616,10 @@ export default function App() {
                 pharmacyName={info().pharmacy_name}
                 shareUrl={shareUrl()}
                 busy={busy()}
-                info={info()}
-                stock={stock()}
-                slug={claimedUsername() || 'your-pharmacy'}
-                formatDate={formatDate}
-                mapEmbedUrl={buildOsmEmbedUrl(info())}
-                labels={t().pub}
+                tier={templateTier()}
+                onTierChange={changeTemplateTier}
                 onSelectFree={(tpl) => void handleSelectTemplate(tpl)}
+                onPreviewTemplate={(tpl) => openTemplatePreview(tpl.id)}
               />
             </Show>
 
@@ -2542,6 +2664,7 @@ export default function App() {
               </a>
             </div>
           </section>
+          </Show>
         </Show>
       </Show>
       <Show when={showDispute()}>

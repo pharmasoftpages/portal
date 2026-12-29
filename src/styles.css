@@ -5179,33 +5179,73 @@ th {
   color: var(--accent);
 }
 
-.tpl-preview-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
+/* ==================== FULL-PAGE TEMPLATE PREVIEW ROUTE ==================== */
+.tpl-page-preview {
   display: flex;
   flex-direction: column;
-  background: rgba(8, 16, 15, 0.82);
-  backdrop-filter: blur(6px);
+  gap: 16px;
 }
 
-.tpl-preview-bar {
+.tpl-page-bar {
+  position: sticky;
+  top: 10px;
+  z-index: 40;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 20px;
+  padding: 12px 16px;
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
 }
 
-.tpl-preview-title {
+.tpl-page-bar-left,
+.tpl-page-bar-right {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+.tpl-step-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tpl-step-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.tpl-page-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tpl-page-canvas {
+  width: 100%;
+  margin: 0 auto;
+  transition: max-width 0.2s ease;
+}
+
+.tpl-page-canvas.mobile {
+  max-width: 410px;
+}
+
+.tpl-page-canvas .pub-mobile-bar {
+  display: none !important;
 }
 
 .tpl-preview-tier {
