@@ -2143,7 +2143,7 @@ th {
 }
 
 .lp-brand-sub {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--lp-muted);
   white-space: nowrap;
@@ -2194,7 +2194,7 @@ th {
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.24);
   color: #ccfbf1;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   margin-bottom: 16px;
@@ -2308,7 +2308,7 @@ th {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 310px;
+  max-width: 350px;
   background: #0d1b19;
   border-radius: 34px;
   padding: 10px;
@@ -2361,7 +2361,7 @@ th {
 }
 
 .lp2-phone-city {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   opacity: 0.88;
 }
 
@@ -2372,7 +2372,7 @@ th {
 
 .lp2-phone-meta-row span {
   display: block;
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   color: #5b6f6a;
@@ -2380,7 +2380,7 @@ th {
 
 .lp2-phone-meta-row strong {
   display: block;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: #111e1b;
 }
@@ -2393,7 +2393,7 @@ th {
 
 .lp2-phone-pharm small {
   display: block;
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   font-weight: 800;
   color: #5b6f6a;
 }
@@ -2406,7 +2406,7 @@ th {
   color: #0f766e;
   display: grid;
   place-items: center;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 800;
   flex-shrink: 0;
 }
@@ -2420,7 +2420,7 @@ th {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 7px;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 
@@ -2430,7 +2430,7 @@ th {
   color: #0f766e;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
 }
 
 .lp2-phone-row {
@@ -2444,12 +2444,12 @@ th {
 
 .lp2-phone-row strong {
   display: block;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .lp2-phone-row small {
   display: block;
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   color: #637771;
 }
 
@@ -2465,14 +2465,14 @@ th {
   border-radius: 999px;
   background: #e6f4f1;
   color: #0f766e;
-  font-size: 0.625rem;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 
 .lp2-phone-foot {
   background: #f4f7f6;
   text-align: center;
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: #5b6f6a;
   padding: 7px 10px;
@@ -2483,7 +2483,7 @@ th {
   left: 8px;
   bottom: 44px;
   z-index: 3;
-  width: 158px;
+  width: 176px;
   background: #ffffff;
   color: #111e1b;
   border-radius: 16px;
@@ -2495,7 +2495,7 @@ th {
 
 .lp2-qr-kicker {
   display: block;
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: #0f766e;
@@ -2504,14 +2504,14 @@ th {
 
 .lp2-qr-standee strong {
   display: block;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   margin-top: 6px;
   line-height: 1.2;
 }
 
 .lp2-qr-standee small {
   display: block;
-  font-size: 0.625rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #5b6f6a;
@@ -2528,7 +2528,7 @@ th {
   border-radius: 999px;
   background: #ffffff;
   color: #111e1b;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
   white-space: nowrap;
@@ -2594,7 +2594,7 @@ th {
 
 .lp2-trust-item > div span {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   color: var(--lp-muted);
   line-height: 1.3;
 }
@@ -2667,7 +2667,7 @@ th {
   border-radius: 999px;
   background: var(--lp-accent-soft);
   color: var(--lp-accent);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 800;
   display: grid;
   place-items: center;
@@ -2721,7 +2721,7 @@ th {
 }
 
 .lp2-doc-tag {
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2749,7 +2749,7 @@ th {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;
@@ -2776,7 +2776,7 @@ th {
   border-radius: 7px;
   background: var(--lp-accent-soft);
   color: var(--lp-accent);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 800;
   display: grid;
   place-items: center;
@@ -2785,7 +2785,7 @@ th {
 
 .lp2-doc-field small {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   color: var(--lp-muted);
@@ -2799,7 +2799,7 @@ th {
 
 .lp2-mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.85rem !important;
+  font-size: 0.875rem !important;
 }
 
 .lp2-doc-table-wrap {
@@ -2812,7 +2812,7 @@ th {
   align-items: center;
   padding: 10px 22px;
   background: var(--lp-surface-alt);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 
@@ -2839,7 +2839,7 @@ th {
 
 .lp2-fact-tile span {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: var(--lp-accent);
@@ -2921,7 +2921,7 @@ th {
 
 .lp2-who-row .lp-card-tag {
   margin-bottom: 5px;
-  font-size: 0.7rem;
+  font-size: 0.875rem;
 }
 
 .lp2-who-row strong {
@@ -2932,7 +2932,7 @@ th {
 
 .lp2-who-row p {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--lp-muted);
   line-height: 1.45;
 }
@@ -2978,7 +2978,7 @@ th {
 
 .lp2-urgency-left > div span {
   display: block;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--lp-muted);
 }
 
@@ -3017,7 +3017,7 @@ th {
   align-items: center;
   gap: 10px;
   margin-bottom: 6px;
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.06em;
 }
@@ -3080,7 +3080,7 @@ th {
 
 .lp2-spec-pill span {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   color: #b6cbc7;
   line-height: 1.4;
 }
@@ -3140,7 +3140,7 @@ th {
 }
 
 .lp2-poster-tag {
-  font-size: 0.65rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   padding: 2px 7px;
@@ -3155,12 +3155,12 @@ th {
 }
 
 .lp2-poster-card strong {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   line-height: 1.25;
 }
 
 .lp2-poster-card small {
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   opacity: 0.78;
   overflow-wrap: anywhere;
 }
@@ -3236,7 +3236,7 @@ th {
 
 .lp2-vis-label {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3278,7 +3278,7 @@ th {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--lp-muted);
 }
 
@@ -3306,7 +3306,7 @@ th {
 }
 
 .lp2-compare-table th {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   font-weight: 800;
   background: var(--lp-surface-alt);
   color: var(--lp-ink);
@@ -3459,7 +3459,7 @@ th {
   max-width: 760px;
   margin: 18px auto 0;
   text-align: center;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--lp-muted);
   line-height: 1.55;
 }
@@ -3633,7 +3633,7 @@ th {
 }
 
 .pub-type {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -3697,7 +3697,7 @@ th {
   color: #b45309;
   border: 1px solid rgba(245, 158, 11, 0.35);
   border-radius: 6px;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   padding: 4px 10px;
@@ -3724,7 +3724,7 @@ th {
 
 .pub-meta span {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3790,7 +3790,7 @@ th {
 }
 
 .pub-table th {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -3824,7 +3824,7 @@ th {
 
 .pub-table td span:not(.pill) {
   display: block;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--muted);
   margin-top: 2px;
 }
