@@ -66,9 +66,9 @@ body {
 }
 
 .app {
-  max-width: 1180px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 20px 20px 56px;
+  padding: 20px 24px 56px;
 }
 
 .app:has(.lp-footer) {
@@ -1544,9 +1544,9 @@ th {
 }
 
 .app > .lp-footer .lp-wrap {
-  max-width: 1180px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
   box-sizing: border-box;
 }
 
@@ -2169,12 +2169,13 @@ th {
 
 /* ==================== Public Storefront (mirrors landing preview card) ==================== */
 .pub-card {
-  max-width: 960px;
+  width: 100%;
+  box-sizing: border-box;
   margin: 8px auto 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
-  padding: 24px;
+  padding: 28px 32px;
   box-shadow: 0 18px 44px rgba(15, 23, 42, 0.07);
 }
 
