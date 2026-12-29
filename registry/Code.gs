@@ -326,7 +326,7 @@ function doPost(e) {
           error:
             'Already registered on another active listing: ' +
             fieldSummary +
-            '. Use a different value or contact support if this is your pharmacy.',
+            '. Use a different value, or file a dispute and contact support if this is your pharmacy.',
         });
       }
     }
