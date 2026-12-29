@@ -707,6 +707,13 @@ export default function App() {
         } catch {
           // ignore
         }
+        void checkStaticRegistryLive(entry.username, existing.id).then((live) => {
+          if (live) {
+            setLinkPublishState('live');
+          } else {
+            startPublishPoll(entry.username, existing.id);
+          }
+        });
       } else {
         setClaimedUsername('');
         setOwnerStatus('active');
@@ -2547,7 +2554,32 @@ export default function App() {
               </section>
             </Show>
 
-            <Show when={shareUrl()}>
+            <Show when={shareUrl() && (linkPublishState() === 'publishing' || linkPublishState() === 'timeout')}>
+              <section class="card center-state publish-wait-card" aria-live="polite">
+                <Show
+                  when={linkPublishState() === 'publishing'}
+                  fallback={
+                    <>
+                      <h3 class="section-title" style={{ margin: 0 }}>{t().qr.settingUpTitle}</h3>
+                      <p class="muted" style={{ margin: '6px 0 14px' }}>{t().qr.timeout}</p>
+                      <button
+                        type="button"
+                        class="btn primary"
+                        onClick={() => startPublishPoll(claimedUsername(), sheetId())}
+                      >
+                        {t().qr.checkAgain}
+                      </button>
+                    </>
+                  }
+                >
+                  <div class="publish-spinner" aria-hidden="true" />
+                  <h3 class="section-title" style={{ margin: '14px 0 6px' }}>{t().qr.settingUpTitle}</h3>
+                  <p class="muted" style={{ margin: 0 }}>{t().qr.settingUpSub}</p>
+                </Show>
+              </section>
+            </Show>
+
+            <Show when={shareUrl() && linkPublishState() !== 'publishing' && linkPublishState() !== 'timeout'}>
               <section class="card">
                 <div class="poster">
                   <div class="pill" style={{ 'margin-bottom': '8px' }}>{t().qr.posterBadge}</div>

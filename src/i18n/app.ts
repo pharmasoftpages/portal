@@ -217,6 +217,9 @@ export interface AppCopy {
     claiming: string;
     claimLink: string;
     publishing: string;
+    settingUpTitle: string;
+    settingUpSub: string;
+    checkAgain: string;
     live: string;
     timeout: string;
     posterBadge: string;
@@ -546,8 +549,11 @@ const EN: AppCopy = {
     slugPh: 'e.g. sharma-medical',
     claiming: 'Claiming…',
     claimLink: 'Claim Link',
-    publishing: 'Link saved. It will be live in a few minutes — checking automatically…',
-    live: 'Your link is live and ready to share!',
+    publishing: 'Link saved. Setting up your website and QR code…',
+    settingUpTitle: 'Setting up your website and QR code',
+    settingUpSub: 'This usually takes 1–3 minutes. Your link and QR code will appear automatically once live.',
+    checkAgain: 'Check Again',
+    live: 'Your website and QR code are live.',
     timeout: 'Your link is saved and still publishing in the background. Please refresh in a minute.',
     posterBadge: 'Verified Price & Stock List',
     defaultPharmacy: 'Your Pharmacy',
@@ -632,7 +638,7 @@ const EN: AppCopy = {
     draftSaved: 'Draft saved. You can finish the remaining steps and publish anytime.',
     draftSavedLocalOnly: 'Draft saved locally in this browser. Could not sync to Google Drive right now.',
     draftSaveFailed: 'Could not save draft right now. Please try again.',
-    publishedClaimed: 'Published! Your custom link is claimed and will be live in a few minutes.',
+    publishedClaimed: 'Details saved. Setting up your website and QR code — this usually takes 1–3 minutes.',
     publishedLive: 'Published. Your QR code and public price list are now live.',
     publishedNewLive: 'Page created and published. Pharmacist mobile number verified. Your QR code and public price list are now live.',
     verifyWaitErr: 'Pharmacist mobile verification is required before publishing. Wait for the WhatsApp confirmation, then click Check Status.',
@@ -876,8 +882,11 @@ const HI: AppCopy = {
     slugPh: 'जैसे sharma-medical',
     claiming: 'दावा हो रहा है…',
     claimLink: 'लिंक सुरक्षित करें',
-    publishing: 'लिंक सहेजा गया। कुछ ही मिनटों में लाइव होगा — स्वतः जाँचा जा रहा है…',
-    live: 'आपका लिंक लाइव है और शेयर करने के लिए तैयार है!',
+    publishing: 'लिंक सहेजा गया। आपकी वेबसाइट और QR कोड तैयार हो रहे हैं…',
+    settingUpTitle: 'आपकी वेबसाइट और QR कोड तैयार हो रहे हैं',
+    settingUpSub: 'इसमें आमतौर पर 1–3 मिनट लगते हैं। लाइव होते ही आपका लिंक और QR कोड अपने आप दिखाई देंगे।',
+    checkAgain: 'फिर से जाँचें',
+    live: 'आपकी वेबसाइट और QR कोड अब लाइव हैं।',
     timeout: 'आपका लिंक सहेजा गया है और अभी प्रकाशित हो रहा है। कृपया एक मिनट बाद रीफ़्रेश करें।',
     posterBadge: 'सत्यापित मूल्य और स्टॉक सूची',
     defaultPharmacy: 'आपकी फ़ार्मेसी',
@@ -962,7 +971,7 @@ const HI: AppCopy = {
     draftSaved: 'ड्राफ़्ट सहेजा गया। आप बाकी चरण कभी भी पूरा कर प्रकाशित कर सकते हैं।',
     draftSavedLocalOnly: 'ड्राफ़्ट इस ब्राउज़र में सहेजा गया। अभी Google Drive से सिंक नहीं हो सका।',
     draftSaveFailed: 'अभी ड्राफ़्ट सहेजा नहीं जा सका। कृपया फिर से प्रयास करें।',
-    publishedClaimed: 'प्रकाशित हो गया! आपका कस्टम लिंक सुरक्षित कर लिया गया है और कुछ ही मिनटों में लाइव होगा।',
+    publishedClaimed: 'विवरण सहेजा गया। आपकी वेबसाइट और QR कोड तैयार हो रहे हैं — इसमें आमतौर पर 1–3 मिनट लगते हैं।',
     publishedLive: 'प्रकाशित हो गया। आपका QR कोड और सार्वजनिक मूल्य सूची अब लाइव हैं।',
     publishedNewLive: 'पेज बनकर प्रकाशित हो गया। फ़ार्मासिस्ट मोबाइल नंबर सत्यापित है। आपका QR कोड और मूल्य सूची अब लाइव हैं।',
     verifyWaitErr: 'प्रकाशित करने से पहले फ़ार्मासिस्ट मोबाइल सत्यापन आवश्यक है। WhatsApp पुष्टि की प्रतीक्षा करें और फिर स्थिति जाँचें पर क्लिक करें।',
