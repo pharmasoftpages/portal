@@ -1618,10 +1618,7 @@ export default function App() {
 
                 <div class="pub-table-wrap">
                   <div class="pub-table-head">
-                    <div class="pub-table-title">
-                      <h3>{t().pub.stockTitle}</h3>
-                      <span class="pill">{t().pub.filterAll(filteredPublicStock().length)}</span>
-                    </div>
+                    <h3>{t().pub.stockTitle}</h3>
                     <input
                       class="pub-table-search"
                       type="search"
