@@ -3793,13 +3793,31 @@ th {
 
 /* ==================== PUBLIC STOREFRONT TEMPLATES ==================== */
 .pub-card.pub-tpl {
+  --t-surface: var(--tpl-surface, var(--surface));
+  --t-page: var(--tpl-page-bg, #f6f9f8);
+  --t-border: var(--tpl-border, var(--border));
+  --t-text: #111e1b;
+  --t-muted: #4f645e;
+  --t-stripe: var(--tpl-stripe, #f3f9f7);
+  --t-soft: var(--tpl-soft, #e6f4f1);
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--tpl-border, var(--border));
+  border: 1px solid var(--t-border);
   border-radius: 18px;
-  background: var(--tpl-surface, var(--surface));
-  color: #111e1b;
+  background: var(--t-surface);
+  color: var(--t-text);
   box-shadow: 0 14px 36px rgba(15, 35, 32, 0.08);
+}
+
+:root[data-theme='dark'] .pub-card.pub-tpl {
+  --t-surface: #111b19;
+  --t-page: #0c1412;
+  --t-border: #243834;
+  --t-text: #ebf2f0;
+  --t-muted: #9ab0aa;
+  --t-stripe: #162421;
+  --t-soft: rgba(45, 212, 191, 0.14);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
 }
 
 .pub-tpl-hero {
@@ -3807,7 +3825,7 @@ th {
   overflow: hidden;
   background: var(--tpl-hero-bg, linear-gradient(135deg, #0b4f4a, #0f766e));
   color: var(--tpl-hero-text, #ffffff);
-  padding: 22px 26px 26px;
+  padding: 24px 28px 28px;
 }
 
 .pub-tpl-hero-pattern {
@@ -3815,7 +3833,7 @@ th {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 88% 20%, rgba(255, 255, 255, 0.16), transparent 40%),
+    radial-gradient(circle at 88% 20%, rgba(255, 255, 255, 0.16), transparent 42%),
     linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
   background-size: auto, 36px 36px, 36px 36px;
@@ -3835,7 +3853,7 @@ th {
 .pub-tpl-url {
   font-size: 0.875rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.88);
   word-break: break-all;
 }
 
@@ -3846,7 +3864,7 @@ th {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 22px;
 }
 
 .pub-tpl-hero-copy {
@@ -3859,24 +3877,24 @@ th {
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  opacity: 0.88;
+  opacity: 0.9;
   margin-bottom: 4px;
 }
 
 .pub-tpl-hero-copy h2 {
   margin: 0 0 6px;
-  font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+  font-size: clamp(1.85rem, 3.2vw, 2.4rem);
   font-weight: 800;
   line-height: 1.15;
   color: var(--tpl-hero-text, #ffffff);
 }
 
 .pub-tpl-address {
-  margin: 0 0 16px;
-  font-size: 0.95rem;
+  margin: 0 0 18px;
+  font-size: 0.975rem;
   line-height: 1.5;
   opacity: 0.92;
-  max-width: 600px;
+  max-width: 620px;
 }
 
 .pub-tpl-btn-primary {
@@ -3898,8 +3916,9 @@ th {
 }
 
 .pub-tpl-pharmacist-badge {
-  background: rgba(255, 255, 255, 0.96);
-  color: #111e1b;
+  background: var(--t-surface);
+  color: var(--t-text);
+  border: 1px solid var(--t-border);
   border-radius: 14px;
   padding: 10px;
   display: flex;
@@ -3908,52 +3927,186 @@ th {
   gap: 4px;
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
   flex-shrink: 0;
-  max-width: 144px;
+  max-width: 148px;
   text-align: center;
 }
 
 .pub-tpl-pharmacist-badge .pub-photo {
-  width: 92px;
-  height: 106px;
+  width: 96px;
+  height: 110px;
   object-fit: cover;
   border-radius: 9px;
 }
 
 .pub-tpl-pharmacist-badge strong {
   font-size: 0.875rem;
-  line-height: 1.2;
+  line-height: 1.25;
+  color: var(--t-text);
 }
 
 .pub-tpl-pharmacist-badge small {
   font-size: 0.875rem;
-  color: #4b5f59;
+  color: var(--t-muted);
 }
 
-/* Overview + Optional Embedded Map */
+/* ---- 5 DISTINCT TEMPLATE LAYOUT ARCHITECTURES ---- */
+
+/* 1. SPLIT: clean surface left + colored pharmacist accent panel */
+.pub-tpl-split .pub-tpl-hero {
+  background: var(--t-surface);
+  color: var(--t-text);
+  border-bottom: 4px solid var(--tpl-primary, #1d4ed8);
+}
+
+.pub-tpl-split .pub-tpl-hero-pattern {
+  background: linear-gradient(120deg, transparent 62%, var(--t-soft) 62%);
+}
+
+.pub-tpl-split .pub-tpl-hero-copy h2 {
+  color: var(--t-text);
+}
+
+.pub-tpl-split .pub-tpl-type {
+  color: var(--tpl-primary, #1d4ed8);
+}
+
+.pub-tpl-split .pub-tpl-address,
+.pub-tpl-split .pub-tpl-url {
+  color: var(--t-muted);
+}
+
+.pub-tpl-split .pub-tpl-btn-primary {
+  background: var(--tpl-primary, #1d4ed8);
+  color: #ffffff;
+  border-color: var(--tpl-primary, #1d4ed8);
+}
+
+.pub-tpl-split .pub-tpl-btn-ghost {
+  background: var(--t-soft);
+  color: var(--t-text);
+  border-color: var(--t-border);
+}
+
+.pub-tpl-split .pub-tpl-pharmacist-badge {
+  background: var(--tpl-hero-bg);
+  color: #ffffff;
+  border: 0;
+}
+
+.pub-tpl-split .pub-tpl-pharmacist-badge strong,
+.pub-tpl-split .pub-tpl-pharmacist-badge small {
+  color: #ffffff;
+}
+
+/* 2. COMPACT: sleek utility bar + high-density info focus */
+.pub-tpl-compact .pub-tpl-hero {
+  padding: 16px 24px;
+  border-top: 5px solid var(--tpl-primary, #334155);
+}
+
+.pub-tpl-compact .pub-tpl-hero-top {
+  margin-bottom: 10px;
+}
+
+.pub-tpl-compact .pub-tpl-hero-copy h2 {
+  font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+}
+
+.pub-tpl-compact .pub-tpl-address {
+  margin-bottom: 10px;
+}
+
+.pub-tpl-compact .pub-tpl-pharmacist-badge {
+  flex-direction: row;
+  max-width: none;
+  padding: 8px 12px;
+  gap: 10px;
+  text-align: left;
+}
+
+.pub-tpl-compact .pub-tpl-pharmacist-badge .pub-photo {
+  width: 52px;
+  height: 58px;
+}
+
+.pub-tpl-compact .pub-tpl-overview {
+  padding: 14px 24px;
+}
+
+/* 3. EDITORIAL: centered apothecary heritage feel */
+.pub-tpl-editorial {
+  border-width: 2px;
+  border-style: double;
+  border-color: var(--tpl-primary, #9a3412);
+}
+
+.pub-tpl-editorial .pub-tpl-hero {
+  text-align: center;
+  padding: 30px 28px;
+}
+
+.pub-tpl-editorial .pub-tpl-hero-main {
+  flex-direction: column;
+  align-items: center;
+}
+
+.pub-tpl-editorial .pub-tpl-hero-copy h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.01em;
+}
+
+.pub-tpl-editorial .pub-tpl-address {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.pub-tpl-editorial .pub-quick-actions {
+  justify-content: center;
+}
+
+/* 4. MODERN: deep hero with overlapping floating overview card */
+.pub-tpl-modern .pub-tpl-hero {
+  padding-bottom: 52px;
+}
+
+.pub-tpl-modern .pub-tpl-overview {
+  position: relative;
+  z-index: 2;
+  margin: -28px 20px 0;
+  border-radius: 16px;
+  border: 1px solid var(--t-border);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+}
+
+/* Overview + Optional Embedded Map (BALANCED 2x2 GRID, NO ORPHANS) */
 .pub-tpl-overview {
-  padding: 20px 26px;
-  background: var(--tpl-page-bg, #f6f9f8);
-  border-bottom: 1px solid var(--tpl-border, var(--border));
+  padding: 20px 28px;
+  background: var(--t-page);
+  border-bottom: 1px solid var(--t-border);
   display: grid;
   gap: 18px;
 }
 
 .pub-tpl-overview.has-map {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   align-items: stretch;
 }
 
 .pub-tpl-meta-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  align-content: stretch;
 }
 
 .pub-tpl-meta-grid > div {
-  background: var(--tpl-surface, #ffffff);
-  border: 1px solid var(--tpl-border, #d7e0db);
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
   border-radius: 12px;
-  padding: 13px 15px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .pub-tpl-meta-grid span {
@@ -3962,54 +4115,80 @@ th {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #5b6f6a;
-  margin-bottom: 3px;
+  color: var(--t-muted);
+  margin-bottom: 4px;
 }
 
 .pub-tpl-meta-grid strong {
   display: block;
-  font-size: 0.95rem;
-  color: #111e1b;
+  font-size: 0.975rem;
+  color: var(--t-text);
   word-break: break-word;
+  line-height: 1.35;
 }
 
 .pub-tpl-map {
   position: relative;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid var(--tpl-border, #d7e0db);
-  min-height: 210px;
-  background: #e9efec;
+  border: 1px solid var(--t-border);
+  min-height: 230px;
+  background: var(--t-surface);
 }
 
 .pub-tpl-map iframe {
   width: 100%;
   height: 100%;
-  min-height: 210px;
+  min-height: 230px;
   border: 0;
   display: block;
+}
+
+:root[data-theme='dark'] .pub-tpl-map iframe {
+  filter: invert(0.92) hue-rotate(180deg) brightness(0.92) contrast(0.9);
 }
 
 .pub-tpl-map-link {
   position: absolute;
   top: 10px;
   left: 10px;
-  padding: 5px 11px;
+  padding: 6px 12px;
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--t-surface);
   color: var(--tpl-primary, #0f766e);
+  border: 1px solid var(--t-border);
   font-size: 0.875rem;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+:root[data-theme='dark'] .pub-tpl-map-link {
+  color: #5eead4;
 }
 
 /* Colored-header zebra-striped table */
 .pub-tpl-table-wrap {
-  padding: 20px 26px 26px;
-  background: var(--tpl-surface, #ffffff);
+  padding: 22px 28px 28px;
+  background: var(--t-surface);
   margin: 0;
   border: 0;
+}
+
+.pub-tpl-table-wrap .pub-table-head h3 {
+  color: var(--t-text);
+}
+
+.pub-tpl-table-wrap .pub-table-search {
+  background: var(--t-page);
+  color: var(--t-text);
+  border-color: var(--t-border);
+}
+
+.pub-tpl-table-wrap .pub-empty {
+  background: var(--t-page);
+  border-color: var(--t-border);
+  color: var(--t-muted);
 }
 
 .pub-tpl-stock-title {
@@ -4021,10 +4200,14 @@ th {
 .pub-tpl-count {
   padding: 2px 9px;
   border-radius: 999px;
-  background: var(--tpl-soft, #e6f4f1);
+  background: var(--t-soft);
   color: var(--tpl-primary, #0f766e);
   font-size: 0.875rem;
   font-weight: 800;
+}
+
+:root[data-theme='dark'] .pub-tpl-count {
+  color: #5eead4;
 }
 
 .pub-tpl-table thead th {
@@ -4033,8 +4216,12 @@ th {
   border-bottom: 0;
 }
 
+.pub-tpl-table tbody tr {
+  color: var(--t-text);
+}
+
 .pub-tpl-table tbody tr:nth-child(even) {
-  background: var(--tpl-stripe, #f3f9f7);
+  background: var(--t-stripe);
 }
 
 /* Sticky Mobile Action Bar */
@@ -4045,6 +4232,9 @@ th {
 @media (max-width: 780px) {
   .pub-tpl-overview.has-map {
     grid-template-columns: 1fr;
+  }
+  .pub-tpl-modern .pub-tpl-overview {
+    margin: -22px 12px 0;
   }
   .pub-tpl-hero {
     padding: 18px 16px 22px;
@@ -4071,11 +4261,11 @@ th {
     bottom: 0;
     z-index: 60;
     display: flex;
-    background: #ffffff;
-    border-top: 1px solid #d7e0db;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
     padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
     gap: 6px;
-    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.14);
   }
   .pub-mobile-act {
     flex: 1;
@@ -4086,14 +4276,23 @@ th {
     gap: 2px;
     padding: 7px 6px;
     border-radius: 10px;
-    color: #111e1b;
+    color: var(--text);
     text-decoration: none;
     font-size: 0.875rem;
     font-weight: 700;
   }
   .pub-mobile-act.primary {
-    background: #0f766e;
+    background: var(--accent);
     color: #ffffff;
+  }
+  :root[data-theme='dark'] .pub-mobile-act.primary {
+    color: #07221e;
+  }
+}
+
+@media (max-width: 520px) {
+  .pub-tpl-meta-grid {
+    grid-template-columns: 1fr;
   }
 }
 
