@@ -3,6 +3,7 @@ import { stripGvizJsonp } from './utils.ts';
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
 export const REGISTRY_SHEET_ID = (env.VITE_REGISTRY_SHEET_ID ?? '').trim();
 export const REGISTRY_WEBAPP_URL = (env.VITE_REGISTRY_WEBAPP_URL ?? '').trim();
+export const REGISTRY_API_URL = (env.VITE_WA_WEBHOOK_URL ?? '').trim().replace(/\/+$/, '');
 export const STATIC_REGISTRY_ENABLED = (env.VITE_STATIC_REGISTRY ?? '').trim() === '1';
 export const CONTACT_WHATSAPP = (env.VITE_CONTACT_WHATSAPP ?? '').trim() || '916307184510';
 export const CONTACT_EMAIL = (env.VITE_CONTACT_EMAIL ?? '').trim() || 'pharmasoftpages@gmail.com';
@@ -246,10 +247,37 @@ export async function lookupRegistryByUsername(
 export async function lookupRegistryBySheetId(
   sheetId: string,
   registrySheetId = REGISTRY_SHEET_ID,
+  accessToken = '',
+  apiUrl = REGISTRY_API_URL,
 ): Promise<RegistryEntry | null> {
   const cleanId = sheetId.trim();
-  if (!cleanId || !registrySheetId) return null;
+  if (!cleanId) return null;
 
+  if (apiUrl && accessToken) {
+    try {
+      const res = await fetch(`${apiUrl}/api/registry/me?sheetId=${encodeURIComponent(cleanId)}`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          ok?: boolean;
+          entry?: { username?: string; sheetId?: string; status?: string } | null;
+        };
+        if (data.ok) {
+          if (!data.entry?.username || !data.entry?.sheetId) return null;
+          return {
+            username: normalizeUsername(data.entry.username),
+            sheetId: data.entry.sheetId.trim(),
+            status: normalizeStatus(data.entry.status ?? 'active'),
+          };
+        }
+      }
+    } catch {
+      // fall through to gviz fallback below
+    }
+  }
+
+  if (!registrySheetId) return null;
   const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(registrySheetId)}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(REGISTRY_TAB)}`;
   const res = await fetch(url);
   if (!res.ok) return null;
@@ -272,7 +300,8 @@ export async function registerUsername(
   sheetId: string,
   accessToken: string,
   webAppUrl = REGISTRY_WEBAPP_URL,
-  compliance?: { licenseHash?: string; pharmacistRegHash?: string; phoneHash?: string },
+  compliance?: { licenseHash?: string; pharmacistRegHash?: string; phoneHash?: string; verifyCode?: string },
+  apiUrl = REGISTRY_API_URL,
 ): Promise<
   | { ok: true; username: string; verificationState?: VerificationState }
   | { ok: false; message: string; duplicateCollision?: boolean }
@@ -284,14 +313,17 @@ export async function registerUsername(
   if (!accessToken) {
     return { ok: false, message: 'Please sign in with Google again before claiming a link.' };
   }
-  if (!webAppUrl) {
+  const targetUrl = apiUrl ? `${apiUrl}/api/registry/register` : webAppUrl;
+  if (!targetUrl) {
     return { ok: false, message: 'Custom web addresses are not enabled yet.' };
   }
 
   try {
-    const res = await fetch(webAppUrl, {
+    const res = await fetch(targetUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      headers: apiUrl
+        ? { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` }
+        : { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         username: clean,
         sheetId,
@@ -299,6 +331,7 @@ export async function registerUsername(
         licenseHash: compliance?.licenseHash ?? '',
         pharmacistRegHash: compliance?.pharmacistRegHash ?? '',
         phoneHash: compliance?.phoneHash ?? '',
+        verifyCode: compliance?.verifyCode ?? '',
       }),
     });
     if (res.status === 429) {
@@ -338,18 +371,22 @@ export async function submitDispute(
     note?: string;
   },
   webAppUrl = REGISTRY_WEBAPP_URL,
+  apiUrl = REGISTRY_API_URL,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   if (!payload.reporterContact.trim()) {
     return { ok: false, message: 'Enter your phone number or email.' };
   }
-  if (!webAppUrl) {
+  const targetUrl = apiUrl ? `${apiUrl}/api/registry/dispute` : webAppUrl;
+  if (!targetUrl) {
     return { ok: false, message: 'Use our WhatsApp or email below to submit a dispute.' };
   }
   try {
-    const res = await fetch(webAppUrl, {
+    const res = await fetch(targetUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'dispute', ...payload }),
+      headers: apiUrl
+        ? { 'Content-Type': 'application/json' }
+        : { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(apiUrl ? payload : { action: 'dispute', ...payload }),
     });
     const data = (await res.json()) as { ok?: boolean; error?: string };
     if (!data.ok) {
@@ -365,18 +402,22 @@ export async function delistListing(
   sheetId: string,
   accessToken: string,
   webAppUrl = REGISTRY_WEBAPP_URL,
+  apiUrl = REGISTRY_API_URL,
 ): Promise<{ ok: true; username: string; sheetDeleted?: boolean } | { ok: false; message: string }> {
   if (!accessToken) {
     return { ok: false, message: 'Please sign in with Google again before delisting.' };
   }
-  if (!webAppUrl) {
+  const targetUrl = apiUrl ? `${apiUrl}/api/registry/delist` : webAppUrl;
+  if (!targetUrl) {
     return { ok: false, message: 'Custom web addresses are not enabled yet.' };
   }
   try {
-    const res = await fetch(webAppUrl, {
+    const res = await fetch(targetUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'delist', sheetId, accessToken }),
+      headers: apiUrl
+        ? { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` }
+        : { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(apiUrl ? { sheetId, accessToken } : { action: 'delist', sheetId, accessToken }),
     });
     if (res.status === 429) {
       return { ok: false, message: 'Service is busy right now. Please try again in a minute.' };

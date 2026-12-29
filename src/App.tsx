@@ -220,8 +220,9 @@ export default function App() {
     setShowDelist(false);
     setActivePolicy(null);
     if (typeof window === 'undefined') return;
-    if (window.location.hash) {
-      window.history.pushState({}, '', `${window.location.pathname}${window.location.search}`);
+    const base = getAppBasePath();
+    if (window.location.pathname !== base || window.location.search || window.location.hash) {
+      window.history.pushState({}, '', base);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -695,7 +696,7 @@ export default function App() {
         setDirty(false);
         setDraftSavedAt(null);
       }
-      const entry = await lookupRegistryBySheetId(existing.id).catch(() => null);
+      const entry = await lookupRegistryBySheetId(existing.id, undefined, token).catch(() => null);
       if (entry) {
         setClaimedUsername(entry.username);
         setOwnerStatus(entry.status);
@@ -1044,7 +1045,7 @@ export default function App() {
           activeSheetId,
           token,
           REGISTRY_WEBAPP_URL,
-          { licenseHash, pharmacistRegHash, phoneHash },
+          { licenseHash, pharmacistRegHash, phoneHash, verifyCode: verifyState()?.code },
         );
         setClaimingLink(false);
         if (!claimResult.ok) {
@@ -1170,7 +1171,7 @@ export default function App() {
       sheetId(),
       accessToken(),
       REGISTRY_WEBAPP_URL,
-      { licenseHash, pharmacistRegHash, phoneHash },
+      { licenseHash, pharmacistRegHash, phoneHash, verifyCode: verifyState()?.code },
     );
     setClaimingLink(false);
     setBusy(false);

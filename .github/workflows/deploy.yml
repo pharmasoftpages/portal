@@ -43,6 +43,8 @@ jobs:
       - name: Export sharded registry JSON
         run: npm run export:registry
         env:
+          VITE_WA_WEBHOOK_URL: ${{ vars.VITE_WA_WEBHOOK_URL }}
+          EXPORT_TOKEN: ${{ secrets.EXPORT_TOKEN }}
           VITE_REGISTRY_SHEET_ID: ${{ vars.VITE_REGISTRY_SHEET_ID }}
           REGISTRY_OUT_DIR: dist/r
       - name: Deploy to Cloudflare Pages (pharmasoft.pages.dev)
