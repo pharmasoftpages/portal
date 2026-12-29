@@ -1616,26 +1616,28 @@ export default function App() {
                   </Show>
                 </div>
 
+                <div class="pub-controls">
+                  <input
+                    type="search"
+                    placeholder={t().pub.searchPlaceholder}
+                    value={publicSearch()}
+                    onInput={(e) => setPublicSearch(e.currentTarget.value)}
+                  />
+                  <select
+                    aria-label={t().pub.filterAria}
+                    value={publicFilter()}
+                    onChange={(e) => setPublicFilter(e.currentTarget.value as 'all' | 'in' | 'out')}
+                  >
+                    <option value="all">{t().pub.filterAll(publicStock().length)}</option>
+                    <option value="in">{t().pub.filterIn}</option>
+                    <option value="out">{t().pub.filterOut}</option>
+                  </select>
+                </div>
+
                 <div class="pub-table-wrap">
                   <div class="pub-table-head">
                     <h3>{t().pub.stockTitle}</h3>
-                    <div class="pub-table-controls">
-                      <input
-                        type="search"
-                        placeholder={t().pub.searchPlaceholder}
-                        value={publicSearch()}
-                        onInput={(e) => setPublicSearch(e.currentTarget.value)}
-                      />
-                      <select
-                        aria-label={t().pub.filterAria}
-                        value={publicFilter()}
-                        onChange={(e) => setPublicFilter(e.currentTarget.value as 'all' | 'in' | 'out')}
-                      >
-                        <option value="all">{t().pub.filterAll(publicStock().length)}</option>
-                        <option value="in">{t().pub.filterIn}</option>
-                        <option value="out">{t().pub.filterOut}</option>
-                      </select>
-                    </div>
+                    <span class="pill">{t().pub.filterAll(filteredPublicStock().length)}</span>
                   </div>
 
                   <Show
