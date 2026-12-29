@@ -2167,20 +2167,20 @@ th {
   text-decoration: underline;
 }
 
-/* ==================== Public Storefront (mirrors landing preview card) ==================== */
+/* ==================== Public Storefront (open full-width layout) ==================== */
 .pub-card {
   width: 100%;
   box-sizing: border-box;
   margin: 8px auto 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 28px 32px;
-  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.07);
+  padding: 4px 0 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 :root[data-theme='dark'] .pub-card {
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+  box-shadow: none;
 }
 
 .pub-top {
