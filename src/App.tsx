@@ -1,6 +1,7 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import Papa from 'papaparse';
 import QRCode from 'qrcode';
+import { BrandLogo } from './BrandLogo';
 import {
   createPortalSpreadsheet,
   findPortalSpreadsheet,
@@ -1466,7 +1467,9 @@ export default function App() {
             }
           }}
         >
-          <div class="brand-badge">Rx</div>
+          <div class="brand-badge">
+            <BrandLogo size={24} />
+          </div>
           <div>
             <h1>UPFSDA Pharmacy Directory</h1>
             <p>{t().header.subtitle}</p>

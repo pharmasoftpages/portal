@@ -1,4 +1,5 @@
 import { createSignal, For, Show } from 'solid-js';
+import { BrandLogo } from './BrandLogo';
 import { buildContactLinks } from './compliance';
 import { ContactFooter } from './ContactFooter';
 import { getLandingCopy, type Lang } from './i18n';
@@ -222,7 +223,9 @@ export function LandingPage(props: Props) {
       <header class="lp-nav">
         <div class="lp-wrap lp-nav-inner">
           <a href="#top" class="lp-brand">
-            <span class="lp-mark" aria-hidden="true">Rx</span>
+            <span class="lp-mark" aria-hidden="true">
+              <BrandLogo size={22} />
+            </span>
             <span class="lp-brand-stack">
               <span class="lp-brand-name">{t().brand}</span>
               <span class="lp-brand-sub">
@@ -389,7 +392,9 @@ export function LandingPage(props: Props) {
               <div class="lp2-phone-notch" />
               <div class="lp2-phone-screen">
                 <div class="lp2-phone-banner">
-                  <div class="lp2-phone-logo">Rx</div>
+                  <div class="lp2-phone-logo">
+                    <BrandLogo size={21} />
+                  </div>
                   <div>
                     <div class="lp2-phone-shop">{previewName()}</div>
                     <div class="lp2-phone-city">{previewCity()}</div>
