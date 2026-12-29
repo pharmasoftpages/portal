@@ -28,7 +28,7 @@ export function ContactFooter(props: Props) {
   };
 
   return (
-    <footer class="lp-footer no-print" style={{ 'margin-top': '24px' }}>
+    <footer class="lp-footer no-print">
       <div class="lp-wrap lp-footer-grid">
         <div>
           <p class="lp-footer-desc" style={{ margin: '0' }}>{t().desc}</p>

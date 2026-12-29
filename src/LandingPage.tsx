@@ -552,14 +552,9 @@ export function LandingPage(props: Props) {
         onHome={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         onOpenPolicy={props.onOpenPolicy}
         rightSlot={() => (
-          <>
-            <a href={CIRCULAR_PDF_URL} target="_blank" rel="noopener noreferrer">
-              {t().footer.circular}
-            </a>
-            <button type="button" class="lp-footer-btn" onClick={() => props.onSignIn()}>
-              {t().footer.signIn}
-            </button>
-          </>
+          <button type="button" class="lp-footer-btn" onClick={() => props.onSignIn()}>
+            {t().footer.signIn}
+          </button>
         )}
       />
     </div>
