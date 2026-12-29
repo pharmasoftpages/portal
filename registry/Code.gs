@@ -314,7 +314,12 @@ function doPost(e) {
         if (licCollision) collisionFields.push('drug license number');
         if (pharmCollision) collisionFields.push('pharmacist registration number');
         if (phoneCollision) collisionFields.push('verified mobile number');
-        var fieldSummary = collisionFields.join(', ');
+        var fieldSummary =
+          collisionFields.length === 1
+            ? collisionFields[0]
+            : collisionFields.length === 2
+              ? collisionFields[0] + ' and ' + collisionFields[1]
+              : collisionFields.slice(0, -1).join(', ') + ', and ' + collisionFields[collisionFields.length - 1];
         var collisionReason = 'Duplicate ' + fieldSummary;
         var collisionHash = licCollision ? incomingLicenseHash : pharmCollision ? incomingPharmRegHash : incomingPhoneHash;
         logDispute_('duplicate_collision', collisionReason, rUser, rSheet, collisionHash, callerEmail, 'Blocked automatic duplicate claim');
@@ -324,9 +329,12 @@ function doPost(e) {
           duplicateCollision: true,
           collisionFields: collisionFields,
           error:
-            'Already registered on another active listing: ' +
+            (collisionFields.length === 1 ? 'This ' : 'These ') +
             fieldSummary +
-            '. Use a different value, or file a dispute and contact support if this is your pharmacy.',
+            (collisionFields.length === 1 ? ' is' : ' are') +
+            ' already registered with another active listing. Please use ' +
+            (collisionFields.length === 1 ? 'a different one' : 'different values') +
+            ', or file a dispute and contact support if this is your pharmacy.',
         });
       }
     }
