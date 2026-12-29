@@ -22,6 +22,7 @@ import { ContactFooter } from './ContactFooter';
 import { DelistPage } from './DelistPage';
 import { buildDisputeHash, DisputePage, parseDisputeHash, type DisputeTarget } from './DisputePage';
 import { LandingPage } from './LandingPage';
+import { buildPolicyHash, parsePolicyHash, PolicyPage, type PolicyType } from './PolicyPage';
 import { getAppCopy, getInitialLang, localizeServerMessage, saveLang, type Lang } from './i18n';
 import { MapPicker } from './MapPicker';
 import { PharmacistVerifyCard, type PharmacistVerifyState } from './PharmacistVerifyCard';
@@ -214,6 +215,9 @@ export default function App() {
   function navigateLanding() {
     setMode('owner');
     setShowDashboard(false);
+    setShowDispute(false);
+    setShowDelist(false);
+    setActivePolicy(null);
     if (typeof window === 'undefined') return;
     if (window.location.hash) {
       window.history.pushState({}, '', `${window.location.pathname}${window.location.search}`);
@@ -224,6 +228,9 @@ export default function App() {
   function navigateOwnerTab(tab: OwnerTab, options?: { replace?: boolean }) {
     setOwnerTab(tab);
     setShowDashboard(true);
+    setShowDispute(false);
+    setShowDelist(false);
+    setActivePolicy(null);
     if (typeof window === 'undefined' || mode() !== 'owner') return;
     const targetHash = `#${tab}`;
     if (window.location.hash === targetHash) return;
@@ -290,11 +297,34 @@ export default function App() {
   const [showDelist, setShowDelist] = createSignal(
     window.location.hash.replace(/^#/, '').toLowerCase() === 'delist',
   );
+  const [activePolicy, setActivePolicy] = createSignal<PolicyType | null>(
+    parsePolicyHash(window.location.hash),
+  );
+
+  function openPolicyPage(policy: PolicyType) {
+    setActivePolicy(policy);
+    setShowDispute(false);
+    setShowDelist(false);
+    const hash = buildPolicyHash(policy);
+    if (window.location.hash !== hash) {
+      window.history.pushState({ page: policy }, '', `${window.location.pathname}${window.location.search}${hash}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function closePolicyPage() {
+    setActivePolicy(null);
+    if (parsePolicyHash(window.location.hash)) {
+      window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   function openDisputePage(target: DisputeTarget) {
     setDisputeTarget(target);
     setShowDispute(true);
     setShowDelist(false);
+    setActivePolicy(null);
     const hash = buildDisputeHash(target);
     if (window.location.hash !== hash) {
       window.history.pushState({ page: 'dispute' }, '', `${window.location.pathname}${window.location.search}${hash}`);
@@ -312,6 +342,7 @@ export default function App() {
   function openDelistPage() {
     setShowDelist(true);
     setShowDispute(false);
+    setActivePolicy(null);
     if (window.location.hash !== '#delist') {
       window.history.pushState({ page: 'delist' }, '', `${window.location.pathname}${window.location.search}#delist`);
     }
@@ -538,6 +569,15 @@ export default function App() {
 
   onMount(async () => {
     const syncFromHistory = () => {
+      const policyFromHash = parsePolicyHash(window.location.hash);
+      if (policyFromHash) {
+        setActivePolicy(policyFromHash);
+        setShowDispute(false);
+        setShowDelist(false);
+        return;
+      }
+      setActivePolicy(null);
+
       const disputeFromHash = parseDisputeHash(window.location.hash);
       if (disputeFromHash) {
         setDisputeTarget(disputeFromHash);
@@ -1392,7 +1432,7 @@ export default function App() {
 
   return (
     <Show
-      when={!(mode() === 'owner' && (!isSignedIn() || !showDashboard()))}
+      when={!(mode() === 'owner' && (!isSignedIn() || !showDashboard()) && !activePolicy() && !showDispute() && !showDelist())}
       fallback={
         <LandingPage
           busy={busy()}
@@ -1402,6 +1442,7 @@ export default function App() {
           lang={lang()}
           onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
           onToggleLang={toggleLang}
+          onOpenPolicy={openPolicyPage}
           onSignIn={() => {
             if (isSignedIn()) {
               navigateOwnerTab(isListingPublished() ? ownerTab() : 'profile');
@@ -1478,7 +1519,7 @@ export default function App() {
       </header>
 
       {/* ==================== PUBLIC STOREFRONT ==================== */}
-      <Show when={mode() === 'public' && !showDispute() && !showDelist()}>
+      <Show when={mode() === 'public' && !showDispute() && !showDelist() && !activePolicy()}>
         <Show when={publicLoading()}>
           <section class="card center-state">{t().pub.loading}</section>
         </Show>
@@ -1689,36 +1730,10 @@ export default function App() {
             </>
           )}
         </Show>
-
-        <ContactFooter
-          lang={lang()}
-          subject={`UPFSDA Listing: ${publicInfo()?.pharmacy_name || ''}`}
-          onDispute={() => {
-            const pathUser = extractUsernameFromPath(window.location.pathname) || undefined;
-            const querySheet = new URLSearchParams(window.location.search).get('id') || undefined;
-            openDisputePage({
-              username: pathUser,
-              sheetId: querySheet,
-              licenseNumber: publicInfo()?.license_number || undefined,
-            });
-          }}
-          rightSlot={() => (
-            <button
-              type="button"
-              class="lp-footer-btn"
-              onClick={() => {
-                window.history.pushState({}, '', getAppBasePath());
-                setMode('owner');
-              }}
-            >
-              {t().pub.ownerSignIn}
-            </button>
-          )}
-        />
       </Show>
 
       {/* ==================== OWNER PORTAL ==================== */}
-      <Show when={mode() === 'owner' && !showDispute() && !showDelist()}>
+      <Show when={mode() === 'owner' && isSignedIn() && showDashboard() && !showDispute() && !showDelist() && !activePolicy()}>
         <Show when={errorMsg()}>
           <div class="banner error no-print">{localizeServerMessage(errorMsg(), lang())}</div>
         </Show>
@@ -2634,6 +2649,64 @@ export default function App() {
           onCancel={closeDelistPage}
         />
       </Show>
+      <Show when={activePolicy()}>
+        {(policy) => (
+          <PolicyPage
+            policy={policy()}
+            lang={lang()}
+            onBack={closePolicyPage}
+            onSwitchPolicy={openPolicyPage}
+          />
+        )}
+      </Show>
+
+      <ContactFooter
+        lang={lang()}
+        subject={
+          mode() === 'public'
+            ? `UPFSDA Listing: ${publicInfo()?.pharmacy_name || ''}`
+            : `Support Request — ${info().pharmacy_name || claimedUsername() || 'Pharmacy Portal'}`
+        }
+        onHome={navigateLanding}
+        onOpenPolicy={openPolicyPage}
+        onDispute={
+          mode() === 'public' && !showDispute() && !showDelist() && !activePolicy()
+            ? () => {
+                const pathUser = extractUsernameFromPath(window.location.pathname) || undefined;
+                const querySheet = new URLSearchParams(window.location.search).get('id') || undefined;
+                openDisputePage({
+                  username: pathUser,
+                  sheetId: querySheet,
+                  licenseNumber: publicInfo()?.license_number || undefined,
+                });
+              }
+            : undefined
+        }
+        rightSlot={
+          mode() === 'public' || !isSignedIn()
+            ? () => (
+                <button
+                  type="button"
+                  class="lp-footer-btn"
+                  onClick={() => {
+                    if (isSignedIn()) {
+                      window.history.pushState({}, '', getAppBasePath());
+                      setMode('owner');
+                      setActivePolicy(null);
+                      setShowDispute(false);
+                      setShowDelist(false);
+                      navigateOwnerTab(isListingPublished() ? ownerTab() : 'profile');
+                    } else {
+                      void handleSignIn();
+                    }
+                  }}
+                >
+                  {t().pub.ownerSignIn}
+                </button>
+              )
+            : undefined
+        }
+      />
     </div>
     </Show>
   );

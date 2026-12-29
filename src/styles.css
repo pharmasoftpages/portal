@@ -2648,6 +2648,42 @@ th {
   gap: 14px;
 }
 
+.spa-page-inner--wide {
+  max-width: 780px;
+}
+
+.policy-body {
+  line-height: 1.65;
+}
+
+.policy-body h2 {
+  font-size: 1.15rem;
+  margin: 10px 0 0;
+  color: var(--text);
+}
+
+.policy-body p,
+.policy-body li {
+  margin: 0;
+  color: var(--text);
+}
+
+.policy-body ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 6px;
+}
+
+.policy-body a {
+  color: var(--accent);
+}
+
+.policy-crosslink {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
 .spa-back-btn {
   justify-self: start;
 }

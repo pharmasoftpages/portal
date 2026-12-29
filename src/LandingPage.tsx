@@ -1,5 +1,6 @@
 import { createSignal, For, Show } from 'solid-js';
 import { buildContactLinks } from './compliance';
+import { ContactFooter } from './ContactFooter';
 import { getLandingCopy, type Lang } from './i18n';
 import { CONTACT_EMAIL, CONTACT_WHATSAPP } from './registry';
 
@@ -14,6 +15,7 @@ interface Props {
   onToggleTheme: () => void;
   onToggleLang: () => void;
   onSignIn: () => void;
+  onOpenPolicy?: (policy: 'privacy' | 'terms') => void;
 }
 
 function makeSlug(name: string): string {
@@ -176,9 +178,29 @@ export function LandingPage(props: Props) {
               </div>
               <div class="lp-legal-note">
                 {t().hero.legalPrefix}{' '}
-                <a class="lp-link" href="terms.html">{t().hero.termsLink}</a>{' '}
+                <a
+                  class="lp-link"
+                  href="#terms"
+                  onClick={(e) => {
+                    if (!props.onOpenPolicy) return;
+                    e.preventDefault();
+                    props.onOpenPolicy('terms');
+                  }}
+                >
+                  {t().hero.termsLink}
+                </a>{' '}
                 {t().hero.and}{' '}
-                <a class="lp-link" href="privacy.html">{t().hero.privacyLink}</a>.
+                <a
+                  class="lp-link"
+                  href="#privacy"
+                  onClick={(e) => {
+                    if (!props.onOpenPolicy) return;
+                    e.preventDefault();
+                    props.onOpenPolicy('privacy');
+                  }}
+                >
+                  {t().hero.privacyLink}
+                </a>.
               </div>
             </div>
           </div>
@@ -525,54 +547,21 @@ export function LandingPage(props: Props) {
         </div>
       </section>
 
-      <footer class="lp-footer">
-        <div class="lp-wrap lp-footer-grid">
-          <div>
-            <div class="lp-brand lp-brand-foot">
-              <span class="lp-mark" aria-hidden="true">Rx</span>
-              <span class="lp-brand-name">{t().brand}</span>
-            </div>
-            <p class="lp-footer-desc">{t().footer.desc}</p>
-          </div>
-          <div>
-            <h4>{t().footer.colPortal}</h4>
-            <a href="#the-order">{t().nav.order}</a>
-            <a href="#checklist">{t().nav.checklist}</a>
-            <a href="#qr-poster">{t().nav.qr}</a>
-            <a href="#weekly-stock">{t().nav.stock}</a>
-            <a href="#compare">{t().nav.compare}</a>
-            <a href="#faq">{t().nav.faq}</a>
-          </div>
-          <div>
-            <h4>{t().footer.colCompliance}</h4>
+      <ContactFooter
+        lang={props.lang}
+        onHome={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        onOpenPolicy={props.onOpenPolicy}
+        rightSlot={() => (
+          <>
             <a href={CIRCULAR_PDF_URL} target="_blank" rel="noopener noreferrer">
               {t().footer.circular}
             </a>
-            <a href="#who">{t().footer.colCompliance}</a>
-            <a href="privacy.html">{t().footer.privacy}</a>
-            <a href="terms.html">{t().footer.terms}</a>
-          </div>
-          <div>
-            <h4>{t().footer.colContact}</h4>
-            <a href={`tel:+${CONTACT_WHATSAPP}`}>{t().footer.call}</a>
-            <Show when={links().whatsappUrl}>
-              <a href={links().whatsappUrl} target="_blank" rel="noopener noreferrer">
-                WhatsApp {links().whatsappDisplay}
-              </a>
-            </Show>
-            <Show when={links().emailUrl}>
-              <a href={links().emailUrl}>{links().emailDisplay}</a>
-            </Show>
             <button type="button" class="lp-footer-btn" onClick={() => props.onSignIn()}>
               {t().footer.signIn}
             </button>
-          </div>
-        </div>
-        <div class="lp-wrap lp-footer-bottom">
-          <span>{t().footer.copy}</span>
-          <span>{t().footer.note}</span>
-        </div>
-      </footer>
+          </>
+        )}
+      />
     </div>
   );
 }

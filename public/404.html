@@ -8,7 +8,16 @@
         var path = window.location.pathname;
         var base = path.indexOf('/upfsda-pharmacy-portal/') === 0 ? '/upfsda-pharmacy-portal/' : '/';
         var rest = path.slice(base.length).replace(/^\/+|\/+$/g, '');
-        if (rest && rest !== 'privacy.html') {
+        var lower = rest.toLowerCase();
+        if (lower === 'privacy' || lower === 'privacy.html') {
+          window.location.replace(base + '#privacy');
+          return;
+        }
+        if (lower === 'terms' || lower === 'terms.html') {
+          window.location.replace(base + '#terms');
+          return;
+        }
+        if (rest) {
           try {
             sessionStorage.setItem('upfsda_redirect_user', rest);
           } catch (e) {}

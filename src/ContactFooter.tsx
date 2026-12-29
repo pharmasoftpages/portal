@@ -5,7 +5,9 @@ import { CONTACT_EMAIL, CONTACT_WHATSAPP } from './registry';
 
 interface Props {
   lang?: Lang;
+  onHome?: () => void;
   onDispute?: () => void;
+  onOpenPolicy?: (policy: 'privacy' | 'terms') => void;
   rightSlot?: () => unknown;
   subject?: string;
 }
@@ -19,6 +21,12 @@ export function ContactFooter(props: Props) {
       props.subject || 'UPFSDA Pharmacy Portal Support',
     );
 
+  const handlePolicyClick = (e: MouseEvent, policy: 'privacy' | 'terms') => {
+    if (!props.onOpenPolicy) return;
+    e.preventDefault();
+    props.onOpenPolicy(policy);
+  };
+
   return (
     <footer class="lp-footer no-print" style={{ 'margin-top': '24px' }}>
       <div class="lp-wrap lp-footer-grid">
@@ -28,7 +36,14 @@ export function ContactFooter(props: Props) {
 
         <div>
           <h4>{t().colPortal}</h4>
-          <a href="./">{t().home}</a>
+          <Show
+            when={props.onHome}
+            fallback={<a href="./">{t().home}</a>}
+          >
+            <button type="button" class="lp-footer-btn" onClick={() => props.onHome?.()}>
+              {t().home}
+            </button>
+          </Show>
           <Show when={props.rightSlot}>
             <div style={{ 'margin-top': '2px' }}>{props.rightSlot?.() as any}</div>
           </Show>
@@ -36,8 +51,12 @@ export function ContactFooter(props: Props) {
 
         <div>
           <h4>{t().colCompliance}</h4>
-          <a href="privacy.html">{t().privacy}</a>
-          <a href="terms.html">{t().terms}</a>
+          <a href="#privacy" onClick={(e) => handlePolicyClick(e, 'privacy')}>
+            {t().privacy}
+          </a>
+          <a href="#terms" onClick={(e) => handlePolicyClick(e, 'terms')}>
+            {t().terms}
+          </a>
           <Show when={props.onDispute}>
             <button type="button" class="lp-footer-btn" onClick={() => props.onDispute?.()}>
               {t().dispute}
