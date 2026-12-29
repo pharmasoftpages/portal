@@ -272,7 +272,7 @@ export async function registerUsername(
   sheetId: string,
   accessToken: string,
   webAppUrl = REGISTRY_WEBAPP_URL,
-  compliance?: { licenseHash?: string; pharmacistRegHash?: string },
+  compliance?: { licenseHash?: string; pharmacistRegHash?: string; phoneHash?: string },
 ): Promise<
   | { ok: true; username: string; verificationState?: VerificationState }
   | { ok: false; message: string; duplicateCollision?: boolean }
@@ -298,6 +298,7 @@ export async function registerUsername(
         accessToken,
         licenseHash: compliance?.licenseHash ?? '',
         pharmacistRegHash: compliance?.pharmacistRegHash ?? '',
+        phoneHash: compliance?.phoneHash ?? '',
       }),
     });
     if (res.status === 429) {

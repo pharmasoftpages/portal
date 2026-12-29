@@ -21,6 +21,7 @@ const WA_BUSINESS_NUMBER = (env.VITE_WA_BUSINESS_NUMBER ?? '').trim() || CONTACT
 
 export interface PharmacistVerifyState {
   code: string;
+  phone?: string;
   status: VerifyStatus;
   verifiedAt?: number;
 }
@@ -122,7 +123,7 @@ export function PharmacistVerifyCard(props: Props) {
         setWaShareUrl(res.waShareUrl);
         setStatus('pending');
         startCooldown(60);
-        props.onStateChange?.({ code: res.code, status: 'pending' });
+        props.onStateChange?.({ code: res.code, phone: normalized, status: 'pending' });
       } else {
         const code = generateVerifyCode();
         const verifyUrl = buildWhatsAppVerifyUrl(WA_BUSINESS_NUMBER, code);
@@ -140,7 +141,7 @@ export function PharmacistVerifyCard(props: Props) {
         setWaShareUrl(shareUrl);
         setStatus('pending');
         startCooldown(60);
-        props.onStateChange?.({ code, status: 'pending' });
+        props.onStateChange?.({ code, phone: normalized, status: 'pending' });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t().startFailed);
@@ -156,13 +157,13 @@ export function PharmacistVerifyCard(props: Props) {
       const next: VerifyStatus =
         rec.status === 'verified' ? 'verified' : Date.now() > rec.expiresAt ? 'expired' : 'pending';
       setStatus(next);
-      props.onStateChange?.({ code: rec.code, status: next, verifiedAt: rec.verifiedAt });
+      props.onStateChange?.({ code: rec.code, phone: rec.phone, status: next, verifiedAt: rec.verifiedAt });
       return;
     }
     try {
       const res = await checkRemoteVerificationStatus(WA_WEBHOOK_URL, rec.code);
       setStatus(res.status);
-      props.onStateChange?.({ code: rec.code, status: res.status, verifiedAt: res.verifiedAt });
+      props.onStateChange?.({ code: rec.code, phone: rec.phone, status: res.status, verifiedAt: res.verifiedAt });
       if (res.status === 'verified') {
         setRecord({ ...rec, status: 'verified', verifiedAt: res.verifiedAt ?? Date.now() });
       }

@@ -989,16 +989,17 @@ export default function App() {
           return;
         }
         setClaimingLink(true);
-        const [licenseHash, pharmacistRegHash] = await Promise.all([
+        const [licenseHash, pharmacistRegHash, phoneHash] = await Promise.all([
           hashComplianceId(updatedInfo.license_number),
           hashComplianceId(updatedInfo.pharmacist_reg_no),
+          hashComplianceId(verifyState()?.phone || ''),
         ]);
         const claimResult = await registerUsername(
           candidate,
           activeSheetId,
           token,
           REGISTRY_WEBAPP_URL,
-          { licenseHash, pharmacistRegHash },
+          { licenseHash, pharmacistRegHash, phoneHash },
         );
         setClaimingLink(false);
         if (!claimResult.ok) {
@@ -1120,16 +1121,17 @@ export default function App() {
     }
     setBusy(true);
     setClaimingLink(true);
-    const [licenseHash, pharmacistRegHash] = await Promise.all([
+    const [licenseHash, pharmacistRegHash, phoneHash] = await Promise.all([
       hashComplianceId(info().license_number),
       hashComplianceId(info().pharmacist_reg_no),
+      hashComplianceId(verifyState()?.phone || ''),
     ]);
     const result = await registerUsername(
       candidate,
       sheetId(),
       accessToken(),
       REGISTRY_WEBAPP_URL,
-      { licenseHash, pharmacistRegHash },
+      { licenseHash, pharmacistRegHash, phoneHash },
     );
     setClaimingLink(false);
     setBusy(false);

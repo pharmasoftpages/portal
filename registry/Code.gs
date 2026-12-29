@@ -274,13 +274,14 @@ function doPost(e) {
     var callerEmail = identity.email;
     var incomingLicenseHash = normalizeHashOrRaw_(body.licenseHash, body.licenseNumber);
     var incomingPharmRegHash = normalizeHashOrRaw_(body.pharmacistRegHash, body.pharmacistRegNo);
+    var incomingPhoneHash = normalizeHashOrRaw_(body.phoneHash, body.phone);
     var autoSlug = buildAutoSlug_(sheetId);
     var sheet = ensureRegistrySheet();
     var values = sheet.getDataRange().getValues();
     var existingRowIndex = -1;
     var existingRow = null;
 
-    // 1. Check duplicate license / pharmacist registration across OTHER owners
+    // 1. Check duplicate owner account, license, pharmacist registration, and verified mobile number
     for (var j = 1; j < values.length; j++) {
       var rUser = String(values[j][0] || '').toLowerCase().trim();
       var rSheet = String(values[j][1] || '').trim();
@@ -288,6 +289,7 @@ function doPost(e) {
       var rOwnerHash = String(values[j][4] || '').trim();
       var rLicHash = String(values[j][6] || '').trim();
       var rPharmHash = String(values[j][7] || '').trim();
+      var rPhoneHash = String(values[j][9] || '').trim();
 
       if (rSheet === sheetId) {
         existingRowIndex = j;
@@ -297,16 +299,31 @@ function doPost(e) {
       if (rStatus === 'delisted' || rStatus === 'reset') continue;
 
       var sameOwner = Boolean(callerOwnerHash && rOwnerHash && callerOwnerHash === rOwnerHash);
+      if (sameOwner) {
+        return jsonResponse({
+          ok: false,
+          error: 'This Google account already has an active pharmacy listing (' + rUser + '). Contact support to update or remove it.',
+        });
+      }
+
       var licCollision = Boolean(incomingLicenseHash && rLicHash && incomingLicenseHash === rLicHash);
       var pharmCollision = Boolean(incomingPharmRegHash && rPharmHash && incomingPharmRegHash === rPharmHash);
-      if ((licCollision || pharmCollision) && !sameOwner) {
-        var collisionReason = licCollision ? 'Duplicate drug license' : 'Duplicate pharmacist registration';
-        logDispute_('duplicate_collision', collisionReason, rUser, rSheet, incomingLicenseHash || incomingPharmRegHash, callerEmail, 'Blocked automatic duplicate claim');
+      var phoneCollision = Boolean(incomingPhoneHash && rPhoneHash && incomingPhoneHash === rPhoneHash);
+      if (licCollision || pharmCollision || phoneCollision) {
+        var collisionReason = licCollision
+          ? 'Duplicate drug license'
+          : pharmCollision
+            ? 'Duplicate pharmacist registration'
+            : 'Duplicate verified mobile number';
+        var collisionHash = licCollision ? incomingLicenseHash : pharmCollision ? incomingPharmRegHash : incomingPhoneHash;
+        logDispute_('duplicate_collision', collisionReason, rUser, rSheet, collisionHash, callerEmail, 'Blocked automatic duplicate claim');
         notifyAdminDispute_('duplicate_collision', collisionReason, rUser, rSheet, callerEmail, 'Blocked duplicate claim on new sheetId ' + sheetId);
         return jsonResponse({
           ok: false,
           duplicateCollision: true,
-          error: 'This license is already registered on another account. If this is your pharmacy, contact us right away to reclaim it.',
+          error: phoneCollision
+            ? 'This mobile number is already used on another active listing. Contact support if this is your pharmacy.'
+            : 'This license or pharmacist registration is already registered on another account. Contact support if this is your pharmacy.',
         });
       }
     }
@@ -324,6 +341,7 @@ function doPost(e) {
       var existingLicHash = String(values[i][6] || '').trim();
       var existingPharmHash = String(values[i][7] || '').trim();
       var existingVerState = normalizeVerificationState_(values[i][8]);
+      var existingPhoneHash = String(values[i][9] || '').trim();
 
       if (existingUser === effectiveUsername && existingSheet !== sheetId) {
         // Allow same Google account to reclaim its username after deleting/replacing its Sheet
@@ -332,7 +350,8 @@ function doPost(e) {
           var reclaimedStatus = existingStatus === 'delisted' ? 'active' : existingStatus;
           var reclaimedLic = incomingLicenseHash || existingLicHash;
           var reclaimedPharm = incomingPharmRegHash || existingPharmHash;
-          sheet.getRange(i + 1, 1, 1, 9).setValues([[effectiveUsername, sheetId, new Date().toISOString(), reclaimedStatus, callerOwnerHash, reclaimedEmail, reclaimedLic, reclaimedPharm, existingVerState]]);
+          var reclaimedPhone = incomingPhoneHash || existingPhoneHash;
+          sheet.getRange(i + 1, 1, 1, 10).setValues([[effectiveUsername, sheetId, new Date().toISOString(), reclaimedStatus, callerOwnerHash, reclaimedEmail, reclaimedLic, reclaimedPharm, existingVerState, reclaimedPhone]]);
           scheduleRegistrySync(true);
           sendPortalEmail_(
             reclaimedEmail,
@@ -356,8 +375,9 @@ function doPost(e) {
         var nextEmail = callerEmail || existingEmail;
         var nextLic = incomingLicenseHash || existingLicHash;
         var nextPharm = incomingPharmRegHash || existingPharmHash;
+        var nextPhone = incomingPhoneHash || existingPhoneHash;
         var nextSlug = existingVerState === 'verified' ? username : existingUser || autoSlug;
-        sheet.getRange(i + 1, 1, 1, 9).setValues([[nextSlug, sheetId, new Date().toISOString(), existingStatus, nextHash, nextEmail, nextLic, nextPharm, existingVerState]]);
+        sheet.getRange(i + 1, 1, 1, 10).setValues([[nextSlug, sheetId, new Date().toISOString(), existingStatus, nextHash, nextEmail, nextLic, nextPharm, existingVerState, nextPhone]]);
         if (existingUser !== nextSlug) {
           scheduleRegistrySync(true);
           sendPortalEmail_(
@@ -375,7 +395,7 @@ function doPost(e) {
       }
     }
 
-    sheet.appendRow([effectiveUsername, sheetId, new Date().toISOString(), 'active', callerOwnerHash, callerEmail, incomingLicenseHash, incomingPharmRegHash, 'unverified']);
+    sheet.appendRow([effectiveUsername, sheetId, new Date().toISOString(), 'active', callerOwnerHash, callerEmail, incomingLicenseHash, incomingPharmRegHash, 'unverified', incomingPhoneHash]);
     scheduleRegistrySync(true);
     sendPortalEmail_(
       callerEmail,
@@ -559,9 +579,9 @@ function ensureRegistrySheet() {
     sheet.setName('Registry');
   }
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(['username', 'sheetId', 'createdAt', 'status', 'ownerHash', 'ownerEmail', 'licenseHash', 'pharmacistRegHash', 'verificationState']);
+    sheet.appendRow(['username', 'sheetId', 'createdAt', 'status', 'ownerHash', 'ownerEmail', 'licenseHash', 'pharmacistRegHash', 'verificationState', 'phoneHash']);
   } else {
-    var headers = ['username', 'sheetId', 'createdAt', 'status', 'ownerHash', 'ownerEmail', 'licenseHash', 'pharmacistRegHash', 'verificationState'];
+    var headers = ['username', 'sheetId', 'createdAt', 'status', 'ownerHash', 'ownerEmail', 'licenseHash', 'pharmacistRegHash', 'verificationState', 'phoneHash'];
     for (var col = 4; col <= headers.length; col++) {
       if (String(sheet.getRange(1, col).getValue() || '').trim() !== headers[col - 1]) {
         sheet.getRange(1, col).setValue(headers[col - 1]);
