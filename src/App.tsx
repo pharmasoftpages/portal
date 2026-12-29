@@ -2491,6 +2491,12 @@ export default function App() {
                 pharmacyName={info().pharmacy_name}
                 shareUrl={shareUrl()}
                 busy={busy()}
+                info={info()}
+                stock={stock()}
+                slug={claimedUsername() || 'your-pharmacy'}
+                formatDate={formatDate}
+                mapEmbedUrl={buildOsmEmbedUrl(info())}
+                labels={t().pub}
                 onSelectFree={(tpl) => void handleSelectTemplate(tpl)}
               />
             </Show>
