@@ -22,6 +22,7 @@ export interface PharmacyInfo {
   form_doc_checked: string;
   form_doc_note: string;
   csv_column_map?: string;
+  template_id?: string;
   last_updated: string;
 }
 

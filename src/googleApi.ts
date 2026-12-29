@@ -32,6 +32,7 @@ const INFO_KEYS: (keyof PharmacyInfo)[] = [
   'form_doc_checked',
   'form_doc_note',
   'csv_column_map',
+  'template_id',
   'last_updated',
 ];
 
@@ -82,6 +83,7 @@ export function deserializePharmacyInfoRows(values: string[][] | undefined): Pha
     form_doc_checked: map.get('form_doc_checked') ?? '',
     form_doc_note: map.get('form_doc_note') ?? '',
     csv_column_map: map.get('csv_column_map') ?? '',
+    template_id: map.get('template_id') ?? '',
     last_updated: map.get('last_updated') ?? '',
   };
 }

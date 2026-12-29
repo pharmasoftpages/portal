@@ -120,6 +120,7 @@ const sampleInfo: PharmacyInfo = {
   form_doc_checked: 'matched',
   form_doc_note: 'Form 20 & 21 matched locally',
   csv_column_map: '{"brand_name":"Item Name","ptc":"MRP"}',
+  template_id: 'emerald-counter',
   last_updated: '2026-12-26T00:00:00.000Z',
 };
 const roundTripInfo = deserializePharmacyInfoRows(serializePharmacyInfoRows(sampleInfo));
