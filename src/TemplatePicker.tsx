@@ -114,37 +114,102 @@ export function TemplatePicker(props: Props) {
                   </div>
                 </Show>
 
-                {/* Live miniature storefront preview */}
+                {/* Layout-accurate miniature storefront preview */}
                 <div
                   class={`tpl-mock tpl-mock-${tpl.style}`}
                   style={{ background: tpl.colors.pageBg, 'border-color': tpl.colors.border }}
                   aria-hidden="true"
                 >
-                  <div
-                    class="tpl-mock-hero"
-                    style={{ background: tpl.colors.heroBg, color: tpl.colors.heroText }}
-                  >
-                    <div class="tpl-mock-hero-dot" />
-                    <div class="tpl-mock-hero-lines">
+                  <Show when={tpl.style === 'banner'}>
+                    <div class="tpl-mock-hero" style={{ background: tpl.colors.heroBg }}>
+                      <div class="tpl-mock-hero-lines">
+                        <span class="tpl-mock-line lg" />
+                        <span class="tpl-mock-line sm" />
+                      </div>
+                      <div class="tpl-mock-art-box" />
+                    </div>
+                    <div class="tpl-mock-subnav" style={{ background: tpl.colors.surface, 'border-color': tpl.colors.border }}>
+                      <span /><span /><span />
+                    </div>
+                    <div class="tpl-mock-body">
+                      <div class="tpl-mock-split-row">
+                        <div class="tpl-mock-card" style={{ background: tpl.colors.surface, 'border-color': tpl.colors.border }} />
+                        <div class="tpl-mock-card" style={{ background: tpl.colors.accentSoft, 'border-color': tpl.colors.border }} />
+                      </div>
+                      <div class="tpl-mock-table" style={{ 'border-color': tpl.colors.border }}>
+                        <div class="tpl-mock-th" style={{ background: tpl.colors.tableHead }} />
+                        <div class="tpl-mock-tr" style={{ background: tpl.colors.surface }} />
+                        <div class="tpl-mock-tr" style={{ background: tpl.colors.stripe }} />
+                      </div>
+                    </div>
+                  </Show>
+
+                  <Show when={tpl.style === 'split'}>
+                    <div class="tpl-mock-split-hero">
+                      <div class="tpl-mock-split-l" style={{ background: tpl.colors.surface }}>
+                        <span class="tpl-mock-line lg" style={{ background: tpl.colors.primary }} />
+                        <span class="tpl-mock-line sm" style={{ background: tpl.colors.primaryDark, opacity: '0.35' }} />
+                        <span class="tpl-mock-pill" style={{ background: tpl.colors.primary }} />
+                      </div>
+                      <div class="tpl-mock-split-r" style={{ background: tpl.colors.heroBg }} />
+                    </div>
+                    <div class="tpl-mock-body">
+                      <div class="tpl-mock-table" style={{ 'border-color': tpl.colors.border }}>
+                        <div class="tpl-mock-th" style={{ background: tpl.colors.tableHead }} />
+                        <div class="tpl-mock-tr" style={{ background: tpl.colors.surface }} />
+                        <div class="tpl-mock-tr" style={{ background: tpl.colors.stripe }} />
+                      </div>
+                    </div>
+                  </Show>
+
+                  <Show when={tpl.style === 'compact'}>
+                    <div class="tpl-mock-compact-bar" style={{ background: tpl.colors.heroBg }}>
+                      <div class="tpl-mock-hero-dot" />
+                      <span class="tpl-mock-line lg" />
+                    </div>
+                    <div class="tpl-mock-body">
+                      <div class="tpl-mock-search" style={{ background: tpl.colors.surface, 'border-color': tpl.colors.border }} />
+                      <div class="tpl-mock-table" style={{ 'border-color': tpl.colors.border }}>
+                        <div class="tpl-mock-th" style={{ background: tpl.colors.tableHead }} />
+                        <div class="tpl-mock-tr" style={{ background: tpl.colors.surface }} />
+                        <div class="tpl-mock-tr" style={{ background: tpl.colors.stripe }} />
+                        <div class="tpl-mock-tr" style={{ background: tpl.colors.surface }} />
+                      </div>
+                    </div>
+                  </Show>
+
+                  <Show when={tpl.style === 'editorial'}>
+                    <div class="tpl-mock-editorial-hero" style={{ background: tpl.colors.heroBg }}>
+                      <div class="tpl-mock-crest" />
                       <span class="tpl-mock-line lg" />
                       <span class="tpl-mock-line sm" />
                     </div>
-                  </div>
-                  <div class="tpl-mock-body">
-                    <div
-                      class="tpl-mock-meta"
-                      style={{ background: tpl.colors.accentSoft, 'border-color': tpl.colors.border }}
-                    >
-                      <span class="tpl-mock-chip" style={{ background: tpl.colors.primary }} />
-                      <span class="tpl-mock-line md" style={{ background: tpl.colors.primaryDark, opacity: '0.25' }} />
+                    <div class="tpl-mock-body">
+                      <div class="tpl-mock-split-row">
+                        <div class="tpl-mock-card" style={{ background: tpl.colors.accentSoft, 'border-color': tpl.colors.border }} />
+                        <div class="tpl-mock-card" style={{ background: tpl.colors.surface, 'border-color': tpl.colors.border }} />
+                      </div>
+                      <div class="tpl-mock-table" style={{ 'border-color': tpl.colors.border }}>
+                        <div class="tpl-mock-th" style={{ background: tpl.colors.tableHead }} />
+                        <div class="tpl-mock-tr" style={{ background: tpl.colors.surface }} />
+                      </div>
                     </div>
-                    <div class="tpl-mock-table" style={{ 'border-color': tpl.colors.border }}>
-                      <div class="tpl-mock-th" style={{ background: tpl.colors.tableHead }} />
-                      <div class="tpl-mock-tr" style={{ background: tpl.colors.surface }} />
-                      <div class="tpl-mock-tr" style={{ background: tpl.colors.stripe }} />
-                      <div class="tpl-mock-tr" style={{ background: tpl.colors.surface }} />
+                  </Show>
+
+                  <Show when={tpl.style === 'modern'}>
+                    <div class="tpl-mock-modern-hero" style={{ background: tpl.colors.heroBg }}>
+                      <span class="tpl-mock-line lg" />
+                      <span class="tpl-mock-line sm" />
                     </div>
-                  </div>
+                    <div class="tpl-mock-float-bar" style={{ background: tpl.colors.surface, 'border-color': tpl.colors.border }} />
+                    <div class="tpl-mock-body">
+                      <div class="tpl-mock-table" style={{ 'border-color': tpl.colors.border }}>
+                        <div class="tpl-mock-th" style={{ background: tpl.colors.tableHead }} />
+                        <div class="tpl-mock-tr" style={{ background: tpl.colors.surface }} />
+                        <div class="tpl-mock-tr" style={{ background: tpl.colors.stripe }} />
+                      </div>
+                    </div>
+                  </Show>
                 </div>
 
                 <div class="tpl-info">
