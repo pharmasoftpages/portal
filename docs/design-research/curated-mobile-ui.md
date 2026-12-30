@@ -51,14 +51,29 @@
 
 ---
 
-## Template Implementation Status (All 8 Listed Templates Built & Mobile-First)
-1. **Counter Search Kiosk (`emerald-counter`)** — `CounterKiosk.tsx`: smart sticky frosted search, snap-scroll status chips, card-based medicine list, slide-up detail & licence bottom sheets, thumb-zone dock (`Stock · Licence · Map · Call`).
-2. **Clinical Ledger (`clinical-blue`)** — `ClinicalLedger.tsx`: institutional top bar, high-contrast 4-column Drug Inspector audit strip, PTR/PTC hospital clarity, mobile card stack upgrading to desktop striped audit table.
-3. **Bento Trust Grid (`sage-botanical`)** — `BentoTrust.tsx`: asymmetric mobile tiles (`Name`, `Pharmacist`, `Stock Stat`, `Licence + Hours`, `Map`), pill search, expandable medicine cards, floating mobile pill dock.
-4. **Apothecary Reader (`slate-minimal`)** — `ApothecaryReader.tsx`: warm paper canvas, editorial serif display typography, elderly-friendly hairline list, accessible `aria-expanded` compliance accordion.
-5. **Pulse Timeline (`aqua-care`)** — `PulseTimeline.tsx`: horizontal snap-scroll facts rail, clickable status KPI counters (`In · Low · Out`), left-bar timeline medicine cards, quick-call FAB.
-6. **Warm Directory (`warm-ivory`)** — `WarmDirectory.tsx`: centered monogram crest, structured 2×2 heritage facts, expandable cream ledger rows.
-7. **Sidebar Index (`indigo-trust`)** — `SidebarIndex.tsx`: deep indigo split hero, sticky `A–Z` quick-jump rail, dual `PTR`/`PTC` price pills.
-8. **Market Shelf (`forest-clean`)** — `MarketShelf.tsx`: sticky rounded search & filter pills, 2-column mobile shelf grid (`3/4`-col desktop) with bold price pills.
+## Template Implementation Status (All 20 Listed Templates Built & Mobile-First)
+### 8 FREE Templates
+1. **Emerald Counter (`emerald-counter`)** — `CounterKiosk.tsx`
+2. **Clinical Blue (`clinical-blue`)** — `ClinicalLedger.tsx`
+3. **Sage Botanical (`sage-botanical`)** — `BentoTrust.tsx`
+4. **Slate Minimal (`slate-minimal`)** — `ApothecaryReader.tsx`
+5. **Aqua Care (`aqua-care`)** — `PulseTimeline.tsx`
+6. **Warm Ivory (`warm-ivory`)** — `WarmDirectory.tsx`
+7. **Indigo Trust (`indigo-trust`)** — `SidebarIndex.tsx`
+8. **Forest Clean (`forest-clean`)** — `MarketShelf.tsx`
 
-> **Status:** All **8** templates in `src/templates.ts` are genuinely distinct mobile-first components. The 16 unbuilt shallow color-swap paid entries were pruned so zero filler templates appear in the picker. No Mobbin screenshots are stored locally.
+### 12 Paid Templates
+9. **Ticket Stub (`amber-ticket`)** — `TicketStub.tsx` (perforated receipt + barcode header)
+10. **Split Switcher (`cobalt-rail`)** — `SplitDrawer.tsx` (segmented `Stock | Licence | Map` tabs)
+11. **Night Duty 24×7 (`midnight-duty`)** — `NightShift.tsx` (dark-first emergency chemist)
+12. **Metro Board (`crimson-metro`)** — `MetroLine.tsx` (bold transit-board pricing)
+13. **Botanical Card (`olive-herb`)** — `BotanicalCard.tsx` (double-bordered herbal frame)
+14. **Compact Ledger (`graphite-grid`)** — `CompactDense.tsx` (high-density monospace lookup)
+15. **Sunrise Care (`saffron-care`)** — `SunriseCare.tsx` (warm rounded welcome header)
+16. **Aurora Glass (`aurora-glass`)** — `GlassFloat.tsx` (frosted translucent cards)
+17. **Hospital Ward (`pearl-ward`)** — `HospitalWard.tsx` (`PTR | PTC | Maker` comparison block)
+18. **Editorial Issue (`plum-editorial`)** — `MagazineCover.tsx` (oversized serif masthead)
+19. **Ocean Deck (`ocean-deck`)** — `OceanDeck.tsx` (wave header + horizontal info deck)
+20. **Swiss Mono (`carbon-mono`)** — `BoldMono.tsx` (sharp brutalist monospace grid)
+
+> **Status:** All **20** templates (`8 FREE`, `12 Paid`) in `src/templates.ts` are separate mobile-first React/Solid components (`src/templates/`). Zero color-swap filler entries remain.

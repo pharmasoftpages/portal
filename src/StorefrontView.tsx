@@ -4,11 +4,23 @@ import { maskValue, type StatusPermissions } from './registry';
 import { CounterIllustration, EmptyShelfArt, MedicalCrossCrest } from './StorefrontArt';
 import { ApothecaryReader } from './templates/ApothecaryReader';
 import { BentoTrust } from './templates/BentoTrust';
+import { BoldMono } from './templates/BoldMono';
+import { BotanicalCard } from './templates/BotanicalCard';
 import { ClinicalLedger } from './templates/ClinicalLedger';
+import { CompactDense } from './templates/CompactDense';
 import { CounterKiosk } from './templates/CounterKiosk';
+import { GlassFloat } from './templates/GlassFloat';
+import { HospitalWard } from './templates/HospitalWard';
+import { MagazineCover } from './templates/MagazineCover';
 import { MarketShelf } from './templates/MarketShelf';
+import { MetroLine } from './templates/MetroLine';
+import { NightShift } from './templates/NightShift';
+import { OceanDeck } from './templates/OceanDeck';
 import { PulseTimeline } from './templates/PulseTimeline';
 import { SidebarIndex } from './templates/SidebarIndex';
+import { SplitDrawer } from './templates/SplitDrawer';
+import { SunriseCare } from './templates/SunriseCare';
+import { TicketStub } from './templates/TicketStub';
 import { WarmDirectory } from './templates/WarmDirectory';
 import { getTemplateById, getTemplateCssVars, titleCaseText } from './templates';
 import { buildGoogleMapsUrl, formatFullAddress, type PharmacyInfo, type StockItem } from './types';
@@ -599,6 +611,42 @@ export function StorefrontView(props: Props) {
       </Match>
       <Match when={tpl().id === 'forest-clean'}>
         <MarketShelf {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'amber-ticket'}>
+        <TicketStub {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'cobalt-rail'}>
+        <SplitDrawer {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'midnight-duty'}>
+        <NightShift {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'crimson-metro'}>
+        <MetroLine {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'olive-herb'}>
+        <BotanicalCard {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'graphite-grid'}>
+        <CompactDense {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'saffron-care'}>
+        <SunriseCare {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'aurora-glass'}>
+        <GlassFloat {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'pearl-ward'}>
+        <HospitalWard {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'plum-editorial'}>
+        <MagazineCover {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'ocean-deck'}>
+        <OceanDeck {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'carbon-mono'}>
+        <BoldMono {...sharedTemplateProps()} />
       </Match>
     </Switch>
   );
