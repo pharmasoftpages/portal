@@ -5371,10 +5371,16 @@ th {
 }
 
 .ck-quick-row {
-  display: flex;
+  display: none;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 14px;
+}
+
+@media (min-width: 900px) {
+  .ck-quick-row {
+    display: flex;
+  }
 }
 
 .ck-pill-cta {
@@ -5445,10 +5451,10 @@ th {
   pointer-events: none;
 }
 
-.ck-search-input {
+.ck-search-box .ck-search-input {
   width: 100%;
   min-height: 46px;
-  padding: 0 42px 0 42px;
+  padding: 0 42px 0 44px !important;
   border: 1.5px solid var(--ck-border);
   border-radius: 12px;
   background: var(--ck-surface);
