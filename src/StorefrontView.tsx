@@ -2,6 +2,7 @@ import { For, Show } from 'solid-js';
 import { type Lang } from './i18n';
 import { maskValue, type StatusPermissions } from './registry';
 import { CounterIllustration, EmptyShelfArt, MedicalCrossCrest } from './StorefrontArt';
+import { CounterKiosk } from './templates/CounterKiosk';
 import { getTemplateById, getTemplateCssVars, titleCaseText } from './templates';
 import { buildGoogleMapsUrl, formatFullAddress, type PharmacyInfo, type StockItem } from './types';
 
@@ -308,7 +309,24 @@ export function StorefrontView(props: Props) {
   );
 
   return (
-    <>
+    <Show
+      when={tpl().id !== 'emerald-counter'}
+      fallback={
+        <CounterKiosk
+          info={props.info}
+          stock={props.stock}
+          search={props.search}
+          onSearch={props.onSearch}
+          perms={props.perms}
+          slug={props.slug}
+          lang={props.lang}
+          labels={props.labels}
+          formatDate={props.formatDate}
+          mapEmbedUrl={props.mapEmbedUrl}
+        />
+      }
+    >
+      <>
       <div
         class={`sf-shell sf-layout-${tpl().style}`}
         style={getTemplateCssVars(tpl())}
@@ -551,5 +569,6 @@ export function StorefrontView(props: Props) {
         </nav>
       </Show>
     </>
+    </Show>
   );
 }
