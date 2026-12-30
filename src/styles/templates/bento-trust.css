@@ -21,7 +21,7 @@
   width: 100%;
   max-width: 1080px;
   margin: 0 auto;
-  padding: 14px 14px 96px;
+  padding: 14px 14px calc(24px + env(safe-area-inset-bottom, 0px));
   display: grid;
   gap: 16px;
   color: var(--bt-ink);

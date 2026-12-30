@@ -1,7 +1,8 @@
 /* #14 Compact Ledger (graphite-grid) */
 .cd-shell { width: 100%; max-width: 960px; margin: 0 auto; padding: 12px 12px 44px; display: grid; gap: 10px; color: #0f172a; }
 :root[data-theme='dark'] .cd-shell { color: #f1f5f9; }
-.cd-head { background: #0f172a; color: #f8fafc; border-radius: 10px; padding: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+.cd-head { background: #0f172a; color: #f8fafc; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+@media (min-width: 640px) { .cd-head { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; } }
 .cd-head h2 { margin: 0 0 2px; font-size: var(--fs-lg); color: #fff; }
 .cd-head p, .cd-head small { margin: 0; font-size: var(--fs-xs); color: #cbd5e1; display: block; }
 .cd-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
