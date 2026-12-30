@@ -2,6 +2,7 @@
  * #9 Ticket Stub (amber-ticket)
  * ============================================================================ */
 .ts-shell { width: 100%; max-width: 520px; margin: 0 auto; padding: 14px 12px 48px; box-sizing: border-box; }
+.ts-shell:has(.ts-stock-sticky) { padding-top: 0; }
 .ts-ticket { background: #fffdf7; background-clip: padding-box; color: #2b2113; border: 1px solid #e6d5b8; border-radius: 14px; overflow: clip; box-shadow: 0 8px 24px rgba(120,53,15,0.08); max-width: 100%; }
 :root[data-theme='dark'] .ts-ticket { background: #1e1913; color: #f6ede0; border-color: #453726; }
 

@@ -5,6 +5,7 @@
 .cl-shell {
   --cl-accent: #1d4ed8;
   --cl-accent-dark: #1e3a8a;
+  --cl-bg: #f6f9f8;
   --cl-soft: #eff6ff;
   --cl-surface: #ffffff;
   --cl-surface-alt: #f4f7fc;
@@ -30,6 +31,10 @@
 .cl-shell.cl-view-stock {
   padding-top: 0;
   padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+}
+
+:root[data-theme='dark'] .cl-shell {
+  --cl-bg: #0b1120;
 }
 
 /* Route Navigation Bar */

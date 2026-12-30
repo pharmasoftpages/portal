@@ -26,6 +26,10 @@
   box-sizing: border-box;
 }
 
+.wd-shell:has(.wd-sticky-header) {
+  padding-top: 0;
+}
+
 .wd-shell *,
 .wd-shell *::before,
 .wd-shell *::after {
