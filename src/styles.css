@@ -2310,6 +2310,7 @@ th {
   width: 100%;
   max-width: 350px;
   background: #0d1b19;
+  background-clip: padding-box;
   border-radius: 34px;
   padding: 10px;
   box-shadow: 0 32px 68px rgba(0, 0, 0, 0.42);
@@ -2325,10 +2326,13 @@ th {
 }
 
 .lp2-phone-screen {
-  background: #ffffff;
+  background: linear-gradient(180deg, #0d665f 0, #0d665f 56px, #ffffff 56px, #ffffff 100%);
+  background-clip: padding-box;
   color: #111e1b;
-  border-radius: 24px;
+  border-radius: 22px;
   overflow: hidden;
+  clip-path: inset(0 round 22px);
+  isolation: isolate;
   display: flex;
   flex-direction: column;
 }
@@ -3587,6 +3591,7 @@ th {
   display: flex;
   flex-direction: column;
   background: var(--surface);
+  background-clip: padding-box;
   border: 1.5px solid var(--border);
   border-radius: 14px;
   transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
@@ -8918,7 +8923,7 @@ th {
 
 /* #9 Ticket Stub (amber-ticket) */
 .ts-shell { width: 100%; max-width: 520px; margin: 0 auto; padding: 14px 12px 48px; }
-.ts-ticket { background: #fffdf7; color: #2b2113; border: 1px solid #e6d5b8; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(120,53,15,0.08); }
+.ts-ticket { background: #fffdf7; background-clip: padding-box; color: #2b2113; border: 1px solid #e6d5b8; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(120,53,15,0.08); }
 :root[data-theme='dark'] .ts-ticket { background: #1e1913; color: #f6ede0; border-color: #453726; }
 .ts-head { padding: 18px 16px 14px; text-align: center; display: grid; gap: 6px; justify-items: center; }
 .ts-stamp { font-size: 0.875rem; font-weight: 800; color: #92400e; border: 1.5px solid #d97706; padding: 2px 10px; border-radius: 4px; }
@@ -9077,7 +9082,7 @@ th {
 :root[data-theme='dark'] .cd-search-row .cd-search { background: #1e293b; border-color: #334155; color: #f8fafc; }
 .cd-count { min-width: 44px; min-height: 44px; border-radius: 8px; background: #e2e8f0; color: #0f172a; font-weight: 800; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
 :root[data-theme='dark'] .cd-count { background: #334155; color: #f8fafc; }
-.cd-list { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; }
+.cd-list { background: #fff; background-clip: padding-box; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; }
 :root[data-theme='dark'] .cd-list { background: #0f172a; border-color: #334155; }
 .cd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
 :root[data-theme='dark'] .cd-row { border-color: #1e293b; }
@@ -9148,8 +9153,8 @@ th {
 /* #17 Hospital Ward (pearl-ward) */
 .hw-shell { width: 100%; max-width: 920px; margin: 0 auto; padding: 14px 12px 48px; display: grid; gap: 12px; color: #0c2233; }
 :root[data-theme='dark'] .hw-shell { color: #e0f2fe; }
-.hw-head { background: #fff; border: 1px solid #bae6fd; border-radius: 12px; overflow: hidden; }
-:root[data-theme='dark'] .hw-head { background: #0f1e2e; border-color: #1e3a5f; }
+.hw-head { background: linear-gradient(180deg, #0c4a6e 0, #0c4a6e 36px, #fff 36px, #fff 100%); background-clip: padding-box; border: 1px solid #bae6fd; border-radius: 12px; overflow: hidden; clip-path: inset(0 round 11px); }
+:root[data-theme='dark'] .hw-head { background: linear-gradient(180deg, #0c4a6e 0, #0c4a6e 36px, #0f1e2e 36px, #0f1e2e 100%); background-clip: padding-box; border-color: #1e3a5f; }
 .hw-head-band { background: #0c4a6e; color: #e0f2fe; padding: 8px 14px; display: flex; justify-content: space-between; font-size: 0.875rem; font-weight: 700; }
 .hw-head-body { padding: 16px; display: grid; gap: 10px; }
 .hw-head-body h2 { margin: 0; font-size: 1.45rem; }
