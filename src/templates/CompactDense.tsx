@@ -128,15 +128,17 @@ export function CompactDense(props: StorefrontTemplateProps) {
 
       <Show when={view() === 'stock'}>
         <div class="cd-sticky-bar">
-          <div class="cd-sticky-top">
-            <button type="button" class="cd-bar-btn" onClick={() => nav('home')}>
-              {hi() ? '← होम' : '← Home'}
+          <nav class="cd-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
+            <button type="button" class="cd-nav-btn" onClick={() => nav('home')}>
+              {hi() ? 'होम' : 'Home'}
             </button>
-            <h2 class="cd-sticky-title">{name()}</h2>
-            <button type="button" class="cd-bar-btn" onClick={() => nav('license')}>
+            <button type="button" class="cd-nav-btn active" aria-current="page" onClick={() => nav('stock')}>
+              {hi() ? `स्टॉक (${visible().length})` : `Stock (${visible().length})`}
+            </button>
+            <button type="button" class="cd-nav-btn" onClick={() => nav('license')}>
               {hi() ? 'लाइसेंस' : 'License'}
             </button>
-          </div>
+          </nav>
           <div class="cd-search-row">
             <input
               type="search"

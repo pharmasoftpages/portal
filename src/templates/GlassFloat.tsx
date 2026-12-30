@@ -120,18 +120,17 @@ export function GlassFloat(props: StorefrontTemplateProps) {
 
         <Show when={view() === 'stock'}>
           <div class="gf-sticky-bar">
-            <div class="gf-sticky-top">
+            <nav class="gf-glass gf-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
               <button type="button" class="gf-nav-btn" onClick={() => nav('home')}>
-                {hi() ? '← होम' : '← Home'}
+                {hi() ? 'होम' : 'Home'}
               </button>
-              <div class="gf-sticky-title">
-                <h2>{props.labels.stockTitle}</h2>
-                <span class="gf-count">{visible().length} / {props.stock.length}</span>
-              </div>
+              <button type="button" class="gf-nav-btn is-active" aria-current="page" onClick={() => nav('stock')}>
+                {hi() ? 'स्टॉक' : 'Stock'} ({visible().length})
+              </button>
               <button type="button" class="gf-nav-btn" onClick={() => nav('license')}>
                 {hi() ? 'लाइसेंस' : 'License'}
               </button>
-            </div>
+            </nav>
             <input
               type="search"
               class="gf-search"

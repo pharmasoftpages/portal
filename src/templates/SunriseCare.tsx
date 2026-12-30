@@ -144,21 +144,7 @@ export function SunriseCare(props: StorefrontTemplateProps) {
 
       <Show when={view() === 'stock'}>
         <div class="sc-stock-sticky">
-          <div class="sc-stock-bar">
-            <button type="button" class="sc-nav-btn" onClick={() => nav('home')}>
-              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12.5 4.5L7 10l5.5 5.5" />
-              </svg>
-              <span>{hi() ? 'होम' : 'Home'}</span>
-            </button>
-            <div class="sc-stock-title">
-              <h2>{props.labels.stockTitle}</h2>
-              <span class="sc-count-pill">{visible().length} / {props.stock.length}</span>
-            </div>
-            <button type="button" class="sc-nav-btn" onClick={() => nav('license')}>
-              {hi() ? 'लाइसेंस' : 'License'}
-            </button>
-          </div>
+          {renderNav()}
           <input
             type="search"
             class="sc-search"

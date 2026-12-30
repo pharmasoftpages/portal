@@ -195,30 +195,17 @@ export function MarketShelf(props: StorefrontTemplateProps) {
         {/* =================== STOCK VIEW =================== */}
         <Match when={view() === 'stock'}>
           <div class="ms-sticky">
-            <div class="ms-sticky-top">
-              <button type="button" class="ms-back-btn" onClick={() => nav('home')}>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
-                <span>{hi() ? 'होम' : 'Home'}</span>
+            <nav class="ms-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
+              <button type="button" class="ms-nav-btn" onClick={() => nav('home')}>
+                {hi() ? 'होम' : 'Home'}
               </button>
-              <span class="ms-sticky-title">
-                {props.labels.stockTitle} ({visible().length})
-              </span>
-              <button type="button" class="ms-nav-btn ms-nav-compact" onClick={() => nav('license')}>
+              <button type="button" class="ms-nav-btn active" aria-current="page" onClick={() => nav('stock')}>
+                {hi() ? 'स्टॉक' : 'Stock'} ({visible().length})
+              </button>
+              <button type="button" class="ms-nav-btn" onClick={() => nav('license')}>
                 {hi() ? 'लाइसेंस' : 'License'}
               </button>
-            </div>
+            </nav>
 
             <div class="ms-search-wrap">
               <svg

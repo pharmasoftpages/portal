@@ -309,21 +309,6 @@ export function CounterKiosk(props: StorefrontTemplateProps) {
       <Show when={view() === 'stock'}>
         <section class="ck-stock-view" aria-label={props.labels.stockTitle}>
           <div class="ck-sticky-bar">
-            <div class="ck-sticky-nav">
-              <button type="button" class="ck-nav-pill" onClick={() => nav('home')}>
-                <IconArrowLeft />
-                <span>{hi() ? 'होम' : 'Home'}</span>
-              </button>
-              <div class="ck-sticky-title">
-                <strong>{props.labels.stockTitle}</strong>
-                <span>{visibleStock().length}/{counts().all}</span>
-              </div>
-              <button type="button" class="ck-nav-pill" onClick={() => nav('license')}>
-                <IconShield />
-                <span>{hi() ? 'लाइसेंस' : 'Licence'}</span>
-              </button>
-            </div>
-
             <div class="ck-search-box">
               <IconSearch />
               <input
@@ -417,18 +402,6 @@ export function CounterKiosk(props: StorefrontTemplateProps) {
       {/* ==================== LICENSE VIEW ==================== */}
       <Show when={view() === 'license'}>
         <section class="ck-license-view" aria-label={hi() ? 'लाइसेंस और अनुपालन' : 'Licence & Compliance'}>
-          <div class="ck-subpage-bar">
-            <button type="button" class="ck-nav-pill" onClick={() => nav('home')}>
-              <IconArrowLeft />
-              <span>{hi() ? 'होम' : 'Home'}</span>
-            </button>
-            <h2 class="ck-subpage-title">{hi() ? 'लाइसेंस और अनुपालन' : 'Licence & Compliance'}</h2>
-            <button type="button" class="ck-nav-pill" onClick={() => nav('stock')}>
-              <IconSearch />
-              <span>{hi() ? 'स्टॉक' : 'Stock'}</span>
-            </button>
-          </div>
-
           <div class="ck-licence-panel ck-license-full">
             <div class="ck-lic-head">
               <span class="pill pill-unverified">{props.labels.unverified}</span>

@@ -1,7 +1,6 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import Papa from 'papaparse';
 import QRCode from 'qrcode';
-import { BrandLogo } from './BrandLogo';
 import {
   createPortalSpreadsheet,
   findPortalSpreadsheet,
@@ -161,15 +160,13 @@ const EMPTY_PHARMACY: PharmacyInfo = {
   last_updated: '',
 };
 
-function buildOsmEmbedUrl(data: PharmacyInfo): string {
+function buildMapEmbedUrl(data: PharmacyInfo): string {
   const lat = parseFloat(data.latitude ?? '');
   const lng = parseFloat(data.longitude ?? '');
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
     return '';
   }
-  const delta = 0.008;
-  const bbox = `${(lng - delta).toFixed(6)},${(lat - delta).toFixed(6)},${(lng + delta).toFixed(6)},${(lat + delta).toFixed(6)}`;
-  return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(6)},${lng.toFixed(6)}`;
+  return `https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s${lat.toFixed(6)},${lng.toFixed(6)}!6i16`;
 }
 
 function formatDate(iso: string): string {
@@ -1752,7 +1749,7 @@ export default function App() {
           stock={stock()}
           slug={claimedUsername() || 'your-pharmacy'}
           formatDate={formatDate}
-          mapEmbedUrl={buildOsmEmbedUrl(info())}
+          mapEmbedUrl={buildMapEmbedUrl(info())}
           labels={t().pub}
           onSearchChange={updatePreviewSearch}
           theme={theme()}
@@ -1788,9 +1785,6 @@ export default function App() {
             }
           }}
         >
-          <div class="brand-badge">
-            <BrandLogo size={24} />
-          </div>
           <div>
             <h1>
               {mode() === 'public' && publicInfo()?.pharmacy_name
@@ -1905,7 +1899,7 @@ export default function App() {
                 lang={lang()}
                 labels={t().pub}
                 formatDate={formatDate}
-                mapEmbedUrl={publicPerms().maskSensitiveFields ? '' : buildOsmEmbedUrl(infoData())}
+                mapEmbedUrl={publicPerms().maskSensitiveFields ? '' : buildMapEmbedUrl(infoData())}
                 theme={theme()}
                 onToggleTheme={toggleTheme}
                 onToggleLang={toggleLang}

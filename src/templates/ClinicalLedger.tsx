@@ -126,7 +126,7 @@ export function ClinicalLedger(props: StorefrontTemplateProps) {
 
   return (
     <div class={`cl-shell cl-view-${view()}`}>
-      {/* Route Navigation Bar */}
+      {/* Persistent Route Navigation Bar (outside sticky wrapper on home/license) */}
       <Show when={view() !== 'stock'}>
         <nav class="cl-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Storefront navigation'}>
           <button
@@ -135,11 +135,6 @@ export function ClinicalLedger(props: StorefrontTemplateProps) {
             aria-current={view() === 'home' ? 'page' : undefined}
             onClick={() => nav('home')}
           >
-            <Show when={view() !== 'home'}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-            </Show>
             <span>{hi() ? 'होम' : 'Home'}</span>
           </button>
           <button
@@ -291,23 +286,17 @@ export function ClinicalLedger(props: StorefrontTemplateProps) {
       <Show when={view() === 'stock'}>
         <section class="cl-ledger cl-ledger-full" ref={ledgerFullRef}>
           <div class="cl-stock-sticky" ref={stickyBarRef}>
-            <div class="cl-stock-top">
-              <div class="cl-stock-nav">
-                <button type="button" class="cl-nav-btn" onClick={() => nav('home')}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="15 18 9 12 15 6" />
-                  </svg>
-                  <span>{hi() ? 'होम' : 'Home'}</span>
-                </button>
-                <button type="button" class="cl-nav-btn" onClick={() => nav('license')}>
-                  <span>{hi() ? 'लाइसेंस' : 'License'}</span>
-                </button>
-              </div>
-              <div class="cl-toolbar-title">
-                <h3>{props.labels.stockTitle}</h3>
-                <span>{visible().length} / {counts().all}</span>
-              </div>
-            </div>
+            <nav class="cl-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Storefront navigation'}>
+              <button type="button" class="cl-nav-btn" onClick={() => nav('home')}>
+                <span>{hi() ? 'होम' : 'Home'}</span>
+              </button>
+              <button type="button" class="cl-nav-btn active" aria-current="page" onClick={() => nav('stock')}>
+                <span>{hi() ? `स्टॉक (${visible().length})` : `Stock (${visible().length})`}</span>
+              </button>
+              <button type="button" class="cl-nav-btn" onClick={() => nav('license')}>
+                <span>{hi() ? 'लाइसेंस' : 'License'}</span>
+              </button>
+            </nav>
 
             <div class="cl-stock-controls">
               <div class="cl-search-wrap">

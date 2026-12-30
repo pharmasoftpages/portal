@@ -160,28 +160,17 @@ export function NightShift(props: StorefrontTemplateProps) {
 
       <Show when={view() === 'stock'}>
         <header class="ns-stock-sticky">
-          <div class="ns-sub-nav">
-            <button
-              type="button"
-              class="ns-nav-btn"
-              onClick={() => nav('home')}
-            >
-              {hi() ? '← होम' : '← Home'}
+          <nav class="ns-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
+            <button type="button" class="ns-nav-btn" onClick={() => nav('home')}>
+              {hi() ? 'होम' : 'Home'}
             </button>
-            <div class="ns-sub-title">
-              <strong>{name()}</strong>
-              <span>
-                {visible().length} / {props.stock.length} {hi() ? 'दवाइयां' : 'items'}
-              </span>
-            </div>
-            <button
-              type="button"
-              class="ns-nav-btn"
-              onClick={() => nav('license')}
-            >
+            <button type="button" class="ns-nav-btn active" aria-current="page" onClick={() => nav('stock')}>
+              {hi() ? `स्टॉक (${visible().length})` : `Stock (${visible().length})`}
+            </button>
+            <button type="button" class="ns-nav-btn" onClick={() => nav('license')}>
               {hi() ? 'लाइसेंस' : 'License'}
             </button>
-          </div>
+          </nav>
           <div class="ns-search-wrap">
             <input
               type="search"

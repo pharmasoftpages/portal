@@ -81,19 +81,8 @@ export function MetroLine(props: StorefrontTemplateProps) {
         <Match when={view() === 'stock'}>
           <div class="ml-stock-sticky">
             <div class="ml-stripe" />
+            {renderNav()}
             <div class="ml-stock-bar-in">
-              <div class="ml-stock-top">
-                <button type="button" class="ml-nav-btn ml-back-btn" onClick={() => nav('home')}>
-                  {hi() ? 'होम' : 'Back / Home'}
-                </button>
-                <div class="ml-stock-title">
-                  <strong>{props.labels.stockTitle}</strong>
-                  <span>{visible().length} / {props.stock.length}</span>
-                </div>
-                <button type="button" class="ml-nav-btn" onClick={() => nav('license')}>
-                  {hi() ? 'लाइसेंस' : 'License'}
-                </button>
-              </div>
               <div class="ml-bar">
                 <input
                   type="search"

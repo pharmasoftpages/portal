@@ -171,25 +171,10 @@ export function ApothecaryReader(props: StorefrontTemplateProps) {
         </section>
       </Show>
 
-      {/* STOCK VIEW (dedicated full-height route, sticky search/nav header) */}
+      {/* STOCK VIEW (dedicated full-height route, persistent nav + sticky search) */}
       <Show when={view() === 'stock'}>
         <div class="ar-stock-sticky">
-          <div class="ar-stock-topbar">
-            <button type="button" class="ar-back-btn" onClick={() => nav('home')}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="12 19 5 12 12 5" />
-              </svg>
-              <span>{hi() ? 'मुख्य' : 'Home'}</span>
-            </button>
-            <div class="ar-stock-heading">
-              <h2>{props.labels.stockTitle}</h2>
-              <span class="ar-cat-count">{visible().length}</span>
-            </div>
-            <button type="button" class="ar-nav-inline-btn" onClick={() => nav('license')}>
-              {hi() ? 'लाइसेंस' : 'License'}
-            </button>
-          </div>
+          {renderNav()}
 
           <div class="ar-search-wrap">
             <input

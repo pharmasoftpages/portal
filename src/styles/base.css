@@ -117,19 +117,6 @@ body {
   gap: 11px;
 }
 
-.brand-badge {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  font-size: var(--fs-lg);
-  letter-spacing: -0.02em;
-}
-
 .brand h1 {
   margin: 0;
   font-size: var(--fs-lg);
@@ -240,8 +227,7 @@ body {
 }
 
 :root[data-theme='dark'] .tab.active,
-:root[data-theme='dark'] .btn.primary,
-:root[data-theme='dark'] .brand-badge {
+:root[data-theme='dark'] .btn.primary {
   color: #07221e;
 }
 
@@ -764,6 +750,25 @@ th {
   border: 1px solid var(--border);
   overflow: hidden;
   z-index: 1;
+}
+
+:root[data-theme='dark'] .map-picker-canvas .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.92);
+}
+
+:root[data-theme='dark'] .map-picker-canvas .leaflet-control-zoom a {
+  background: #142220;
+  color: #e6f2ef;
+  border-color: rgba(230, 242, 239, 0.2);
+}
+
+:root[data-theme='dark'] .map-picker-canvas .leaflet-control-attribution {
+  background: rgba(11, 20, 18, 0.78);
+  color: #cbd5e1;
+}
+
+:root[data-theme='dark'] .map-picker-canvas .leaflet-control-attribution a {
+  color: #5eead4;
 }
 
 .map-pin-icon {

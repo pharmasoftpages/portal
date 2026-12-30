@@ -200,35 +200,10 @@ export function WarmDirectory(props: StorefrontTemplateProps) {
           </section>
         </Match>
 
-        {/* STOCK VIEW: Full-height natural scroll with sticky search header */}
+        {/* STOCK VIEW: Full-height natural scroll with persistent nav + sticky search */}
         <Match when={view() === 'stock'}>
           <header class="wd-sticky-header">
-            <div class="wd-sticky-bar">
-              <button
-                type="button"
-                class="wd-bar-btn"
-                onClick={() => nav('home')}
-                aria-label={hi() ? 'होम पर वापस जाएं' : 'Back to home'}
-              >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M15 18l-6-6 6-6" />
-                </svg>
-                <span>{hi() ? 'होम' : 'Home'}</span>
-              </button>
-
-              <div class="wd-sticky-title">
-                <h2>{props.labels.stockTitle}</h2>
-                <span class="wd-count">{visible().length}</span>
-              </div>
-
-              <button
-                type="button"
-                class="wd-bar-btn"
-                onClick={() => nav('license')}
-              >
-                {hi() ? 'लाइसेंस' : 'License'}
-              </button>
-            </div>
+            {renderNav()}
 
             <input
               type="search"
@@ -262,29 +237,7 @@ export function WarmDirectory(props: StorefrontTemplateProps) {
 
         {/* LICENSE VIEW: Dedicated UPFSDA compliance page */}
         <Match when={view() === 'license'}>
-          <div class="wd-sticky-bar wd-page-bar">
-            <button
-              type="button"
-              class="wd-bar-btn"
-              onClick={() => nav('home')}
-              aria-label={hi() ? 'होम पर वापस जाएं' : 'Back to home'}
-            >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-              <span>{hi() ? 'होम' : 'Home'}</span>
-            </button>
-
-            <span class="wd-page-label">{hi() ? 'लाइसेंस और अनुपालन' : 'License & Compliance'}</span>
-
-            <button
-              type="button"
-              class="wd-bar-btn"
-              onClick={() => nav('stock')}
-            >
-              {hi() ? 'स्टॉक' : 'Stock'}
-            </button>
-          </div>
+          {renderNav()}
 
           <header class="wd-hero wd-license-hero">
             <Show

@@ -231,22 +231,6 @@ export function BentoTrust(props: StorefrontTemplateProps) {
       <Show when={view() === 'stock'}>
         <section class="bt-stock-view" aria-label={props.labels.stockTitle}>
           <div class="bt-sticky-head">
-            <div class="bt-route-bar">
-              <button type="button" class="bt-back-btn" onClick={() => nav('home')}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="m15 18-6-6 6-6" />
-                </svg>
-                <span>{hi() ? 'होम' : 'Home'}</span>
-              </button>
-              <div class="bt-route-title">
-                <h2>{props.labels.stockTitle}</h2>
-                <span class="bt-count-badge">{visible().length}</span>
-              </div>
-              <button type="button" class="bt-route-link" onClick={() => nav('license')}>
-                {hi() ? 'लाइसेंस' : 'License'}
-              </button>
-            </div>
-
             <div class="bt-search-wrap">
               <svg class="bt-search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="8" />
@@ -309,21 +293,6 @@ export function BentoTrust(props: StorefrontTemplateProps) {
       {/* DEDICATED LICENSE & COMPLIANCE VIEW */}
       <Show when={view() === 'license'}>
         <section class="bt-license-view" aria-label={hi() ? 'लाइसेंस एवं अनुपालन' : 'License & Compliance'}>
-          <div class="bt-route-bar">
-            <button type="button" class="bt-back-btn" onClick={() => nav('home')}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m15 18-6-6 6-6" />
-              </svg>
-              <span>{hi() ? 'होम' : 'Home'}</span>
-            </button>
-            <div class="bt-route-title">
-              <h2>{hi() ? 'लाइसेंस विवरण' : 'UPFSDA License'}</h2>
-            </div>
-            <button type="button" class="bt-route-link" onClick={() => nav('stock')}>
-              {hi() ? 'स्टॉक' : 'Stock'}
-            </button>
-          </div>
-
           <div class="bt-bento bt-license-bento">
             {/* Identity & Drug License Tile */}
             <article class="bt-tile bt-tile-hero">

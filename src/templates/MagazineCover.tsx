@@ -126,22 +126,17 @@ export function MagazineCover(props: StorefrontTemplateProps) {
 
       <Show when={view() === 'stock'}>
         <div class="mc-sticky-bar">
-          <div class="mc-sub-bar">
+          <nav class="mc-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
             <button type="button" class="mc-nav-btn" onClick={() => nav('home')}>
-              {hi() ? 'होम' : 'Back to Home'}
+              {hi() ? 'होम' : 'Home'}
+            </button>
+            <button type="button" class="mc-nav-btn is-active" aria-current="page" onClick={() => nav('stock')}>
+              {hi() ? 'स्टॉक' : 'Stock'} ({visible().length})
             </button>
             <button type="button" class="mc-nav-btn" onClick={() => nav('license')}>
               {hi() ? 'लाइसेंस' : 'License'}
             </button>
-          </div>
-          <div class="mc-stock-head">
-            <h2>{props.labels.stockTitle}</h2>
-            <span>
-              {props.search.trim()
-                ? `${visible().length} / ${props.stock.length}`
-                : `${props.stock.length}`}
-            </span>
-          </div>
+          </nav>
           <input
             type="search"
             class="mc-search"

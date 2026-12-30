@@ -151,26 +151,17 @@ export function HospitalWard(props: StorefrontTemplateProps) {
 
       <Show when={view() === 'stock'}>
         <div class="hw-stock-sticky">
-          <div class="hw-sticky-top">
-            <button
-              type="button"
-              class="hw-nav-btn hw-back-btn"
-              onClick={() => nav('home')}
-            >
+          <nav class="hw-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
+            <button type="button" class="hw-nav-btn" onClick={() => nav('home')}>
               {hi() ? 'होम' : 'Home'}
             </button>
-            <div class="hw-sticky-title">
-              <strong>{props.labels.stockTitle}</strong>
-              <span>{visible().length} / {props.stock.length}</span>
-            </div>
-            <button
-              type="button"
-              class="hw-nav-btn"
-              onClick={() => nav('license')}
-            >
+            <button type="button" class="hw-nav-btn active" aria-current="page" onClick={() => nav('stock')}>
+              {hi() ? 'स्टॉक' : 'Stock'} ({visible().length})
+            </button>
+            <button type="button" class="hw-nav-btn" onClick={() => nav('license')}>
               {hi() ? 'लाइसेंस' : 'License'}
             </button>
-          </div>
+          </nav>
           <input
             type="search"
             class="hw-search"

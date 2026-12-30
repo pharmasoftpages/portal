@@ -192,15 +192,7 @@ export function BoldMono(props: StorefrontTemplateProps) {
 
       <Show when={view() === 'stock'}>
         <div class="bm-sticky-bar">
-          <div class="bm-sticky-nav">
-            <button type="button" class="bm-btn bm-btn-sm" onClick={() => nav('home')}>
-              ← {hi() ? 'होम' : 'HOME'}
-            </button>
-            <span class="bm-sticky-title">{props.labels.stockTitle.toUpperCase()}</span>
-            <button type="button" class="bm-btn bm-btn-sm" onClick={() => nav('license')}>
-              {hi() ? 'लाइसेंस' : 'LICENSE'}
-            </button>
-          </div>
+          <NavBar />
 
           <input
             type="search"

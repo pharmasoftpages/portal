@@ -142,24 +142,17 @@ export function BotanicalCard(props: StorefrontTemplateProps) {
 
       <Show when={view() === 'stock'}>
         <header class="bc-sticky-bar">
-          <div class="bc-sticky-top">
-            <div class="bc-sticky-nav">
-              <button type="button" class="bc-nav-btn" onClick={() => nav('home')}>
-                {hi() ? 'होम' : 'Home'}
-              </button>
-              <button type="button" class="bc-nav-btn" onClick={() => nav('license')}>
-                {hi() ? 'लाइसेंस' : 'License'}
-              </button>
-            </div>
-            <div class="bc-sticky-title">
-              <strong>{name()}</strong>
-              <span>
-                {hi()
-                  ? `${visible().length} / ${props.stock.length} आइटम`
-                  : `${visible().length} / ${props.stock.length} items`}
-              </span>
-            </div>
-          </div>
+          <nav class="bc-nav" aria-label={hi() ? 'स्टोरफ्रंट नेविगेशन' : 'Storefront navigation'}>
+            <button type="button" class="bc-nav-btn" onClick={() => nav('home')}>
+              {hi() ? 'होम' : 'Home'}
+            </button>
+            <button type="button" class="bc-nav-btn active" aria-current="page" onClick={() => nav('stock')}>
+              {hi() ? 'स्टॉक' : 'Stock'} ({visible().length})
+            </button>
+            <button type="button" class="bc-nav-btn" onClick={() => nav('license')}>
+              {hi() ? 'लाइसेंस' : 'License'}
+            </button>
+          </nav>
           <input
             type="search"
             class="bc-search"

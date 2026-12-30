@@ -252,21 +252,18 @@ export function SidebarIndex(props: StorefrontTemplateProps) {
       {/* Dedicated STOCK View */}
       <Show when={view() === 'stock'}>
         <header class="si-sticky-bar">
-          <div class="si-sticky-row">
+          <nav class="si-topbar" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Storefront navigation'}>
             <button type="button" class="si-nav-btn" onClick={() => nav('home')}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-              <span>{hi() ? 'होम' : 'Home'}</span>
+              {hi() ? 'होम' : 'Home'}
             </button>
-            <div class="si-sticky-title">
-              <strong>{props.labels.stockTitle}</strong>
-              <span class="si-count-pill">{visible().length}</span>
-            </div>
+            <button type="button" class="si-nav-btn is-active" aria-current="page" onClick={() => nav('stock')}>
+              {hi() ? 'स्टॉक' : 'Stock'}
+              <span class="si-nav-count">{visible().length}</span>
+            </button>
             <button type="button" class="si-nav-btn" onClick={() => nav('license')}>
               {hi() ? 'लाइसेंस' : 'License'}
             </button>
-          </div>
+          </nav>
 
           <div class="si-search-wrap">
             <svg class="si-search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

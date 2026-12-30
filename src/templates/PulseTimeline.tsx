@@ -255,19 +255,17 @@ export function PulseTimeline(props: StorefrontTemplateProps) {
 
       <Show when={view() === 'stock'}>
         <header class="pt-sticky-bar">
-          <div class="pt-bar-row">
+          <nav class="pt-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
             <button type="button" class="pt-nav-btn" onClick={() => nav('home')}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="12 19 5 12 12 5" />
-              </svg>
-              <span>{hi() ? 'होम' : 'Home'}</span>
+              {hi() ? 'होम' : 'Home'}
             </button>
-            <h2 class="pt-bar-title">{props.labels.stockTitle}</h2>
+            <button type="button" class="pt-nav-btn active" aria-current="page" onClick={() => nav('stock')}>
+              {hi() ? 'स्टॉक' : 'Stock'} ({counts().all})
+            </button>
             <button type="button" class="pt-nav-btn" onClick={() => nav('license')}>
               {hi() ? 'लाइसेंस' : 'License'}
             </button>
-          </div>
+          </nav>
 
           <div class="pt-search-wrap">
             <svg class="pt-search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
