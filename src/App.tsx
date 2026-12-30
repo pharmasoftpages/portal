@@ -1590,6 +1590,23 @@ export default function App() {
         />
       }
     >
+    <Show
+      when={!(mode() === 'owner' && showTemplatePreview())}
+      fallback={
+        <TemplatePreviewPage
+          lang={lang()}
+          tplId={previewTplId()}
+          search={previewSearch()}
+          info={info()}
+          stock={stock()}
+          slug={claimedUsername() || 'your-pharmacy'}
+          formatDate={formatDate}
+          mapEmbedUrl={buildOsmEmbedUrl(info())}
+          labels={t().pub}
+          onSearchChange={updatePreviewSearch}
+        />
+      }
+    >
     <div class="app">
       <header class="topbar no-print">
         <div
@@ -1699,31 +1716,6 @@ export default function App() {
 
       {/* ==================== OWNER PORTAL ==================== */}
       <Show when={mode() === 'owner' && isSignedIn() && showDashboard() && !showDispute() && !showDelist() && !activePolicy()}>
-        <Show
-          when={!showTemplatePreview()}
-          fallback={
-            <TemplatePreviewPage
-              lang={lang()}
-              tplId={previewTplId()}
-              selectedId={info().template_id || ''}
-              device={previewDevice()}
-              search={previewSearch()}
-              busy={busy()}
-              info={info()}
-              stock={stock()}
-              slug={claimedUsername() || 'your-pharmacy'}
-              shareUrl={shareUrl()}
-              formatDate={formatDate}
-              mapEmbedUrl={buildOsmEmbedUrl(info())}
-              labels={t().pub}
-              onBack={() => navigateOwnerTab('qr')}
-              onChangeTemplate={stepPreviewTemplate}
-              onChangeDevice={updatePreviewDevice}
-              onSearchChange={updatePreviewSearch}
-              onSelectFree={(tpl) => void handleSelectTemplate(tpl)}
-            />
-          }
-        >
         <Show when={errorMsg()}>
           <div class="banner error no-print">{localizeServerMessage(errorMsg(), lang())}</div>
         </Show>
@@ -2665,7 +2657,6 @@ export default function App() {
             </div>
           </section>
           </Show>
-        </Show>
       </Show>
       <Show when={showDispute()}>
         <DisputePage
@@ -2745,6 +2736,7 @@ export default function App() {
         }
       />
     </div>
+    </Show>
     </Show>
   );
 }
