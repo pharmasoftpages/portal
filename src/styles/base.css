@@ -1149,6 +1149,26 @@ th {
   border-top: 1px solid var(--border);
 }
 
+@media (max-width: 640px) {
+  .wizard-nav {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .wizard-nav > .row-inline {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .wizard-nav .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 720px) {
   .wizard-stepper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
