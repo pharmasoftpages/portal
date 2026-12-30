@@ -9500,11 +9500,37 @@ th {
 .mc-index:not(:has(.tpl-map-frame)),
 .od-list:not(:has(.tpl-map-frame)),
 .bm-table:not(:has(.tpl-map-frame)) {
-  max-height: min(60vh, 520px);
+  max-height: calc(100dvh - 180px);
   overflow-y: auto;
-  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   align-content: start;
+}
+
+@media (min-width: 900px) {
+  .sf-table-scroll,
+  .ck-card-list,
+  .bt-grid,
+  .cl-mobile-list,
+  .cl-table-wrap,
+  .ar-list,
+  .pt-timeline,
+  .wd-rows,
+  .si-index-layout,
+  .ms-grid,
+  .ts-slip-list,
+  .sd-cards,
+  .ns-list:not(:has(.tpl-map-frame)),
+  .ml-board:not(:has(.tpl-map-frame)),
+  .bc-grid:not(:has(.tpl-map-frame)),
+  .cd-list:not(:has(.tpl-map-frame)),
+  .sc-list:not(:has(.tpl-map-frame)),
+  .gf-list:not(:has(.tpl-map-frame)),
+  .hw-cards:not(:has(.tpl-map-frame)),
+  .mc-index:not(:has(.tpl-map-frame)),
+  .od-list:not(:has(.tpl-map-frame)),
+  .bm-table:not(:has(.tpl-map-frame)) {
+    max-height: calc(100dvh - 120px);
+  }
 }
 
 .sf-table thead th,
