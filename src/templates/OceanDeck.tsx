@@ -53,20 +53,21 @@ export function OceanDeck(props: StorefrontTemplateProps) {
   return (
     <div class="od-shell">
       <Show when={view() === 'home'}>
+        <nav class="od-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
+          <button type="button" class="od-nav-btn is-active" aria-current="page" onClick={() => nav('home')}>
+            {labelHome()}
+          </button>
+          <button type="button" class="od-nav-btn" onClick={() => nav('stock')}>
+            {labelStock()}
+          </button>
+          <button type="button" class="od-nav-btn" onClick={() => nav('license')}>
+            {labelLicense()}
+          </button>
+        </nav>
+
         <header class="od-wave">
           <div class="od-wave-top">
             <span class="od-pill">{props.labels.unverified}</span>
-            <nav class="od-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
-              <button type="button" class="od-nav-btn is-active" aria-current="page" onClick={() => nav('home')}>
-                {labelHome()}
-              </button>
-              <button type="button" class="od-nav-btn" onClick={() => nav('stock')}>
-                {labelStock()}
-              </button>
-              <button type="button" class="od-nav-btn" onClick={() => nav('license')}>
-                {labelLicense()}
-              </button>
-            </nav>
           </div>
           <h2>{name()}</h2>
           <p>{props.labels.pharmacySuffix(props.info.pharmacy_type)}</p>
@@ -157,10 +158,10 @@ export function OceanDeck(props: StorefrontTemplateProps) {
         <header class="od-sticky-bar">
           <nav class="od-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
             <button type="button" class="od-nav-btn" onClick={() => nav('home')}>
-              {hi() ? 'होम' : 'Home'}
+              {labelHome()}
             </button>
-            <button type="button" class="od-nav-btn active" aria-current="page" onClick={() => nav('stock')}>
-              {hi() ? 'स्टॉक' : 'Stock'} ({visible().length})
+            <button type="button" class="od-nav-btn is-active" aria-current="page" onClick={() => nav('stock')}>
+              {labelStock()}
             </button>
             <button type="button" class="od-nav-btn" onClick={() => nav('license')}>
               {labelLicense()}
@@ -187,23 +188,19 @@ export function OceanDeck(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'license'}>
+        <nav class="od-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
+          <button type="button" class="od-nav-btn" onClick={() => nav('home')}>
+            {labelHome()}
+          </button>
+          <button type="button" class="od-nav-btn" onClick={() => nav('stock')}>
+            {labelStock()}
+          </button>
+          <button type="button" class="od-nav-btn is-active" aria-current="page" onClick={() => nav('license')}>
+            {labelLicense()}
+          </button>
+        </nav>
+
         <header class="od-wave">
-          <div class="od-wave-top">
-            <button type="button" class="od-nav-btn" onClick={() => nav('home')}>
-              {labelBack()}
-            </button>
-            <nav class="od-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
-              <button type="button" class="od-nav-btn" onClick={() => nav('home')}>
-                {labelHome()}
-              </button>
-              <button type="button" class="od-nav-btn" onClick={() => nav('stock')}>
-                {labelStock()}
-              </button>
-              <button type="button" class="od-nav-btn is-active" aria-current="page" onClick={() => nav('license')}>
-                {labelLicense()}
-              </button>
-            </nav>
-          </div>
           <span class="od-pill">{hi() ? 'UPFSDA अनुपालन विवरण' : 'UPFSDA Compliance'}</span>
           <h2>{name()}</h2>
           <p>{props.labels.pharmacySuffix(props.info.pharmacy_type)}</p>

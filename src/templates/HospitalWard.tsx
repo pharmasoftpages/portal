@@ -51,6 +51,31 @@ export function HospitalWard(props: StorefrontTemplateProps) {
   return (
     <div class={`hw-shell hw-shell-${view()}`}>
       <Show when={view() === 'home'}>
+        <nav class="hw-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
+          <button
+            type="button"
+            class="hw-nav-btn is-active"
+            aria-current="page"
+            onClick={() => nav('home')}
+          >
+            {hi() ? 'होम' : 'Home'}
+          </button>
+          <button
+            type="button"
+            class="hw-nav-btn"
+            onClick={() => nav('stock')}
+          >
+            {hi() ? 'स्टॉक' : 'Stock'} ({props.stock.length})
+          </button>
+          <button
+            type="button"
+            class="hw-nav-btn"
+            onClick={() => nav('license')}
+          >
+            {hi() ? 'लाइसेंस' : 'License'}
+          </button>
+        </nav>
+
         <header class="hw-head">
           <div class="hw-head-band">
             <span>{props.labels.pharmacySuffix(props.info.pharmacy_type)}</span>
@@ -61,31 +86,6 @@ export function HospitalWard(props: StorefrontTemplateProps) {
               <h2>{name()}</h2>
               <Show when={address()}><p>{address()}</p></Show>
             </div>
-
-            <nav class="hw-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
-              <button
-                type="button"
-                class="hw-nav-btn is-active"
-                aria-current="page"
-                onClick={() => nav('home')}
-              >
-                {hi() ? 'होम' : 'Home'}
-              </button>
-              <button
-                type="button"
-                class="hw-nav-btn"
-                onClick={() => nav('stock')}
-              >
-                {hi() ? 'स्टॉक' : 'Stock'} ({props.stock.length})
-              </button>
-              <button
-                type="button"
-                class="hw-nav-btn"
-                onClick={() => nav('license')}
-              >
-                {hi() ? 'लाइसेंस' : 'License'}
-              </button>
-            </nav>
 
             <div class="hw-badge-grid">
               <div>
@@ -183,23 +183,17 @@ export function HospitalWard(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'license'}>
-        <div class="hw-sub-bar">
-          <button
-            type="button"
-            class="hw-nav-btn hw-back-btn"
-            onClick={() => nav('home')}
-          >
+        <nav class="hw-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
+          <button type="button" class="hw-nav-btn" onClick={() => nav('home')}>
             {hi() ? 'होम' : 'Home'}
           </button>
-          <strong class="hw-sub-title">{hi() ? 'लाइसेंस और अनुपालन' : 'License & Compliance'}</strong>
-          <button
-            type="button"
-            class="hw-nav-btn"
-            onClick={() => nav('stock')}
-          >
-            {hi() ? 'स्टॉक' : 'Stock'}
+          <button type="button" class="hw-nav-btn" onClick={() => nav('stock')}>
+            {hi() ? 'स्टॉक' : 'Stock'} ({props.stock.length})
           </button>
-        </div>
+          <button type="button" class="hw-nav-btn active" aria-current="page" onClick={() => nav('license')}>
+            {hi() ? 'लाइसेंस' : 'License'}
+          </button>
+        </nav>
 
         <section class="hw-panel">
           <div class="hw-head-band">

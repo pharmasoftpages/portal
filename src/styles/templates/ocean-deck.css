@@ -46,18 +46,30 @@
   min-height: 36px;
   padding: 0 12px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
+  border: 1px solid #bae6fd;
+  background: #f0f9ff;
+  color: #075985;
   font-size: var(--fs-xs);
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
 }
-.od-nav-btn.is-active {
-  background: #fff;
-  color: #075985;
-  border-color: #fff;
+:root[data-theme='dark'] .od-nav-btn {
+  border-color: #0369a1;
+  background: #0c2333;
+  color: #bae6fd;
+}
+.od-nav-btn.is-active,
+.od-nav-btn.active {
+  background: #0284c7;
+  color: #fff;
+  border-color: #0284c7;
+}
+:root[data-theme='dark'] .od-nav-btn.is-active,
+:root[data-theme='dark'] .od-nav-btn.active {
+  background: #38bdf8;
+  color: #082f49;
+  border-color: #38bdf8;
 }
 .od-pill {
   width: fit-content;

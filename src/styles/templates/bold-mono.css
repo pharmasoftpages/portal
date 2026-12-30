@@ -137,6 +137,11 @@
   display: grid;
   gap: 8px;
 }
+
+.bm-sticky-bar > .bm-nav {
+  margin: -12px -12px 0;
+  width: calc(100% + 24px);
+}
 .bm-sticky-nav {
   display: flex;
   align-items: center;

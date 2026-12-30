@@ -111,32 +111,32 @@ export function PulseTimeline(props: StorefrontTemplateProps) {
               </a>
             </Show>
           </div>
-
-          <nav class="pt-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
-            <button
-              type="button"
-              class="pt-nav-btn active"
-              aria-current="page"
-              onClick={() => nav('home')}
-            >
-              {hi() ? 'होम' : 'Home'}
-            </button>
-            <button
-              type="button"
-              class="pt-nav-btn"
-              onClick={() => nav('stock')}
-            >
-              {hi() ? 'स्टॉक' : 'Stock'} ({counts().all})
-            </button>
-            <button
-              type="button"
-              class="pt-nav-btn"
-              onClick={() => nav('license')}
-            >
-              {hi() ? 'लाइसेंस' : 'License'}
-            </button>
-          </nav>
         </header>
+
+        <nav class="pt-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
+          <button
+            type="button"
+            class="pt-nav-btn active"
+            aria-current="page"
+            onClick={() => nav('home')}
+          >
+            {hi() ? 'होम' : 'Home'}
+          </button>
+          <button
+            type="button"
+            class="pt-nav-btn"
+            onClick={() => nav('stock')}
+          >
+            {hi() ? 'स्टॉक' : 'Stock'} ({counts().all})
+          </button>
+          <button
+            type="button"
+            class="pt-nav-btn"
+            onClick={() => nav('license')}
+          >
+            {hi() ? 'लाइसेंस' : 'License'}
+          </button>
+        </nav>
 
         {/* Horizontal Snap-Scroll Overview Rail */}
         <section class="pt-rail" aria-label={hi() ? 'स्टोर विवरण' : 'Store details'}>
@@ -357,20 +357,19 @@ export function PulseTimeline(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'license'}>
+        <nav class="pt-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
+          <button type="button" class="pt-nav-btn" onClick={() => nav('home')}>
+            {hi() ? 'होम' : 'Home'}
+          </button>
+          <button type="button" class="pt-nav-btn" onClick={() => nav('stock')}>
+            {hi() ? 'स्टॉक' : 'Stock'} ({counts().all})
+          </button>
+          <button type="button" class="pt-nav-btn active" aria-current="page" onClick={() => nav('license')}>
+            {hi() ? 'लाइसेंस' : 'License'}
+          </button>
+        </nav>
+
         <header class="pt-subhead">
-          <div class="pt-bar-row">
-            <button type="button" class="pt-nav-btn" onClick={() => nav('home')}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="12 19 5 12 12 5" />
-              </svg>
-              <span>{hi() ? 'होम' : 'Home'}</span>
-            </button>
-            <h2 class="pt-bar-title">{hi() ? 'लाइसेंस और अनुपालन' : 'License & Compliance'}</h2>
-            <button type="button" class="pt-nav-btn" onClick={() => nav('stock')}>
-              {hi() ? 'स्टॉक' : 'Stock'}
-            </button>
-          </div>
           <div class="pt-subhead-id">
             <span class="pt-pulse-tag">
               <span class="pt-dot" aria-hidden="true" />

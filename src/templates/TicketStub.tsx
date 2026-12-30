@@ -192,13 +192,8 @@ export function TicketStub(props: StorefrontTemplateProps) {
         </Show>
 
         <Show when={view() === 'license'}>
-          <div class="ts-subbar ts-subbar-pad">
-            <button type="button" class="ts-back-btn" onClick={() => nav('home')}>
-              &larr; {navLabel.backHome()}
-            </button>
-            <button type="button" class="ts-back-btn" onClick={() => nav('stock')}>
-              {navLabel.stock()} ({props.stock.length})
-            </button>
+          <div class="ts-subbar-pad">
+            {renderNav()}
           </div>
 
           <header class="ts-head ts-head-compact">

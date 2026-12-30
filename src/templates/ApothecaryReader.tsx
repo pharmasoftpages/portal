@@ -223,18 +223,6 @@ export function ApothecaryReader(props: StorefrontTemplateProps) {
           <h2 class="ar-title">
             {hi() ? 'लाइसेंस और फ़ार्मासिस्ट विवरण' : 'Licence & Pharmacist Details'}
           </h2>
-          <div class="ar-action-links">
-            <button type="button" class="ar-back-btn" onClick={() => nav('home')}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="12 19 5 12 12 5" />
-              </svg>
-              <span>{hi() ? 'मुख्य पृष्ठ' : 'Back to Home'}</span>
-            </button>
-            <button type="button" class="ar-nav-inline-btn" onClick={() => nav('stock')}>
-              {hi() ? 'स्टॉक देखें' : 'View Stock'}
-            </button>
-          </div>
         </header>
 
         <Show when={comp().pharmPhoto || comp().pharmacist || comp().pharmReg || comp().pharmValid}>

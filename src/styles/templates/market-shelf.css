@@ -300,6 +300,12 @@
   gap: 8px;
 }
 
+.ms-sticky > .ms-nav {
+  margin: -11px -11px 0;
+  border-bottom: 1px solid var(--ms-border);
+  border-radius: 14px 14px 0 0;
+}
+
 :root[data-theme='dark'] .ms-sticky {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }

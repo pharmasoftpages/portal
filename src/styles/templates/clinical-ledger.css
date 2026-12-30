@@ -299,15 +299,27 @@
   position: sticky;
   top: 0;
   z-index: 25;
-  background: var(--cl-surface);
-  border-bottom: 1px solid var(--cl-border);
-  padding: 12px 14px 10px;
+  background: var(--cl-bg);
+  padding: 0 0 10px;
   display: grid;
   gap: 10px;
+}
+
+.cl-ledger-full {
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.cl-stock-sticky .cl-stock-controls {
+  background: var(--cl-surface);
+  border: 1px solid var(--cl-border);
+  border-radius: 10px;
+  padding: 12px 14px 10px;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
 }
 
-:root[data-theme='dark'] .cl-stock-sticky {
+:root[data-theme='dark'] .cl-stock-sticky .cl-stock-controls {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
