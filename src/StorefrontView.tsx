@@ -56,6 +56,10 @@ interface Props {
   };
   formatDate: (iso: string) => string;
   mapEmbedUrl: string;
+  theme?: 'light' | 'dark';
+  onToggleTheme?: () => void;
+  onOpenPolicy?: (doc: 'privacy' | 'terms') => void;
+  onDispute?: () => void;
 }
 
 function IconPhone() {
@@ -341,6 +345,7 @@ export function StorefrontView(props: Props) {
   });
 
   return (
+    <>
     <Switch
       fallback={
       <>
@@ -649,5 +654,76 @@ export function StorefrontView(props: Props) {
         <BoldMono {...sharedTemplateProps()} />
       </Match>
     </Switch>
+
+    <footer class="sf-micro-footer no-print">
+      <div class="sf-micro-links">
+        <Show when={props.onOpenPolicy}>
+          <button type="button" onClick={() => props.onOpenPolicy?.('privacy')}>
+            {hi() ? 'गोपनीयता' : 'Privacy'}
+          </button>
+          <button type="button" onClick={() => props.onOpenPolicy?.('terms')}>
+            {hi() ? 'शर्तें' : 'Terms'}
+          </button>
+        </Show>
+        <Show when={props.onDispute}>
+          <button type="button" onClick={() => props.onDispute?.()}>
+            {hi() ? 'आपत्ति दर्ज करें' : 'Report / Dispute'}
+          </button>
+        </Show>
+        <Show when={props.onToggleTheme}>
+          <button
+            type="button"
+            class="sf-micro-theme-btn"
+            aria-label={
+              props.theme === 'dark'
+                ? hi()
+                  ? 'लाइट मोड में बदलें'
+                  : 'Switch to light mode'
+                : hi()
+                  ? 'डार्क मोड में बदलें'
+                  : 'Switch to dark mode'
+            }
+            title={
+              props.theme === 'dark'
+                ? hi()
+                  ? 'लाइट मोड में बदलें'
+                  : 'Switch to light mode'
+                : hi()
+                  ? 'डार्क मोड में बदलें'
+                  : 'Switch to dark mode'
+            }
+            onClick={() => props.onToggleTheme?.()}
+          >
+            <Show
+              when={props.theme === 'dark'}
+              fallback={
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              }
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <line x1="12" y1="2" x2="12" y2="4" />
+                <line x1="12" y1="20" x2="12" y2="22" />
+                <line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
+                <line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
+                <line x1="2" y1="12" x2="4" y2="12" />
+                <line x1="20" y1="12" x2="22" y2="12" />
+                <line x1="4.93" y1="19.07" x2="6.34" y2="17.66" />
+                <line x1="17.66" y1="6.34" x2="19.07" y2="4.93" />
+              </svg>
+            </Show>
+          </button>
+        </Show>
+      </div>
+      <p class="sf-micro-copy">
+        © 2026 pharmasoft.pages ·{' '}
+        {hi()
+          ? 'जानकारी संबंधित फ़ार्मेसी द्वारा प्रदान की गई है'
+          : 'Data provided by the respective pharmacy'}
+      </p>
+    </footer>
+    </>
   );
 }

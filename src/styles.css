@@ -9387,6 +9387,15 @@ th {
   text-underline-offset: 3px;
 }
 
+.sf-micro-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 999px;
+}
+
 .sf-micro-copy {
   margin: 0;
   font-size: 0.875rem;

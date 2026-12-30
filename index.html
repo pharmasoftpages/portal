@@ -14,7 +14,8 @@
       (function () {
         try {
           var saved = localStorage.getItem('upfsda_theme');
-          var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+          var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = saved === 'dark' || saved === 'light' ? saved : (sysDark ? 'dark' : 'light');
           document.documentElement.setAttribute('data-theme', theme);
           var lang = localStorage.getItem('upfsda_lang');
           if (lang === 'hi' || lang === 'en') {

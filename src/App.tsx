@@ -108,16 +108,22 @@ function clearAuthSession() {
   }
 }
 
-function getInitialTheme(): 'light' | 'dark' {
-  const attr = document.documentElement.getAttribute('data-theme');
-  if (attr === 'dark' || attr === 'light') return attr;
+function getSavedTheme(): 'light' | 'dark' | null {
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === 'dark' || saved === 'light') return saved;
   } catch {
     // ignore
   }
+  return null;
+}
+
+function getSystemTheme(): 'light' | 'dark' {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function getInitialTheme(): 'light' | 'dark' {
+  return getSavedTheme() ?? getSystemTheme();
 }
 
 const EMPTY_PHARMACY: PharmacyInfo = {
@@ -233,6 +239,15 @@ export default function App() {
   );
   const [previewSearch, setPreviewSearch] = createSignal<string>(initialRoute?.q ?? '');
   const [theme, setTheme] = createSignal<'light' | 'dark'>(getInitialTheme());
+  const toggleTheme = () => {
+    const next: 'light' | 'dark' = theme() === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // ignore
+    }
+  };
   const [lang, setLang] = createSignal<Lang>(getInitialLang());
   const t = () => getAppCopy(lang());
   const toggleLang = () => {
@@ -560,13 +575,19 @@ export default function App() {
   });
 
   createEffect(() => {
-    const current = theme();
-    document.documentElement.setAttribute('data-theme', current);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, current);
-    } catch {
-      // ignore
-    }
+    document.documentElement.setAttribute('data-theme', theme());
+  });
+
+  onMount(() => {
+    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
+    if (!mq) return;
+    const handleSystemThemeChange = (e: MediaQueryListEvent) => {
+      if (!getSavedTheme()) {
+        setTheme(e.matches ? 'dark' : 'light');
+      }
+    };
+    mq.addEventListener?.('change', handleSystemThemeChange);
+    onCleanup(() => mq.removeEventListener?.('change', handleSystemThemeChange));
   });
 
   createEffect(() => {
@@ -1592,7 +1613,7 @@ export default function App() {
           notice={notice()}
           theme={theme()}
           lang={lang()}
-          onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+          onToggleTheme={toggleTheme}
           onToggleLang={toggleLang}
           onOpenPolicy={openPolicyPage}
           onSignIn={() => {
@@ -1619,6 +1640,8 @@ export default function App() {
           mapEmbedUrl={buildOsmEmbedUrl(info())}
           labels={t().pub}
           onSearchChange={updatePreviewSearch}
+          theme={theme()}
+          onToggleTheme={toggleTheme}
         />
       }
     >
@@ -1693,7 +1716,7 @@ export default function App() {
             class="btn theme-toggle theme-icon-btn"
             aria-label={theme() === 'dark' ? t().header.themeAriaLight : t().header.themeAriaDark}
             title={theme() === 'dark' ? t().header.themeAriaLight : t().header.themeAriaDark}
-            onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+            onClick={toggleTheme}
           >
             <Show
               when={theme() === 'dark'}
@@ -1749,6 +1772,18 @@ export default function App() {
                 labels={t().pub}
                 formatDate={formatDate}
                 mapEmbedUrl={publicPerms().maskSensitiveFields ? '' : buildOsmEmbedUrl(infoData())}
+                theme={theme()}
+                onToggleTheme={toggleTheme}
+                onOpenPolicy={openPolicyPage}
+                onDispute={() => {
+                  const pathUser = extractUsernameFromPath(window.location.pathname) || undefined;
+                  const querySheet = new URLSearchParams(window.location.search).get('id') || undefined;
+                  openDisputePage({
+                    username: pathUser,
+                    sheetId: querySheet,
+                    licenseNumber: infoData().license_number || undefined,
+                  });
+                }}
               />
             </>
           )}
@@ -2763,88 +2798,41 @@ export default function App() {
         )}
       </Show>
 
-      <Show
-        when={mode() === 'public' && !showDispute() && !showDelist() && !activePolicy()}
-        fallback={
-          <ContactFooter
-            lang={lang()}
-            subject={
-              mode() === 'public'
-                ? `UPFSDA Listing: ${publicInfo()?.pharmacy_name || ''}`
-                : `Support Request — ${info().pharmacy_name || claimedUsername() || 'Pharmacy Portal'}`
-            }
-            onHome={navigateLanding}
-            onOpenPolicy={openPolicyPage}
-            onDispute={
-              mode() === 'public' && !showDispute() && !showDelist() && !activePolicy()
-                ? () => {
-                    const pathUser = extractUsernameFromPath(window.location.pathname) || undefined;
-                    const querySheet = new URLSearchParams(window.location.search).get('id') || undefined;
-                    openDisputePage({
-                      username: pathUser,
-                      sheetId: querySheet,
-                      licenseNumber: publicInfo()?.license_number || undefined,
-                    });
-                  }
-                : undefined
-            }
-            rightSlot={
-              mode() === 'public' || !isSignedIn()
-                ? () => (
-                    <button
-                      type="button"
-                      class="lp-footer-btn"
-                      onClick={() => {
-                        if (isSignedIn()) {
-                          window.history.pushState({}, '', getAppBasePath());
-                          setMode('owner');
-                          setActivePolicy(null);
-                          setShowDispute(false);
-                          setShowDelist(false);
-                          navigateOwnerTab(isListingPublished() ? ownerTab() : 'profile');
-                        } else {
-                          void handleSignIn();
-                        }
-                      }}
-                    >
-                      {t().pub.ownerSignIn}
-                    </button>
-                  )
-                : undefined
-            }
-          />
-        }
-      >
-        <footer class="sf-micro-footer no-print">
-          <div class="sf-micro-links">
-            <button type="button" onClick={() => openPolicyPage('privacy')}>
-              {lang() === 'hi' ? 'गोपनीयता' : 'Privacy'}
-            </button>
-            <button type="button" onClick={() => openPolicyPage('terms')}>
-              {lang() === 'hi' ? 'शर्तें' : 'Terms'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const pathUser = extractUsernameFromPath(window.location.pathname) || undefined;
-                const querySheet = new URLSearchParams(window.location.search).get('id') || undefined;
-                openDisputePage({
-                  username: pathUser,
-                  sheetId: querySheet,
-                  licenseNumber: publicInfo()?.license_number || undefined,
-                });
-              }}
-            >
-              {lang() === 'hi' ? 'आपत्ति दर्ज करें' : 'Report / Dispute'}
-            </button>
-          </div>
-          <p class="sf-micro-copy">
-            © 2026 pharmasoft.pages ·{' '}
-            {lang() === 'hi'
-              ? 'जानकारी संबंधित फ़ार्मेसी द्वारा प्रदान की गई है'
-              : 'Data provided by the respective pharmacy'}
-          </p>
-        </footer>
+      <Show when={!(mode() === 'public' && !showDispute() && !showDelist() && !activePolicy())}>
+        <ContactFooter
+          lang={lang()}
+          subject={
+            mode() === 'public'
+              ? `UPFSDA Listing: ${publicInfo()?.pharmacy_name || ''}`
+              : `Support Request — ${info().pharmacy_name || claimedUsername() || 'Pharmacy Portal'}`
+          }
+          onHome={navigateLanding}
+          onOpenPolicy={openPolicyPage}
+          rightSlot={
+            mode() === 'public' || !isSignedIn()
+              ? () => (
+                  <button
+                    type="button"
+                    class="lp-footer-btn"
+                    onClick={() => {
+                      if (isSignedIn()) {
+                        window.history.pushState({}, '', getAppBasePath());
+                        setMode('owner');
+                        setActivePolicy(null);
+                        setShowDispute(false);
+                        setShowDelist(false);
+                        navigateOwnerTab(isListingPublished() ? ownerTab() : 'profile');
+                      } else {
+                        void handleSignIn();
+                      }
+                    }}
+                  >
+                    {t().pub.ownerSignIn}
+                  </button>
+                )
+              : undefined
+          }
+        />
       </Show>
     </div>
     </Show>

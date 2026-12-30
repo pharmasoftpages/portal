@@ -35,6 +35,8 @@ interface Props {
     noResults: string;
   };
   onSearchChange: (q: string) => void;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
 }
 
 export function TemplatePreviewPage(props: Props) {
@@ -82,6 +84,8 @@ export function TemplatePreviewPage(props: Props) {
         labels={props.labels}
         formatDate={props.formatDate}
         mapEmbedUrl={props.mapEmbedUrl}
+        theme={props.theme}
+        onToggleTheme={props.onToggleTheme}
       />
     </div>
   );
