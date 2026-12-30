@@ -1,5 +1,6 @@
 import { createMemo, createSignal } from 'solid-js';
 import './styles/picker.css';
+import { CornerRibbon } from './CornerRibbon';
 import { type Lang } from './i18n';
 import { getStatusPermissions } from './registry';
 import { StorefrontView } from './StorefrontView';
@@ -63,9 +64,11 @@ export function TemplatePreviewPage(props: Props) {
 
   return (
     <div class="tpl-preview-only">
-      <div
-        class={`tpl-corner-preview no-print ${hidden() ? 'is-hidden' : ''}`}
-        aria-label={props.lang === 'hi' ? 'प्रीव्यू' : 'Preview'}
+      <CornerRibbon
+        label={props.lang === 'hi' ? 'प्रीव्यू' : 'PREVIEW'}
+        ariaLabel={props.lang === 'hi' ? 'प्रीव्यू' : 'Preview'}
+        variant="preview"
+        hidden={hidden()}
         onPointerEnter={() => setHidden(true)}
         onPointerLeave={() => setHidden(false)}
         onPointerDown={() => setHidden(true)}
@@ -75,9 +78,7 @@ export function TemplatePreviewPage(props: Props) {
         onTouchEnd={() => setHidden(false)}
         onDragOver={() => setHidden(true)}
         onDragLeave={() => setHidden(false)}
-      >
-        <span>{props.lang === 'hi' ? 'प्रीव्यू' : 'PREVIEW'}</span>
-      </div>
+      />
 
       <StorefrontView
         info={{ ...props.info, template_id: tpl().id }}

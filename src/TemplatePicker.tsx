@@ -1,5 +1,6 @@
 import { createMemo, For, Show } from 'solid-js';
 import './styles/picker.css';
+import { CornerRibbon } from './CornerRibbon';
 import { buildContactLinks } from './compliance';
 import { type Lang } from './i18n';
 import { CONTACT_EMAIL, CONTACT_WHATSAPP } from './registry';
@@ -107,9 +108,7 @@ export function TemplatePicker(props: Props) {
             return (
               <article class={`tpl-card ${isSelected() ? 'selected' : ''}`}>
                 <Show when={tpl.tier === 'free'}>
-                  <div class="tpl-ribbon-free" aria-label="Free template">
-                    FREE
-                  </div>
+                  <CornerRibbon label="FREE" ariaLabel="Free template" variant="free" />
                 </Show>
                 <Show when={tpl.tier === 'paid'}>
                   <div class="tpl-price-badge">
