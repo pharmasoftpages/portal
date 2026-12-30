@@ -1436,3 +1436,22 @@
   }
 }
 
+/* Smooth transitions for interactive UI state changes across all storefront templates */
+.tpl-preview-frame :is(button, a, input, select, nav, [role='tab']),
+.public-page :is(button, a, input, select, nav, [role='tab']) {
+  transition:
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tpl-preview-frame :is(button, a, input, select, nav, [role='tab']),
+  .public-page :is(button, a, input, select, nav, [role='tab']) {
+    transition: none;
+  }
+}
+
