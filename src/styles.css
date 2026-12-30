@@ -9336,6 +9336,16 @@ th {
 }
 
 /* Compact public storefront micro-footer (clears fixed bottom docks on mobile) */
+.theme-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 9px;
+  line-height: 1;
+}
+
 .sf-micro-footer {
   width: 100%;
   max-width: 960px;
