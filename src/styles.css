@@ -9482,11 +9482,13 @@ th {
   }
 
   .tab {
-    flex: 0 0 auto;
+    flex: 1 0 auto;
     white-space: nowrap;
     min-height: 36px;
     padding: 0 10px;
     font-size: 0.875rem;
+    text-align: center;
+    justify-content: center;
   }
 
   .card {
