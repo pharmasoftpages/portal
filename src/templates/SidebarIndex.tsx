@@ -7,6 +7,7 @@ import {
   classifyStockStatus,
   filterStockItems,
   formatRupee,
+  getComplianceFields,
   type StorefrontTemplateProps,
 } from './shared';
 
@@ -21,6 +22,7 @@ export function SidebarIndex(props: StorefrontTemplateProps) {
   const phone = () => props.info.store_phone.trim();
   const mapsUrl = () => buildGoogleMapsUrl(props.info);
   const isHospital = () => props.info.pharmacy_type === 'Hospital';
+  const comp = createMemo(() => getComplianceFields(props));
 
   const visible = createMemo(() => {
     const list = filterStockItems(props.stock, props.search, 'all');
@@ -79,21 +81,48 @@ export function SidebarIndex(props: StorefrontTemplateProps) {
           <div>
             <span>{props.labels.drugLicense}</span>
             <strong>
-              {props.info.license_number.trim()
-                ? props.perms.maskSensitiveFields
-                  ? maskValue(props.info.license_number)
-                  : props.info.license_number
-                : '—'}
+              {comp().licNo}
+              <Show when={comp().licForm}> ({comp().licForm})</Show>
             </strong>
+            <Show when={comp().licValid}>
+              <small class="tpl-sub-line">{props.labels.licenseValidUpto}: {comp().licValid}</small>
+            </Show>
           </div>
-          <div>
-            <span>{props.labels.pharmacist}</span>
-            <strong>{pharmacist() || '—'}</strong>
+          <div class="tpl-pharm-row">
+            <Show when={comp().pharmPhoto}>
+              <img
+                class={`tpl-pharm-thumb ${props.perms.blurPhoto ? 'blurred' : ''}`}
+                src={comp().pharmPhoto}
+                alt={pharmacist() || props.labels.pharmacist}
+              />
+            </Show>
+            <div class="tpl-pharm-copy">
+              <span>{props.labels.pharmacist}</span>
+              <strong>{pharmacist() || '—'}</strong>
+              <Show when={comp().pharmReg}>
+                <small class="tpl-sub-line">UPPC: {comp().pharmReg}</small>
+              </Show>
+              <Show when={comp().pharmValid}>
+                <small class="tpl-sub-line">{hi() ? 'वैधता' : 'Valid Upto'}: {comp().pharmValid}</small>
+              </Show>
+            </div>
           </div>
+          <Show when={comp().licensee}>
+            <div>
+              <span>{props.labels.licensee}</span>
+              <strong>{comp().licensee}</strong>
+            </div>
+          </Show>
           <Show when={props.info.store_hours.trim()}>
             <div>
               <span>{props.labels.openingHours}</span>
               <strong>{props.info.store_hours}</strong>
+            </div>
+          </Show>
+          <Show when={comp().updated}>
+            <div>
+              <span>{props.labels.updated}</span>
+              <strong>{comp().updated}</strong>
             </div>
           </Show>
         </div>
@@ -171,6 +200,24 @@ export function SidebarIndex(props: StorefrontTemplateProps) {
           </Show>
         </Show>
       </section>
+
+      <Show when={props.mapEmbedUrl}>
+        <section class="si-body" aria-label={props.labels.getDirections}>
+          <div class="tpl-map-frame">
+            <iframe
+              src={props.mapEmbedUrl}
+              title={comp().address || name()}
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            />
+            <Show when={!props.perms.maskSensitiveFields && comp().mapsUrl}>
+              <a class="tpl-map-link" href={comp().mapsUrl} target="_blank" rel="noopener noreferrer">
+                {props.labels.getDirections}
+              </a>
+            </Show>
+          </div>
+        </section>
+      </Show>
     </div>
   );
 }

@@ -21,7 +21,6 @@ import { SidebarIndex } from './templates/SidebarIndex';
 import { SplitDrawer } from './templates/SplitDrawer';
 import { SunriseCare } from './templates/SunriseCare';
 import { TicketStub } from './templates/TicketStub';
-import { UpfsdaCompliance } from './templates/UpfsdaCompliance';
 import { WarmDirectory } from './templates/WarmDirectory';
 import { getTemplateById, getTemplateCssVars, titleCaseText } from './templates';
 import { buildGoogleMapsUrl, formatFullAddress, type PharmacyInfo, type StockItem } from './types';
@@ -342,7 +341,6 @@ export function StorefrontView(props: Props) {
   });
 
   return (
-    <>
     <Switch
       fallback={
       <>
@@ -651,24 +649,5 @@ export function StorefrontView(props: Props) {
         <BoldMono {...sharedTemplateProps()} />
       </Match>
     </Switch>
-    <Show
-      when={
-        !['emerald-counter', 'clinical-blue', 'sage-botanical', 'slate-minimal', 'cobalt-rail'].includes(
-          tpl().id,
-        )
-      }
-    >
-      <div class="sf-ext-comp">
-        <UpfsdaCompliance
-          info={props.info}
-          perms={props.perms}
-          lang={props.lang}
-          labels={props.labels}
-          formatDate={props.formatDate}
-          mapEmbedUrl={props.mapEmbedUrl}
-        />
-      </div>
-    </Show>
-    </>
   );
 }

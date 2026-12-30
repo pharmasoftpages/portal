@@ -1,6 +1,7 @@
 import { type Lang } from '../i18n';
-import { type StatusPermissions } from '../registry';
-import { type PharmacyInfo, type StockItem } from '../types';
+import { maskValue, type StatusPermissions } from '../registry';
+import { titleCaseText } from '../templates';
+import { buildGoogleMapsUrl, formatFullAddress, type PharmacyInfo, type StockItem } from '../types';
 
 export interface StorefrontTemplateProps {
   info: PharmacyInfo;
@@ -78,4 +79,39 @@ export function countStockStatuses(stock: StockItem[]) {
     else outCount++;
   }
   return { all: stock.length, in: inCount, low: lowCount, out: outCount };
+}
+
+export function getComplianceFields(
+  props: Pick<StorefrontTemplateProps, 'info' | 'perms' | 'formatDate'>,
+) {
+  const masked = props.perms.maskSensitiveFields;
+  const info = props.info;
+  const pharmacist = titleCaseText(info.pharmacist_name);
+  const rawAddr = formatFullAddress(info);
+  return {
+    licNo: info.license_number.trim()
+      ? masked
+        ? maskValue(info.license_number)
+        : info.license_number
+      : '—',
+    licForm: !masked && info.license_form_type.trim() ? info.license_form_type : '',
+    licValid: !masked && info.license_valid_upto.trim() ? props.formatDate(info.license_valid_upto) : '',
+    licensee: info.licensee_name.trim()
+      ? masked
+        ? maskValue(info.licensee_name)
+        : titleCaseText(info.licensee_name)
+      : '',
+    pharmacist,
+    pharmReg: info.pharmacist_reg_no.trim()
+      ? masked
+        ? maskValue(info.pharmacist_reg_no)
+        : info.pharmacist_reg_no
+      : '',
+    pharmPhoto: info.pharmacist_photo_url.trim(),
+    pharmValid: !masked && info.pharmacist_valid_upto.trim() ? props.formatDate(info.pharmacist_valid_upto) : '',
+    hours: info.store_hours.trim(),
+    updated: info.last_updated.trim() ? props.formatDate(info.last_updated) : '',
+    address: rawAddr ? (masked ? maskValue(rawAddr) : titleCaseText(rawAddr)) : '',
+    mapsUrl: buildGoogleMapsUrl(info),
+  };
 }

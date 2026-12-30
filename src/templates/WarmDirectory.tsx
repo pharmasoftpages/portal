@@ -7,6 +7,7 @@ import {
   classifyStockStatus,
   filterStockItems,
   formatRupee,
+  getComplianceFields,
   type StorefrontTemplateProps,
 } from './shared';
 
@@ -33,6 +34,7 @@ export function WarmDirectory(props: StorefrontTemplateProps) {
         ? maskValue(props.info.license_number)
         : props.info.license_number
       : '—';
+  const comp = createMemo(() => getComplianceFields(props));
 
   return (
     <div class="wd-shell">
@@ -75,12 +77,30 @@ export function WarmDirectory(props: StorefrontTemplateProps) {
       <section class="wd-facts" aria-label="Licence facts">
         <div class="wd-fact">
           <span>{props.labels.drugLicense}</span>
-          <strong>{licText()}</strong>
+          <strong>
+            {licText()}
+            <Show when={comp().licForm}> ({comp().licForm})</Show>
+          </strong>
+          <Show when={comp().licValid}>
+            <small class="tpl-sub-line">{props.labels.licenseValidUpto}: {comp().licValid}</small>
+          </Show>
         </div>
         <div class="wd-fact">
           <span>{props.labels.pharmacist}</span>
           <strong>{pharmacist() || '—'}</strong>
+          <Show when={comp().pharmReg}>
+            <small class="tpl-sub-line">UPPC: {comp().pharmReg}</small>
+          </Show>
+          <Show when={comp().pharmValid}>
+            <small class="tpl-sub-line">{hi() ? 'वैधता' : 'Valid Upto'}: {comp().pharmValid}</small>
+          </Show>
         </div>
+        <Show when={comp().licensee}>
+          <div class="wd-fact">
+            <span>{props.labels.licensee}</span>
+            <strong>{comp().licensee}</strong>
+          </div>
+        </Show>
         <div class="wd-fact">
           <span>{props.labels.openingHours}</span>
           <strong>{props.info.store_hours.trim() || '—'}</strong>
@@ -160,6 +180,24 @@ export function WarmDirectory(props: StorefrontTemplateProps) {
           </Show>
         </Show>
       </section>
+
+      <Show when={props.mapEmbedUrl}>
+        <section class="wd-catalog" aria-label={props.labels.getDirections}>
+          <div class="tpl-map-frame">
+            <iframe
+              src={props.mapEmbedUrl}
+              title={comp().address || name()}
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            />
+            <Show when={!props.perms.maskSensitiveFields && comp().mapsUrl}>
+              <a class="tpl-map-link" href={comp().mapsUrl} target="_blank" rel="noopener noreferrer">
+                {props.labels.getDirections}
+              </a>
+            </Show>
+          </div>
+        </section>
+      </Show>
     </div>
   );
 }

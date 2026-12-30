@@ -2,7 +2,7 @@ import { createMemo, createSignal, For, Show } from 'solid-js';
 import { maskValue } from '../registry';
 import { titleCaseText } from '../templates';
 import { buildGoogleMapsUrl, formatFullAddress } from '../types';
-import { classifyStockStatus, filterStockItems, formatRupee, type StorefrontTemplateProps } from './shared';
+import { classifyStockStatus, filterStockItems, formatRupee, getComplianceFields, type StorefrontTemplateProps } from './shared';
 
 export function TicketStub(props: StorefrontTemplateProps) {
   const [showLic, setShowLic] = createSignal(false);
@@ -17,6 +17,7 @@ export function TicketStub(props: StorefrontTemplateProps) {
   const isHospital = () => props.info.pharmacy_type === 'Hospital';
   const visible = createMemo(() => filterStockItems(props.stock, props.search, 'all'));
   const lic = () => (props.info.license_number.trim() ? (props.perms.maskSensitiveFields ? maskValue(props.info.license_number) : props.info.license_number) : '—');
+  const comp = createMemo(() => getComplianceFields(props));
 
   return (
     <div class="ts-shell">
@@ -38,30 +39,77 @@ export function TicketStub(props: StorefrontTemplateProps) {
         <div class="ts-body">
           <div class="ts-kv">
             <span>{props.labels.drugLicense}</span>
-            <strong>{lic()}</strong>
+            <strong>
+              {lic()}
+              <Show when={comp().licForm}> ({comp().licForm})</Show>
+            </strong>
           </div>
-          <div class="ts-kv">
-            <span>{props.labels.pharmacist}</span>
-            <strong>{titleCaseText(props.info.pharmacist_name) || '—'}</strong>
-          </div>
-          <Show when={props.info.store_hours.trim()}>
+          <Show when={comp().licValid}>
             <div class="ts-kv">
-              <span>{props.labels.openingHours}</span>
-              <strong>{props.info.store_hours}</strong>
+              <span>{props.labels.licenseValidUpto}</span>
+              <strong>{comp().licValid}</strong>
             </div>
           </Show>
-          <button type="button" class="ts-more-btn" aria-expanded={showLic()} onClick={() => setShowLic((v) => !v)}>
-            {showLic() ? (hi() ? 'कम विवरण' : 'Hide extra details') : (hi() ? 'और विवरण' : 'Show licensee & map')}
-          </button>
-          <Show when={showLic()}>
-            <div class="ts-extra">
-              <Show when={props.info.licensee_name.trim()}>
-                <div class="ts-kv"><span>{props.labels.licensee}</span><strong>{props.perms.maskSensitiveFields ? maskValue(props.info.licensee_name) : titleCaseText(props.info.licensee_name)}</strong></div>
+          <div class="ts-kv">
+            <span>{props.labels.pharmacist}</span>
+            <strong class="tpl-pharm-row tpl-pharm-end">
+              <Show when={comp().pharmPhoto}>
+                <img
+                  class={`tpl-pharm-thumb tpl-pharm-thumb-sm ${props.perms.blurPhoto ? 'blurred' : ''}`}
+                  src={comp().pharmPhoto}
+                  alt={comp().pharmacist || props.labels.pharmacist}
+                />
               </Show>
-              <Show when={props.info.last_updated.trim()}>
-                <div class="ts-kv"><span>{props.labels.updated}</span><strong>{props.formatDate(props.info.last_updated)}</strong></div>
-              </Show>
+              <span class="tpl-pharm-copy">
+                {comp().pharmacist || '—'}
+                <Show when={comp().pharmReg}>
+                  <small class="tpl-sub-line">UPPC: {comp().pharmReg}</small>
+                </Show>
+                <Show when={comp().pharmValid}>
+                  <small class="tpl-sub-line">{hi() ? 'वैधता' : 'Valid Upto'}: {comp().pharmValid}</small>
+                </Show>
+              </span>
+            </strong>
+          </div>
+          <Show when={comp().licensee}>
+            <div class="ts-kv">
+              <span>{props.labels.licensee}</span>
+              <strong>{comp().licensee}</strong>
             </div>
+          </Show>
+          <Show when={comp().hours}>
+            <div class="ts-kv">
+              <span>{props.labels.openingHours}</span>
+              <strong>{comp().hours}</strong>
+            </div>
+          </Show>
+          <Show when={comp().updated}>
+            <div class="ts-kv">
+              <span>{props.labels.updated}</span>
+              <strong>{comp().updated}</strong>
+            </div>
+          </Show>
+          <Show when={props.mapEmbedUrl}>
+            <button type="button" class="ts-more-btn" aria-expanded={showLic()} onClick={() => setShowLic((v) => !v)}>
+              {showLic() ? (hi() ? 'नक्शा छुपाएँ' : 'Hide map') : (hi() ? 'नक्शा देखें' : 'Show location map')}
+            </button>
+            <Show when={showLic()}>
+              <div class="ts-extra">
+                <div class="tpl-map-frame">
+                  <iframe
+                    src={props.mapEmbedUrl}
+                    title={comp().address || name()}
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                  />
+                  <Show when={!props.perms.maskSensitiveFields && comp().mapsUrl}>
+                    <a class="tpl-map-link" href={comp().mapsUrl} target="_blank" rel="noopener noreferrer">
+                      {props.labels.getDirections}
+                    </a>
+                  </Show>
+                </div>
+              </div>
+            </Show>
           </Show>
 
           <Show when={!props.perms.maskSensitiveFields && (phone() || mapsUrl())}>

@@ -2,7 +2,7 @@ import { createMemo, For, Show } from 'solid-js';
 import { maskValue } from '../registry';
 import { titleCaseText } from '../templates';
 import { buildGoogleMapsUrl, formatFullAddress } from '../types';
-import { classifyStockStatus, filterStockItems, formatRupee, type StorefrontTemplateProps } from './shared';
+import { classifyStockStatus, filterStockItems, formatRupee, getComplianceFields, type StorefrontTemplateProps } from './shared';
 
 export function HospitalWard(props: StorefrontTemplateProps) {
   const name = () => titleCaseText(props.info.pharmacy_name) || props.labels.defaultPharmacy;
@@ -12,7 +12,9 @@ export function HospitalWard(props: StorefrontTemplateProps) {
   };
   const phone = () => props.info.store_phone.trim();
   const mapsUrl = () => buildGoogleMapsUrl(props.info);
+  const hi = () => props.lang === 'hi';
   const visible = createMemo(() => filterStockItems(props.stock, props.search, 'all'));
+  const comp = createMemo(() => getComplianceFields(props));
 
   return (
     <div class="hw-shell">
@@ -25,8 +27,38 @@ export function HospitalWard(props: StorefrontTemplateProps) {
           <h2>{name()}</h2>
           <Show when={address()}><p>{address()}</p></Show>
           <div class="hw-badge-grid">
-            <div><small>{props.labels.drugLicense}</small><strong>{props.info.license_number.trim() ? (props.perms.maskSensitiveFields ? maskValue(props.info.license_number) : props.info.license_number) : '—'}</strong></div>
-            <div><small>{props.labels.pharmacist}</small><strong>{titleCaseText(props.info.pharmacist_name) || '—'}</strong></div>
+            <div>
+              <small>{props.labels.drugLicense}</small>
+              <strong>
+                {comp().licNo}
+                <Show when={comp().licForm}> ({comp().licForm})</Show>
+              </strong>
+              <Show when={comp().licValid}>
+                <small class="tpl-sub-line">{props.labels.licenseValidUpto}: {comp().licValid}</small>
+              </Show>
+            </div>
+            <div class="tpl-pharm-row">
+              <Show when={comp().pharmPhoto}>
+                <img
+                  class={`tpl-pharm-thumb tpl-pharm-thumb-sm ${props.perms.blurPhoto ? 'blurred' : ''}`}
+                  src={comp().pharmPhoto}
+                  alt={comp().pharmacist || props.labels.pharmacist}
+                />
+              </Show>
+              <div class="tpl-pharm-copy">
+                <small>{props.labels.pharmacist}</small>
+                <strong>{comp().pharmacist || '—'}</strong>
+                <Show when={comp().pharmReg}>
+                  <small class="tpl-sub-line">UPPC: {comp().pharmReg}</small>
+                </Show>
+                <Show when={comp().pharmValid}>
+                  <small class="tpl-sub-line">{hi() ? 'वैधता' : 'Valid'}: {comp().pharmValid}</small>
+                </Show>
+              </div>
+            </div>
+            <Show when={comp().licensee}>
+              <div><small>{props.labels.licensee}</small><strong>{comp().licensee}</strong></div>
+            </Show>
             <div><small>{props.labels.openingHours}</small><strong>{props.info.store_hours.trim() || '—'}</strong></div>
             <div><small>{props.labels.updated}</small><strong>{props.info.last_updated.trim() ? props.formatDate(props.info.last_updated) : '—'}</strong></div>
           </div>
@@ -66,6 +98,24 @@ export function HospitalWard(props: StorefrontTemplateProps) {
           </For>
         </Show>
       </section>
+
+      <Show when={props.mapEmbedUrl}>
+        <section class="hw-cards" aria-label={props.labels.getDirections}>
+          <div class="tpl-map-frame">
+            <iframe
+              src={props.mapEmbedUrl}
+              title={comp().address || name()}
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            />
+            <Show when={!props.perms.maskSensitiveFields && comp().mapsUrl}>
+              <a class="tpl-map-link" href={comp().mapsUrl} target="_blank" rel="noopener noreferrer">
+                {props.labels.getDirections}
+              </a>
+            </Show>
+          </div>
+        </section>
+      </Show>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   countStockStatuses,
   filterStockItems,
   formatRupee,
+  getComplianceFields,
   type StockStatusFilter,
   type StorefrontTemplateProps,
 } from './shared';
@@ -25,6 +26,7 @@ export function MarketShelf(props: StorefrontTemplateProps) {
   const phone = () => props.info.store_phone.trim();
   const mapsUrl = () => buildGoogleMapsUrl(props.info);
   const isHospital = () => props.info.pharmacy_type === 'Hospital';
+  const comp = createMemo(() => getComplianceFields(props));
 
   const counts = createMemo(() => countStockStatuses(props.stock));
   const visible = createMemo(() => filterStockItems(props.stock, props.search, filter()));
@@ -49,16 +51,44 @@ export function MarketShelf(props: StorefrontTemplateProps) {
           <span>
             {props.labels.drugLicense}:{' '}
             <strong>
-              {props.info.license_number.trim()
-                ? props.perms.maskSensitiveFields
-                  ? maskValue(props.info.license_number)
-                  : props.info.license_number
-                : '—'}
+              {comp().licNo}
+              <Show when={comp().licForm}> ({comp().licForm})</Show>
             </strong>
           </span>
-          <Show when={pharmacist()}>
+          <Show when={comp().licValid}>
             <span>
-              {props.labels.pharmacist}: <strong>{pharmacist()}</strong>
+              {props.labels.licenseValidUpto}: <strong>{comp().licValid}</strong>
+            </span>
+          </Show>
+          <Show when={comp().licensee}>
+            <span>
+              {props.labels.licensee}: <strong>{comp().licensee}</strong>
+            </span>
+          </Show>
+          <Show when={pharmacist() || comp().pharmReg || comp().pharmPhoto}>
+            <span class="tpl-pharm-row">
+              <Show when={comp().pharmPhoto}>
+                <img
+                  class={`tpl-pharm-thumb tpl-pharm-thumb-sm ${props.perms.blurPhoto ? 'blurred' : ''}`}
+                  src={comp().pharmPhoto}
+                  alt={pharmacist() || props.labels.pharmacist}
+                />
+              </Show>
+              <span class="tpl-pharm-copy">
+                {props.labels.pharmacist}: <strong>{pharmacist() || '—'}</strong>
+                <Show when={comp().pharmReg}> · UPPC: {comp().pharmReg}</Show>
+                <Show when={comp().pharmValid}> · {hi() ? 'वैधता' : 'Valid'}: {comp().pharmValid}</Show>
+              </span>
+            </span>
+          </Show>
+          <Show when={comp().hours}>
+            <span>
+              {props.labels.openingHours}: <strong>{comp().hours}</strong>
+            </span>
+          </Show>
+          <Show when={comp().updated}>
+            <span>
+              {props.labels.updated}: <strong>{comp().updated}</strong>
             </span>
           </Show>
         </div>
@@ -149,6 +179,24 @@ export function MarketShelf(props: StorefrontTemplateProps) {
           </Show>
         </Show>
       </section>
+
+      <Show when={props.mapEmbedUrl}>
+        <section class="ms-shelf-section" aria-label={props.labels.getDirections}>
+          <div class="tpl-map-frame">
+            <iframe
+              src={props.mapEmbedUrl}
+              title={comp().address || name()}
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            />
+            <Show when={!props.perms.maskSensitiveFields && comp().mapsUrl}>
+              <a class="tpl-map-link" href={comp().mapsUrl} target="_blank" rel="noopener noreferrer">
+                {props.labels.getDirections}
+              </a>
+            </Show>
+          </div>
+        </section>
+      </Show>
     </div>
   );
 }

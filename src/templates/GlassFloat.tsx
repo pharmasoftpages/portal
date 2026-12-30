@@ -2,7 +2,7 @@ import { createMemo, For, Show } from 'solid-js';
 import { maskValue } from '../registry';
 import { titleCaseText } from '../templates';
 import { buildGoogleMapsUrl, formatFullAddress } from '../types';
-import { classifyStockStatus, filterStockItems, formatRupee, type StorefrontTemplateProps } from './shared';
+import { classifyStockStatus, filterStockItems, formatRupee, getComplianceFields, type StorefrontTemplateProps } from './shared';
 
 export function GlassFloat(props: StorefrontTemplateProps) {
   const name = () => titleCaseText(props.info.pharmacy_name) || props.labels.defaultPharmacy;
@@ -13,7 +13,9 @@ export function GlassFloat(props: StorefrontTemplateProps) {
   const phone = () => props.info.store_phone.trim();
   const mapsUrl = () => buildGoogleMapsUrl(props.info);
   const isHospital = () => props.info.pharmacy_type === 'Hospital';
+  const hi = () => props.lang === 'hi';
   const visible = createMemo(() => filterStockItems(props.stock, props.search, 'all'));
+  const comp = createMemo(() => getComplianceFields(props));
 
   return (
     <div class="gf-shell">
@@ -26,8 +28,33 @@ export function GlassFloat(props: StorefrontTemplateProps) {
           <h2>{name()}</h2>
           <Show when={address()}><p class="gf-addr">{address()}</p></Show>
           <div class="gf-meta">
-            <span>{props.labels.drugLicense}: <strong>{props.info.license_number.trim() ? (props.perms.maskSensitiveFields ? maskValue(props.info.license_number) : props.info.license_number) : '—'}</strong></span>
-            <span>{props.labels.pharmacist}: <strong>{titleCaseText(props.info.pharmacist_name) || '—'}</strong></span>
+            <span>
+              {props.labels.drugLicense}: <strong>{comp().licNo}<Show when={comp().licForm}> ({comp().licForm})</Show></strong>
+              <Show when={comp().licValid}> · {props.labels.licenseValidUpto}: {comp().licValid}</Show>
+            </span>
+            <Show when={comp().licensee}>
+              <span>{props.labels.licensee}: <strong>{comp().licensee}</strong></span>
+            </Show>
+            <span class="tpl-pharm-row">
+              <Show when={comp().pharmPhoto}>
+                <img
+                  class={`tpl-pharm-thumb tpl-pharm-thumb-sm ${props.perms.blurPhoto ? 'blurred' : ''}`}
+                  src={comp().pharmPhoto}
+                  alt={comp().pharmacist || props.labels.pharmacist}
+                />
+              </Show>
+              <span>
+                {props.labels.pharmacist}: <strong>{comp().pharmacist || '—'}</strong>
+                <Show when={comp().pharmReg}> · UPPC: {comp().pharmReg}</Show>
+                <Show when={comp().pharmValid}> · {hi() ? 'वैधता' : 'Valid'}: {comp().pharmValid}</Show>
+              </span>
+            </span>
+            <Show when={comp().hours}>
+              <span>{props.labels.openingHours}: <strong>{comp().hours}</strong></span>
+            </Show>
+            <Show when={comp().updated}>
+              <span>{props.labels.updated}: <strong>{comp().updated}</strong></span>
+            </Show>
           </div>
           <Show when={!props.perms.maskSensitiveFields && (phone() || mapsUrl())}>
             <div class="gf-actions">
@@ -62,6 +89,24 @@ export function GlassFloat(props: StorefrontTemplateProps) {
             </For>
           </Show>
         </section>
+
+        <Show when={props.mapEmbedUrl}>
+          <section class="gf-glass gf-card" aria-label={props.labels.getDirections}>
+            <div class="tpl-map-frame">
+              <iframe
+                src={props.mapEmbedUrl}
+                title={comp().address || name()}
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              />
+              <Show when={!props.perms.maskSensitiveFields && comp().mapsUrl}>
+                <a class="tpl-map-link" href={comp().mapsUrl} target="_blank" rel="noopener noreferrer">
+                  {props.labels.getDirections}
+                </a>
+              </Show>
+            </div>
+          </section>
+        </Show>
       </div>
     </div>
   );

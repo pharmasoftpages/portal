@@ -2,7 +2,7 @@ import { createMemo, For, Show } from 'solid-js';
 import { maskValue } from '../registry';
 import { titleCaseText } from '../templates';
 import { buildGoogleMapsUrl, formatFullAddress } from '../types';
-import { classifyStockStatus, filterStockItems, formatRupee, type StorefrontTemplateProps } from './shared';
+import { classifyStockStatus, filterStockItems, formatRupee, getComplianceFields, type StorefrontTemplateProps } from './shared';
 
 export function SunriseCare(props: StorefrontTemplateProps) {
   const hi = () => props.lang === 'hi';
@@ -15,6 +15,7 @@ export function SunriseCare(props: StorefrontTemplateProps) {
   const mapsUrl = () => buildGoogleMapsUrl(props.info);
   const isHospital = () => props.info.pharmacy_type === 'Hospital';
   const visible = createMemo(() => filterStockItems(props.stock, props.search, 'all'));
+  const comp = createMemo(() => getComplianceFields(props));
 
   return (
     <div class="sc-shell">
@@ -36,8 +37,30 @@ export function SunriseCare(props: StorefrontTemplateProps) {
       </header>
 
       <div class="sc-lic-line">
-        <span>{props.labels.drugLicense}: <strong>{props.info.license_number.trim() ? (props.perms.maskSensitiveFields ? maskValue(props.info.license_number) : props.info.license_number) : '—'}</strong></span>
-        <span>{props.labels.pharmacist}: <strong>{titleCaseText(props.info.pharmacist_name) || '—'}</strong></span>
+        <span>
+          {props.labels.drugLicense}: <strong>{comp().licNo}<Show when={comp().licForm}> ({comp().licForm})</Show></strong>
+          <Show when={comp().licValid}> · {props.labels.licenseValidUpto}: {comp().licValid}</Show>
+        </span>
+        <Show when={comp().licensee}>
+          <span>{props.labels.licensee}: <strong>{comp().licensee}</strong></span>
+        </Show>
+        <span class="tpl-pharm-row">
+          <Show when={comp().pharmPhoto}>
+            <img
+              class={`tpl-pharm-thumb tpl-pharm-thumb-sm ${props.perms.blurPhoto ? 'blurred' : ''}`}
+              src={comp().pharmPhoto}
+              alt={comp().pharmacist || props.labels.pharmacist}
+            />
+          </Show>
+          <span>
+            {props.labels.pharmacist}: <strong>{comp().pharmacist || '—'}</strong>
+            <Show when={comp().pharmReg}> · UPPC: {comp().pharmReg}</Show>
+            <Show when={comp().pharmValid}> · {hi() ? 'वैधता' : 'Valid'}: {comp().pharmValid}</Show>
+          </span>
+        </span>
+        <Show when={comp().updated}>
+          <span>{props.labels.updated}: <strong>{comp().updated}</strong></span>
+        </Show>
       </div>
 
       <input type="search" class="sc-search" placeholder={props.labels.searchPlaceholder} value={props.search} onInput={(e) => props.onSearch(e.currentTarget.value)} />
@@ -65,6 +88,24 @@ export function SunriseCare(props: StorefrontTemplateProps) {
           </For>
         </Show>
       </section>
+
+      <Show when={props.mapEmbedUrl}>
+        <section class="sc-list" aria-label={props.labels.getDirections}>
+          <div class="tpl-map-frame">
+            <iframe
+              src={props.mapEmbedUrl}
+              title={comp().address || name()}
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            />
+            <Show when={!props.perms.maskSensitiveFields && comp().mapsUrl}>
+              <a class="tpl-map-link" href={comp().mapsUrl} target="_blank" rel="noopener noreferrer">
+                {props.labels.getDirections}
+              </a>
+            </Show>
+          </div>
+        </section>
+      </Show>
     </div>
   );
 }

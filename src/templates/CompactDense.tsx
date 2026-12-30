@@ -2,14 +2,16 @@ import { createMemo, For, Show } from 'solid-js';
 import { maskValue } from '../registry';
 import { titleCaseText } from '../templates';
 import { buildGoogleMapsUrl, formatFullAddress } from '../types';
-import { classifyStockStatus, filterStockItems, formatRupee, type StorefrontTemplateProps } from './shared';
+import { classifyStockStatus, filterStockItems, formatRupee, getComplianceFields, type StorefrontTemplateProps } from './shared';
 
 export function CompactDense(props: StorefrontTemplateProps) {
   const name = () => titleCaseText(props.info.pharmacy_name) || props.labels.defaultPharmacy;
   const phone = () => props.info.store_phone.trim();
   const mapsUrl = () => buildGoogleMapsUrl(props.info);
   const isHospital = () => props.info.pharmacy_type === 'Hospital';
+  const hi = () => props.lang === 'hi';
   const visible = createMemo(() => filterStockItems(props.stock, props.search, 'all'));
+  const comp = createMemo(() => getComplianceFields(props));
   const addr = () => {
     const raw = formatFullAddress(props.info);
     return props.perms.maskSensitiveFields ? maskValue(raw) : titleCaseText(raw);
@@ -18,10 +20,37 @@ export function CompactDense(props: StorefrontTemplateProps) {
   return (
     <div class="cd-shell">
       <header class="cd-head">
-        <div>
-          <h2>{name()}</h2>
-          <p>{props.info.license_number.trim() ? (props.perms.maskSensitiveFields ? maskValue(props.info.license_number) : props.info.license_number) : '—'} · {titleCaseText(props.info.pharmacist_name) || '—'}</p>
-          <Show when={addr()}><small>{addr()}</small></Show>
+        <div class="tpl-pharm-row">
+          <Show when={comp().pharmPhoto}>
+            <img
+              class={`tpl-pharm-thumb ${props.perms.blurPhoto ? 'blurred' : ''}`}
+              src={comp().pharmPhoto}
+              alt={comp().pharmacist || props.labels.pharmacist}
+            />
+          </Show>
+          <div class="tpl-pharm-copy">
+            <h2>{name()}</h2>
+            <p>
+              {comp().licNo}
+              <Show when={comp().licForm}> ({comp().licForm})</Show>
+              <Show when={comp().licValid}> · {props.labels.licenseValidUpto}: {comp().licValid}</Show>
+            </p>
+            <p>
+              {comp().pharmacist || '—'}
+              <Show when={comp().pharmReg}> · UPPC: {comp().pharmReg}</Show>
+              <Show when={comp().pharmValid}> · {hi() ? 'वैधता' : 'Valid'}: {comp().pharmValid}</Show>
+            </p>
+            <Show when={comp().licensee || comp().hours || comp().updated}>
+              <small>
+                <Show when={comp().licensee}>{props.labels.licensee}: {comp().licensee}</Show>
+                <Show when={comp().licensee && comp().hours}> · </Show>
+                <Show when={comp().hours}>{comp().hours}</Show>
+                <Show when={(comp().licensee || comp().hours) && comp().updated}> · </Show>
+                <Show when={comp().updated}>{props.labels.updated}: {comp().updated}</Show>
+              </small>
+            </Show>
+            <Show when={addr()}><small>{addr()}</small></Show>
+          </div>
         </div>
         <Show when={!props.perms.maskSensitiveFields && (phone() || mapsUrl())}>
           <div class="cd-acts">
@@ -58,6 +87,24 @@ export function CompactDense(props: StorefrontTemplateProps) {
           </For>
         </Show>
       </section>
+
+      <Show when={props.mapEmbedUrl}>
+        <section class="cd-list" aria-label={props.labels.getDirections}>
+          <div class="tpl-map-frame">
+            <iframe
+              src={props.mapEmbedUrl}
+              title={addr() || name()}
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            />
+            <Show when={!props.perms.maskSensitiveFields && comp().mapsUrl}>
+              <a class="tpl-map-link" href={comp().mapsUrl} target="_blank" rel="noopener noreferrer">
+                {props.labels.getDirections}
+              </a>
+            </Show>
+          </div>
+        </section>
+      </Show>
     </div>
   );
 }
