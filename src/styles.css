@@ -54,6 +54,24 @@
   box-sizing: border-box;
 }
 
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (max-width: 640px) {
+  html {
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 390px) {
+  html {
+    font-size: 13px;
+  }
+}
+
 html,
 body {
   margin: 0;
@@ -723,7 +741,7 @@ th {
   color: var(--lp-ink);
   font-family: "Manrope", "Noto Sans Devanagari", system-ui, sans-serif;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
@@ -9693,12 +9711,27 @@ th {
   }
 
   .card {
-    padding: 16px 14px;
+    padding: 14px 12px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+
+  .btn {
+    padding: 9px 13px;
+  }
+
+  .action-bar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .hero {
+    padding: 22px 14px;
   }
 
   .tpl-picker-head {
     display: grid;
-    gap: 12px;
+    gap: 10px;
   }
 
   .tpl-filters {
@@ -9712,6 +9745,7 @@ th {
     justify-content: center;
     padding: 8px 6px;
     font-size: 0.875rem;
+    min-width: 0;
   }
 
   .tpl-grid {
@@ -9720,7 +9754,7 @@ th {
   }
 
   .tpl-body {
-    padding: 12px 14px 14px;
+    padding: 12px;
   }
 
   .tpl-actions {
@@ -9731,8 +9765,10 @@ th {
 
   .tpl-actions .btn {
     width: 100%;
-    min-height: 42px;
+    min-width: 0;
+    min-height: 40px;
     padding: 0 10px;
+    font-size: 0.9375rem;
     white-space: nowrap;
     justify-content: center;
   }
