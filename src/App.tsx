@@ -828,16 +828,25 @@ export default function App() {
         }
       }
       const isPublished = Boolean(entry);
+      const requestedRoute = parseOwnerHash();
+      const requestedTab = requestedRoute && requestedRoute.route !== 'template-preview' ? requestedRoute.route : null;
       setIsListingPublished(isPublished);
       if (restore) {
-        if (openDashboard) navigateOwnerTab('profile', { replace: true });
+        if (openDashboard && requestedRoute?.route !== 'template-preview') {
+          navigateOwnerTab(requestedTab ?? 'profile', { replace: true });
+        }
         setNotice(localDraft?.photoOmitted ? t().msg.draftRestoredPhoto : t().msg.draftRestored);
       } else if (isPublished) {
-        if (openDashboard) navigateOwnerTab(readOwnerTabFromUrl(), { replace: true });
+        if (openDashboard && requestedRoute?.route !== 'template-preview') {
+          navigateOwnerTab(requestedTab ?? readOwnerTabFromUrl(), { replace: true });
+        }
         if (showWelcome) setNotice(t().msg.welcomeBack);
       } else {
-        if (openDashboard) navigateOwnerTab('profile', { replace: true });
-        else setOwnerTab('profile');
+        if (openDashboard && requestedRoute?.route !== 'template-preview') {
+          navigateOwnerTab(requestedTab ?? 'profile', { replace: true });
+        } else if (!requestedRoute) {
+          setOwnerTab('profile');
+        }
         if (showWelcome) {
           setNotice(t().msg.fillToPublish);
         }
@@ -845,6 +854,8 @@ export default function App() {
     } else {
       setSheetId('');
       setIsListingPublished(false);
+      const requestedRoute = parseOwnerHash();
+      const requestedTab = requestedRoute && requestedRoute.route !== 'template-preview' ? requestedRoute.route : null;
       const restore = shouldRestoreDraft(localDraft, '');
       if (restore && localDraft) {
         setInfo(localDraft.info);
@@ -853,15 +864,20 @@ export default function App() {
         setVerifyState(localDraft.verifyState);
         setDirty(true);
         setDraftSavedAt(localDraft.updatedAt || Date.now());
-        if (openDashboard) navigateOwnerTab('profile', { replace: true });
+        if (openDashboard && requestedRoute?.route !== 'template-preview') {
+          navigateOwnerTab(requestedTab ?? 'profile', { replace: true });
+        }
         setNotice(localDraft.photoOmitted ? t().msg.draftRestoredPhoto : t().msg.draftRestored);
       } else {
         setInfo({ ...EMPTY_PHARMACY });
         setStock([]);
         setDirty(false);
         setDraftSavedAt(null);
-        if (openDashboard) navigateOwnerTab('profile', { replace: true });
-        else setOwnerTab('profile');
+        if (openDashboard && requestedRoute?.route !== 'template-preview') {
+          navigateOwnerTab(requestedTab ?? 'profile', { replace: true });
+        } else if (!requestedRoute) {
+          setOwnerTab('profile');
+        }
         if (showWelcome) {
           setNotice(t().msg.fillToPublish);
         }
