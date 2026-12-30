@@ -9420,17 +9420,51 @@ th {
   }
 
   .topbar {
-    gap: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'brand lang theme'
+      'tabs tabs tabs';
+    align-items: center;
+    gap: 10px 6px;
     margin-bottom: 14px;
   }
 
-  .header-actions {
-    width: 100%;
-    max-width: 100%;
+  .brand {
+    grid-area: brand;
     min-width: 0;
+    gap: 8px;
+  }
+
+  .brand h1 {
+    font-size: 1.05rem;
+    line-height: 1.15;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand p {
+    font-size: 0.875rem;
+  }
+
+  .header-actions {
+    display: contents;
+  }
+
+  .lang-toggle {
+    grid-area: lang;
+    min-height: 36px;
+    padding: 0 9px;
+  }
+
+  .theme-toggle {
+    grid-area: theme;
+    min-height: 36px;
+    padding: 0 9px;
   }
 
   .tabs {
+    grid-area: tabs;
     width: 100%;
     max-width: 100%;
     overflow-x: auto;
@@ -9438,6 +9472,8 @@ th {
     scrollbar-width: none;
     height: auto;
     min-height: 44px;
+    gap: 3px;
+    padding: 4px 6px;
     justify-content: flex-start;
   }
 
@@ -9449,7 +9485,7 @@ th {
     flex: 0 0 auto;
     white-space: nowrap;
     min-height: 36px;
-    padding: 0 11px;
+    padding: 0 10px;
     font-size: 0.875rem;
   }
 
@@ -9492,6 +9528,9 @@ th {
 
   .tpl-actions .btn {
     width: 100%;
+    min-height: 42px;
+    padding: 0 10px;
+    white-space: nowrap;
     justify-content: center;
   }
 }
