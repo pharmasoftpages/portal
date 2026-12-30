@@ -495,6 +495,30 @@
 }
 
 @media (max-width: 640px) {
+  .tpl-picker {
+    padding: 16px;
+  }
+
+  .tpl-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tpl-filters {
+    width: 100%;
+  }
+
+  .tpl-filter {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 7px 8px;
+  }
+
+  .tpl-paid-actions .tpl-btn {
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+  }
+
   .tpl-corner-preview {
     width: 78px;
     height: 78px;

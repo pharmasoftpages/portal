@@ -177,6 +177,14 @@ export interface AppCopy {
     instructionsEnd: string;
     shareWa: string;
     openWa: string;
+    shareTg: string;
+    openTg: string;
+    channelWhatsApp: string;
+    channelTelegram: string;
+    tgQrAlt: string;
+    tgInstructionsBefore: (phone: string) => string;
+    tgInstructionsMid: string;
+    statusPendingTg: string;
     copied: string;
     copyLink: string;
     checkStatus: string;
@@ -510,6 +518,14 @@ const EN: AppCopy = {
     instructionsEnd: '. (Does not need to match the number printed on Form 20/21.)',
     shareWa: 'Share to Pharmacist on WhatsApp',
     openWa: 'Open wa.me Link',
+    shareTg: 'Share to Pharmacist on Telegram',
+    openTg: 'Open Telegram Bot',
+    channelWhatsApp: 'WhatsApp',
+    channelTelegram: 'Telegram',
+    tgQrAlt: 'Telegram verification QR code',
+    tgInstructionsBefore: (phone) => `Forward this Telegram link to the pharmacist (${phone}), or let them scan the QR on screen. They tap Start and`,
+    tgInstructionsMid: 'Share my phone number for code',
+    statusPendingTg: 'Waiting for Pharmacist Telegram Confirmation',
     copied: 'Copied',
     copyLink: 'Copy Link',
     checkStatus: 'Check Status',
@@ -617,7 +633,7 @@ const EN: AppCopy = {
   },
   delist: {
     back: 'Back to dashboard',
-    title: (u) => `Delist “${u}”?`,
+    title: (u) => (u.trim() ? `Delist “${u}”?` : 'Delist this listing?'),
     sub: 'This removes your public listing and deletes your backing Google Sheet.',
     warn1: 'Your public link will stop working within 1–2 minutes.',
     warn2Prefix: 'Your listing status in the directory will be marked as',
@@ -843,6 +859,14 @@ const HI: AppCopy = {
     instructionsEnd: 'अनलॉक करने के लिए क्लिक करें। (फ़ॉर्म 20/21 वाले नंबर से मिलना ज़रूरी नहीं है।)',
     shareWa: 'फ़ार्मासिस्ट को WhatsApp पर भेजें',
     openWa: 'wa.me लिंक खोलें',
+    shareTg: 'फ़ार्मासिस्ट को Telegram पर भेजें',
+    openTg: 'Telegram बॉट खोलें',
+    channelWhatsApp: 'WhatsApp',
+    channelTelegram: 'Telegram',
+    tgQrAlt: 'Telegram सत्यापन QR कोड',
+    tgInstructionsBefore: (phone) => `यह Telegram लिंक फ़ार्मासिस्ट (${phone}) को भेजें या उन्हें स्क्रीन पर QR स्कैन करने दें। वे Start दबाकर`,
+    tgInstructionsMid: 'Share my phone number दबाएँ, कोड:',
+    statusPendingTg: 'फ़ार्मासिस्ट की Telegram पुष्टि की प्रतीक्षा',
     copied: 'कॉपी हुआ',
     copyLink: 'लिंक कॉपी करें',
     checkStatus: 'स्थिति जाँचें',
@@ -950,7 +974,7 @@ const HI: AppCopy = {
   },
   delist: {
     back: 'डैशबोर्ड पर वापस',
-    title: (u) => `“${u}” को हटाएँ?`,
+    title: (u) => (u.trim() ? `“${u}” को हटाएँ?` : 'इस लिस्टिंग को हटाएँ?'),
     sub: 'इससे आपकी सार्वजनिक लिस्टिंग हट जाएगी और संबंधित Google Sheet स्थायी रूप से डिलीट हो जाएगी।',
     warn1: 'आपका पब्लिक लिंक 1–2 मिनट में काम करना बंद कर देगा।',
     warn2Prefix: 'डायरेक्टरी में आपकी लिस्टिंग की स्थिति यह हो जाएगी:',

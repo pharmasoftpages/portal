@@ -1351,7 +1351,7 @@
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
-  padding: 16px 16px calc(88px + env(safe-area-inset-bottom, 0px));
+  padding: 16px 16px calc(108px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid rgba(148, 163, 184, 0.2);
   display: grid;
   gap: 8px;

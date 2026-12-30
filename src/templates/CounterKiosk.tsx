@@ -5,6 +5,7 @@ import { maskValue, type StatusPermissions } from '../registry';
 import { EmptyShelfArt } from '../StorefrontArt';
 import { titleCaseText } from '../templates';
 import { buildGoogleMapsUrl, formatFullAddress, type PharmacyInfo, type StockItem } from '../types';
+import { classifyStockStatus } from './shared';
 
 interface Props {
   info: PharmacyInfo;
@@ -40,12 +41,7 @@ interface Props {
 
 type StatusFilter = 'all' | 'in' | 'low' | 'out';
 
-function classifyStatus(status: string): Exclude<StatusFilter, 'all'> {
-  const s = status.toLowerCase();
-  if (s.includes('out')) return 'out';
-  if (s.includes('low')) return 'low';
-  return 'in';
-}
+const classifyStatus = classifyStockStatus;
 
 function IconSearch() {
   return (

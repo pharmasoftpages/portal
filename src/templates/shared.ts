@@ -38,9 +38,13 @@ export interface StorefrontTemplateProps {
 export type StockStatusFilter = 'all' | 'in' | 'low' | 'out';
 
 export function classifyStockStatus(status: string): Exclude<StockStatusFilter, 'all'> {
-  const s = status.toLowerCase();
-  if (s.includes('out')) return 'out';
-  if (s.includes('low')) return 'low';
+  const s = status.trim().toLowerCase();
+  if (/out|unavail|nil|none|no\s*stock|समाप्त|उपलब्ध नहीं/.test(s)) return 'out';
+  const numMatch = s.match(/^-?\d+(?:\.\d+)?/);
+  if (numMatch && Number(numMatch[0]) <= 0 && !/[a-z]/.test(s.replace(/qty|nos?|pcs?|units?|strip|tab|cap/g, ''))) {
+    return 'out';
+  }
+  if (/low|limited|few|कम/.test(s)) return 'low';
   return 'in';
 }
 

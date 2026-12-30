@@ -4,6 +4,7 @@ import { type Lang } from './i18n';
 import { maskValue, type StatusPermissions } from './registry';
 import { CounterIllustration, EmptyShelfArt, MedicalCrossCrest } from './StorefrontArt';
 import { getTemplateById, getTemplateCssVars, titleCaseText } from './templates';
+import { classifyStockStatus } from './templates/shared';
 import { buildGoogleMapsUrl, formatFullAddress, type PharmacyInfo, type StockItem } from './types';
 
 const ApothecaryReader = lazy(() => import('./templates/ApothecaryReader').then((m) => ({ default: m.ApothecaryReader })));
@@ -296,7 +297,7 @@ export function StorefrontView(props: Props) {
             <tbody>
               <For each={props.filteredStock}>
                 {(item) => {
-                  const isOut = () => item.stock_status.toLowerCase().includes('out');
+                  const isOut = () => classifyStockStatus(item.stock_status) === 'out';
                   return (
                     <tr>
                       <td>

@@ -26,6 +26,7 @@ import { LandingPage } from './LandingPage';
 import { buildPolicyHash, parsePolicyHash, PolicyPage, type PolicyType } from './PolicyPage';
 import { parseOwnerHash, syncOwnerHash } from './router';
 import { StorefrontView } from './StorefrontView';
+import { classifyStockStatus } from './templates/shared';
 import { TemplatePicker } from './TemplatePicker';
 import { TemplatePreviewPage } from './TemplatePreviewPage';
 import { DEFAULT_TEMPLATE_ID, type StoreTemplate } from './templates';
@@ -561,7 +562,7 @@ export default function App() {
     const q = publicSearch().trim().toLowerCase();
     const f = publicFilter();
     return publicStock().filter((item) => {
-      const isOut = item.stock_status.toLowerCase().includes('out');
+      const isOut = classifyStockStatus(item.stock_status) === 'out';
       if (f === 'in' && isOut) return false;
       if (f === 'out' && !isOut) return false;
       if (!q) return true;
@@ -1090,6 +1091,16 @@ export default function App() {
     if (!token) return;
 
     const currentInfo = info();
+    if (csvHeaders().length > 0 || ocrReviewItems().length > 0) {
+      navigateOwnerTab('stock');
+      setErrorMsg(
+        lang() === 'hi'
+          ? 'आपकी अपलोड की गई फ़ाइल अभी इम्पोर्ट नहीं हुई है। पहले "स्टॉक" टैब में इम्पोर्ट या रद्द करें, फिर सहेजें और प्रकाशित करें।'
+          : 'You have an un-imported spreadsheet or scanned bill staged. Please click Import or Cancel on the Stock tab before saving & publishing.',
+      );
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const isNew = !isListingPublished();
     if (isNew && (!currentInfo.pharmacy_name.trim() || !currentInfo.license_number.trim())) {
       navigateOwnerTab('profile');
@@ -2732,6 +2743,19 @@ export default function App() {
               </section>
             </Show>
           </Show>
+          <Show when={ownerTab() === 'templates'}>
+            <TemplatePicker
+              lang={lang()}
+              selectedId={info().template_id || ''}
+              pharmacyName={info().pharmacy_name}
+              shareUrl={shareUrl()}
+              busy={busy()}
+              tier={templateTier()}
+              onTierChange={changeTemplateTier}
+              onSelectFree={(tpl) => void handleSelectTemplate(tpl)}
+              onPreviewTemplate={(tpl) => openTemplatePreview(tpl.id)}
+            />
+          </Show>
           <section class="card support-card no-print">
             <div>
               <strong>{t().support.title}</strong>
@@ -2765,20 +2789,6 @@ export default function App() {
               </a>
             </div>
           </section>
-          </Show>
-
-          <Show when={ownerTab() === 'templates'}>
-            <TemplatePicker
-              lang={lang()}
-              selectedId={info().template_id || ''}
-              pharmacyName={info().pharmacy_name}
-              shareUrl={shareUrl()}
-              busy={busy()}
-              tier={templateTier()}
-              onTierChange={changeTemplateTier}
-              onSelectFree={(tpl) => void handleSelectTemplate(tpl)}
-              onPreviewTemplate={(tpl) => openTemplatePreview(tpl.id)}
-            />
           </Show>
       </Show>
       <Show when={showDispute()}>

@@ -18,7 +18,8 @@ export function parseOwnerHash(rawHash?: string): OwnerRouteState | null {
   if (!hash) return null;
 
   const qIdx = hash.indexOf('?');
-  const name = (qIdx >= 0 ? hash.slice(0, qIdx) : hash).toLowerCase() as OwnerRouteName;
+  const rawName = (qIdx >= 0 ? hash.slice(0, qIdx) : hash).toLowerCase();
+  const name = (rawName === 'designs' ? 'templates' : rawName) as OwnerRouteName;
   if (!VALID_ROUTES.includes(name)) return null;
 
   const params = new URLSearchParams(qIdx >= 0 ? hash.slice(qIdx + 1) : '');
