@@ -51,10 +51,14 @@
 
 ---
 
-## Template Implementation Status (Mobile-First, One by One)
-1. **Counter Search Kiosk (`emerald-counter`) — BUILT & VERIFIED:** Inspired by Tata 1mg + QR Menu UX — smart sticky frosted search, snap-scroll stock status chips, card-based medicine list, slide-up detail & licence bottom sheets, thumb-zone dock (`Stock · Licence · Map · Call`).
-2. **Bento Trust Grid (`sage-botanical`) — BUILT:** Inspired by Codrops Bento + Alto Pharmacy — asymmetric mobile tiles (`Name`, `Pharmacist`, `Stock Stat`, `Licence + Hours`, `Map`), pill search, expandable medicine cards, floating mobile pill dock.
-3. **Clinical Ledger (`clinical-blue`) — BUILT:** Inspired by Apollo 24|7 + Material 3 — institutional top bar, high-contrast 4-column Drug Inspector audit strip, PTR/PTC hospital clarity, mobile card stack upgrading to desktop striped audit table.
-4. **Apothecary Reader (`slate-minimal`) — BUILT:** Inspired by Siiimple Minimal + Editorial serif typography — calm paper canvas, elderly-friendly high-contrast hairline list, accessible `aria-expanded` compliance accordion.
+## Template Implementation Status (All 8 Listed Templates Built & Mobile-First)
+1. **Counter Search Kiosk (`emerald-counter`)** — `CounterKiosk.tsx`: smart sticky frosted search, snap-scroll status chips, card-based medicine list, slide-up detail & licence bottom sheets, thumb-zone dock (`Stock · Licence · Map · Call`).
+2. **Clinical Ledger (`clinical-blue`)** — `ClinicalLedger.tsx`: institutional top bar, high-contrast 4-column Drug Inspector audit strip, PTR/PTC hospital clarity, mobile card stack upgrading to desktop striped audit table.
+3. **Bento Trust Grid (`sage-botanical`)** — `BentoTrust.tsx`: asymmetric mobile tiles (`Name`, `Pharmacist`, `Stock Stat`, `Licence + Hours`, `Map`), pill search, expandable medicine cards, floating mobile pill dock.
+4. **Apothecary Reader (`slate-minimal`)** — `ApothecaryReader.tsx`: warm paper canvas, editorial serif display typography, elderly-friendly hairline list, accessible `aria-expanded` compliance accordion.
+5. **Pulse Timeline (`aqua-care`)** — `PulseTimeline.tsx`: horizontal snap-scroll facts rail, clickable status KPI counters (`In · Low · Out`), left-bar timeline medicine cards, quick-call FAB.
+6. **Warm Directory (`warm-ivory`)** — `WarmDirectory.tsx`: centered monogram crest, structured 2×2 heritage facts, expandable cream ledger rows.
+7. **Sidebar Index (`indigo-trust`)** — `SidebarIndex.tsx`: deep indigo split hero, sticky `A–Z` quick-jump rail, dual `PTR`/`PTC` price pills.
+8. **Market Shelf (`forest-clean`)** — `MarketShelf.tsx`: sticky rounded search & filter pills, 2-column mobile shelf grid (`3/4`-col desktop) with bold price pills.
 
-> **Status:** Seed catalog with **14 verified patterns** from web research. Templates **#1–#4** are implemented as separate mobile-first components (`src/templates/`). No Mobbin screenshots are stored locally.
+> **Status:** All **8** templates in `src/templates.ts` are genuinely distinct mobile-first components. The 16 unbuilt shallow color-swap paid entries were pruned so zero filler templates appear in the picker. No Mobbin screenshots are stored locally.

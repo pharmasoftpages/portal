@@ -6,6 +6,10 @@ import { ApothecaryReader } from './templates/ApothecaryReader';
 import { BentoTrust } from './templates/BentoTrust';
 import { ClinicalLedger } from './templates/ClinicalLedger';
 import { CounterKiosk } from './templates/CounterKiosk';
+import { MarketShelf } from './templates/MarketShelf';
+import { PulseTimeline } from './templates/PulseTimeline';
+import { SidebarIndex } from './templates/SidebarIndex';
+import { WarmDirectory } from './templates/WarmDirectory';
 import { getTemplateById, getTemplateCssVars, titleCaseText } from './templates';
 import { buildGoogleMapsUrl, formatFullAddress, type PharmacyInfo, type StockItem } from './types';
 
@@ -583,6 +587,18 @@ export function StorefrontView(props: Props) {
       </Match>
       <Match when={tpl().id === 'slate-minimal'}>
         <ApothecaryReader {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'aqua-care'}>
+        <PulseTimeline {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'warm-ivory'}>
+        <WarmDirectory {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'indigo-trust'}>
+        <SidebarIndex {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'forest-clean'}>
+        <MarketShelf {...sharedTemplateProps()} />
       </Match>
     </Switch>
   );

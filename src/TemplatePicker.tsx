@@ -65,35 +65,37 @@ export function TemplatePicker(props: Props) {
           </p>
         </div>
 
-        <div class="tpl-filters" role="tablist" aria-label={hi() ? 'टेम्पलेट फ़िल्टर' : 'Template filter'}>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={props.tier === 'all'}
-            class={props.tier === 'all' ? 'tpl-filter active' : 'tpl-filter'}
-            onClick={() => props.onTierChange('all')}
-          >
-            {hi() ? `सभी (${STORE_TEMPLATES.length})` : `All (${STORE_TEMPLATES.length})`}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={props.tier === 'free'}
-            class={props.tier === 'free' ? 'tpl-filter active' : 'tpl-filter'}
-            onClick={() => props.onTierChange('free')}
-          >
-            {hi() ? `FREE (${freeCount})` : `FREE (${freeCount})`}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={props.tier === 'paid'}
-            class={props.tier === 'paid' ? 'tpl-filter active' : 'tpl-filter'}
-            onClick={() => props.onTierChange('paid')}
-          >
-            {hi() ? `प्रीमियम (${paidCount})` : `Paid (${paidCount})`}
-          </button>
-        </div>
+        <Show when={paidCount > 0}>
+          <div class="tpl-filters" role="tablist" aria-label={hi() ? 'टेम्पलेट फ़िल्टर' : 'Template filter'}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={props.tier === 'all'}
+              class={props.tier === 'all' ? 'tpl-filter active' : 'tpl-filter'}
+              onClick={() => props.onTierChange('all')}
+            >
+              {hi() ? `सभी (${STORE_TEMPLATES.length})` : `All (${STORE_TEMPLATES.length})`}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={props.tier === 'free'}
+              class={props.tier === 'free' ? 'tpl-filter active' : 'tpl-filter'}
+              onClick={() => props.onTierChange('free')}
+            >
+              {hi() ? `FREE (${freeCount})` : `FREE (${freeCount})`}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={props.tier === 'paid'}
+              class={props.tier === 'paid' ? 'tpl-filter active' : 'tpl-filter'}
+              onClick={() => props.onTierChange('paid')}
+            >
+              {hi() ? `प्रीमियम (${paidCount})` : `Paid (${paidCount})`}
+            </button>
+          </div>
+        </Show>
       </div>
 
       <div class="tpl-grid">
