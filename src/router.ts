@@ -1,4 +1,4 @@
-export type OwnerRouteName = 'profile' | 'stock' | 'qr' | 'template-preview';
+export type OwnerRouteName = 'profile' | 'stock' | 'qr' | 'templates' | 'template-preview';
 
 export interface OwnerRouteState {
   route: OwnerRouteName;
@@ -9,7 +9,7 @@ export interface OwnerRouteState {
   q?: string;
 }
 
-const VALID_ROUTES: readonly OwnerRouteName[] = ['profile', 'stock', 'qr', 'template-preview'];
+const VALID_ROUTES: readonly OwnerRouteName[] = ['profile', 'stock', 'qr', 'templates', 'template-preview'];
 
 export function parseOwnerHash(rawHash?: string): OwnerRouteState | null {
   const hash = (rawHash ?? (typeof window !== 'undefined' ? window.location.hash : ''))
@@ -57,7 +57,7 @@ export function buildOwnerHash(state: OwnerRouteState): string {
   if (state.route === 'profile' && state.step && state.step >= 1 && state.step <= 4) {
     params.set('step', String(state.step));
   }
-  if (state.route === 'qr' && state.tier && state.tier !== 'all') {
+  if (state.route === 'templates' && state.tier && state.tier !== 'all') {
     params.set('tier', state.tier);
   }
   if (state.route === 'template-preview') {

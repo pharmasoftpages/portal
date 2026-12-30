@@ -64,7 +64,7 @@ import {
 } from './types';
 import { autoMapHeaders, mapCsvRows } from './utils';
 
-type OwnerTab = 'profile' | 'stock' | 'qr';
+type OwnerTab = 'profile' | 'stock' | 'qr' | 'templates';
 
 const MAPPING_STORAGE_KEY = 'upfsda_csv_mapping_v1';
 const THEME_STORAGE_KEY = 'upfsda_theme';
@@ -169,7 +169,7 @@ function formatDate(iso: string): string {
 function readOwnerTabFromUrl(): OwnerTab {
   const parsed = parseOwnerHash();
   if (!parsed) return 'profile';
-  return parsed.route === 'template-preview' ? 'qr' : parsed.route;
+  return parsed.route === 'template-preview' ? 'templates' : parsed.route;
 }
 
 function isOwnerTabHash(): boolean {
@@ -268,7 +268,7 @@ export default function App() {
       {
         route: tab,
         step: tab === 'profile' ? profileStep() : undefined,
-        tier: tab === 'qr' ? templateTier() : undefined,
+        tier: tab === 'templates' ? templateTier() : undefined,
       },
       options?.replace ? 'replace' : 'push',
     );
@@ -295,8 +295,8 @@ export default function App() {
 
   function changeTemplateTier(tier: 'all' | 'free' | 'paid') {
     setTemplateTier(tier);
-    if (mode() === 'owner' && showDashboard() && !showTemplatePreview() && ownerTab() === 'qr') {
-      syncOwnerHash({ route: 'qr', tier }, 'replace');
+    if (mode() === 'owner' && showDashboard() && !showTemplatePreview() && ownerTab() === 'templates') {
+      syncOwnerHash({ route: 'templates', tier }, 'replace');
     }
   }
 
@@ -703,7 +703,7 @@ export default function App() {
         if (parsedRoute.route === 'profile' && parsedRoute.step) {
           setProfileStep(parsedRoute.step as 1 | 2 | 3 | 4);
         }
-        if (parsedRoute.route === 'qr' && parsedRoute.tier) {
+        if (parsedRoute.route === 'templates' && parsedRoute.tier) {
           setTemplateTier(parsedRoute.tier);
         }
       } else {
@@ -1656,6 +1656,12 @@ export default function App() {
               >
                 {t().header.tabQr}
               </button>
+              <button
+                class={`tab ${ownerTab() === 'templates' ? 'active' : ''}`}
+                onClick={() => navigateOwnerTab('templates')}
+              >
+                {lang() === 'hi' ? 'डिज़ाइन' : 'Designs'}
+              </button>
             </nav>
           </Show>
           <button
@@ -2600,18 +2606,6 @@ export default function App() {
                   </Show>
                 </div>
               </section>
-
-              <TemplatePicker
-                lang={lang()}
-                selectedId={info().template_id || ''}
-                pharmacyName={info().pharmacy_name}
-                shareUrl={shareUrl()}
-                busy={busy()}
-                tier={templateTier()}
-                onTierChange={changeTemplateTier}
-                onSelectFree={(tpl) => void handleSelectTemplate(tpl)}
-                onPreviewTemplate={(tpl) => openTemplatePreview(tpl.id)}
-              />
             </Show>
 
             <Show when={!shareUrl()}>
@@ -2655,6 +2649,20 @@ export default function App() {
               </a>
             </div>
           </section>
+          </Show>
+
+          <Show when={ownerTab() === 'templates'}>
+            <TemplatePicker
+              lang={lang()}
+              selectedId={info().template_id || ''}
+              pharmacyName={info().pharmacy_name}
+              shareUrl={shareUrl()}
+              busy={busy()}
+              tier={templateTier()}
+              onTierChange={changeTemplateTier}
+              onSelectFree={(tpl) => void handleSelectTemplate(tpl)}
+              onPreviewTemplate={(tpl) => openTemplatePreview(tpl.id)}
+            />
           </Show>
       </Show>
       <Show when={showDispute()}>
