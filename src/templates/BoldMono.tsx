@@ -1,3 +1,4 @@
+import '../styles/templates/bold-mono.css';
 import { createMemo, For, Show } from 'solid-js';
 import { maskValue } from '../registry';
 import { titleCaseText } from '../templates';

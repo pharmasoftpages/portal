@@ -1,4 +1,5 @@
 import { createMemo, createSignal } from 'solid-js';
+import './styles/picker.css';
 import { type Lang } from './i18n';
 import { getStatusPermissions } from './registry';
 import { StorefrontView } from './StorefrontView';

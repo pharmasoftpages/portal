@@ -1,4 +1,5 @@
 import { createSignal, For, Show } from 'solid-js';
+import './styles/landing.css';
 import { BrandLogo } from './BrandLogo';
 import { buildContactLinks } from './compliance';
 import { ContactFooter } from './ContactFooter';

@@ -1,3 +1,4 @@
+import '../styles/templates/ticket-stub.css';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { maskValue } from '../registry';
 import { titleCaseText } from '../templates';

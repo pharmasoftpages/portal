@@ -1,3 +1,4 @@
+import '../styles/templates/night-shift.css';
 import { createMemo, For, Show } from 'solid-js';
 import { maskValue } from '../registry';
 import { titleCaseText } from '../templates';

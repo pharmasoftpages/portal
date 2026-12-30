@@ -1,0 +1,27 @@
+/* #18 Magazine Cover (plum-editorial) */
+.mc-shell { width: 100%; max-width: 800px; margin: 0 auto; padding: 18px 16px 52px; display: grid; gap: 18px; color: #2e1065; }
+:root[data-theme='dark'] .mc-shell { color: #f3e8ff; }
+.mc-masthead { border-top: 3px solid #6b21a8; border-bottom: 1.5px solid #6b21a8; padding: 14px 0 18px; display: grid; gap: 10px; }
+.mc-rule-top { display: flex; justify-content: space-between; font-size: var(--fs-xs); font-weight: 700; color: #7e22ce; }
+:root[data-theme='dark'] .mc-rule-top { color: #d8b4fe; }
+.mc-masthead h2 { margin: 0; font-family: Georgia, serif; font-size: var(--fs-h2); line-height: 1.05; }
+.mc-lead { margin: 0; font-size: var(--fs-md); opacity: 0.8; }
+.mc-lead-grid { display: flex; flex-wrap: wrap; gap: 14px 28px; }
+.mc-lead-grid small { display: block; font-size: var(--fs-xs); opacity: 0.7; }
+.mc-lead-grid strong { font-size: var(--fs-sm); }
+.mc-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.mc-btn { min-height: 44px; padding: 0 18px; border-radius: 4px; background: #6b21a8; color: #fff; font-weight: 700; font-size: var(--fs-sm); display: inline-flex; align-items: center; text-decoration: none; }
+.mc-btn-alt { background: transparent; color: inherit; border: 1.5px solid #7e22ce; }
+.mc-shell .mc-search { width: 100%; min-height: 46px; border: 0; border-bottom: 1.5px solid #c084fc; border-radius: 0; background: transparent; color: inherit; font-size: var(--fs-md); padding: 4px 2px !important; }
+.mc-index { display: grid; }
+.mc-row { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #e9d5ff; }
+:root[data-theme='dark'] .mc-row { border-color: #4c1d95; }
+.mc-row strong { display: block; font-family: Georgia, serif; font-size: var(--fs-lg); }
+.mc-row span { font-size: var(--fs-sm); opacity: 0.72; }
+.mc-right { text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.mc-right b { display: block; font-family: Georgia, serif; font-size: var(--fs-lg); }
+.mc-right small { display: block; font-size: var(--fs-xs); opacity: 0.7; }
+.mc-right em { font-style: normal; font-size: var(--fs-xs); font-weight: 700; }
+.mc-tone-in { color: #15803d; } .mc-tone-low { color: #b45309; } .mc-tone-out { color: #b91c1c; }
+.mc-empty { padding: 20px 0; opacity: 0.75; }
+

@@ -1,0 +1,33 @@
+/* #17 Hospital Ward (pearl-ward) */
+.hw-shell { width: 100%; max-width: 920px; margin: 0 auto; padding: 14px 12px 48px; display: grid; gap: 12px; color: #0c2233; }
+:root[data-theme='dark'] .hw-shell { color: #e0f2fe; }
+.hw-head { background: linear-gradient(180deg, #0c4a6e 0, #0c4a6e 36px, #fff 36px, #fff 100%); background-clip: padding-box; border: 1px solid #bae6fd; border-radius: 12px; overflow: hidden; clip-path: inset(0 round 11px); }
+:root[data-theme='dark'] .hw-head { background: linear-gradient(180deg, #0c4a6e 0, #0c4a6e 36px, #0f1e2e 36px, #0f1e2e 100%); background-clip: padding-box; border-color: #1e3a5f; }
+.hw-head-band { background: #0c4a6e; color: #e0f2fe; padding: 8px 14px; display: flex; justify-content: space-between; font-size: var(--fs-xs); font-weight: 700; }
+.hw-head-body { padding: 16px; display: grid; gap: 10px; }
+.hw-head-body h2 { margin: 0; font-size: var(--fs-xl); }
+.hw-head-body p { margin: 0; font-size: var(--fs-sm); opacity: 0.8; }
+.hw-badge-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.hw-badge-grid > div { background: #f0f9ff; border: 1px solid #e0f2fe; border-radius: 8px; padding: 8px 10px; }
+:root[data-theme='dark'] .hw-badge-grid > div { background: #142a40; border-color: #1e3a5f; }
+.hw-badge-grid small { display: block; font-size: var(--fs-xs); opacity: 0.7; }
+.hw-badge-grid strong { font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.hw-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.hw-btn { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #bae6fd; color: inherit; font-weight: 700; font-size: var(--fs-sm); display: inline-flex; align-items: center; text-decoration: none; }
+.hw-btn-main { background: #0369a1; color: #fff; border-color: transparent; }
+.hw-shell .hw-search { width: 100%; min-height: 46px; border: 1px solid #bae6fd; border-radius: 10px; background: #fff; color: #0c2233; font-size: var(--fs-sm); padding: 0 14px !important; }
+:root[data-theme='dark'] .hw-shell .hw-search { background: #0f1e2e; border-color: #1e3a5f; color: #e0f2fe; }
+.hw-cards { display: grid; gap: 10px; }
+.hw-card { background: #fff; border: 1px solid #bae6fd; border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+:root[data-theme='dark'] .hw-card { background: #0f1e2e; border-color: #1e3a5f; }
+.hw-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.hw-card-top strong { display: block; font-size: var(--fs-md); }
+.hw-card-top span { font-size: var(--fs-xs); opacity: 0.72; }
+.hw-badge { font-style: normal; font-size: var(--fs-xs); font-weight: 700; padding: 2px 10px; border-radius: 6px; }
+.hw-tone-in { background: #dcfce7; color: #166534; } .hw-tone-low { background: #fef3c7; color: #92400e; } .hw-tone-out { background: #fee2e2; color: #991b1b; }
+.hw-compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 8px; border-top: 1px solid #e0f2fe; font-variant-numeric: tabular-nums; }
+:root[data-theme='dark'] .hw-compare { border-color: #1e3a5f; }
+.hw-compare small { display: block; font-size: var(--fs-xs); opacity: 0.7; }
+.hw-compare strong { font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.hw-empty { text-align: center; padding: 20px; opacity: 0.75; }
+

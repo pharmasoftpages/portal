@@ -1,3 +1,4 @@
+import '../styles/templates/counter-kiosk.css';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { type Lang } from '../i18n';
 import { maskValue, type StatusPermissions } from '../registry';

@@ -1,3 +1,4 @@
+import '../styles/templates/clinical-ledger.css';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { maskValue } from '../registry';
 import { EmptyShelfArt } from '../StorefrontArt';

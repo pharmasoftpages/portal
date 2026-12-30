@@ -1,0 +1,20 @@
+/* #11 Night Duty (midnight-duty) */
+.ns-shell { width: 100%; max-width: 820px; margin: 0 auto; padding: 14px 12px 48px; background: #09090b; color: #f4f4f5; border-radius: 18px; display: grid; gap: 12px; }
+.ns-hero { background: #18181b; border: 1px solid #27272a; border-radius: 16px; padding: 18px; display: grid; gap: 8px; }
+.ns-live { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: #6ee7b7; font-weight: 600; }
+.ns-pulse { width: 10px; height: 10px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b981; }
+.ns-hero h2 { margin: 0; font-size: var(--fs-h3); color: #fff; }
+.ns-addr, .ns-meta { margin: 0; font-size: var(--fs-sm); color: #a1a1aa; display: flex; flex-wrap: wrap; gap: 10px; }
+.ns-cta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.ns-call { min-height: 46px; padding: 0 18px; border-radius: 10px; background: #10b981; color: #022c22; font-weight: 800; font-size: var(--fs-sm); display: inline-flex; align-items: center; text-decoration: none; }
+.ns-dir { min-height: 46px; padding: 0 16px; border-radius: 10px; border: 1px solid #3f3f46; color: #f4f4f5; font-weight: 600; font-size: var(--fs-sm); display: inline-flex; align-items: center; text-decoration: none; }
+.ns-search-bar .ns-search { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid #3f3f46; background: #18181b; color: #f4f4f5; font-size: var(--fs-sm); padding: 0 14px !important; }
+.ns-list { display: grid; gap: 8px; }
+.ns-card { background: #18181b; border: 1px solid #27272a; border-radius: 12px; padding: 13px 14px; display: flex; justify-content: space-between; gap: 10px; }
+.ns-card strong, .ns-right b { display: block; font-size: var(--fs-md); color: #fff; }
+.ns-card span, .ns-card small, .ns-right small { display: block; font-size: var(--fs-xs); color: #a1a1aa; }
+.ns-right { text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.ns-right em { font-style: normal; font-size: var(--fs-xs); font-weight: 700; }
+.ns-tone-in { color: #34d399; } .ns-tone-low { color: #fbbf24; } .ns-tone-out { color: #f87171; }
+.ns-empty { color: #a1a1aa; text-align: center; padding: 20px; }
+

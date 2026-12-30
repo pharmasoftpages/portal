@@ -1,4 +1,5 @@
 import { createMemo, For, Show } from 'solid-js';
+import './styles/picker.css';
 import { buildContactLinks } from './compliance';
 import { type Lang } from './i18n';
 import { CONTACT_EMAIL, CONTACT_WHATSAPP } from './registry';

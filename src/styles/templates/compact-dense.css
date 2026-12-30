@@ -1,0 +1,27 @@
+/* #14 Compact Ledger (graphite-grid) */
+.cd-shell { width: 100%; max-width: 960px; margin: 0 auto; padding: 12px 12px 44px; display: grid; gap: 10px; color: #0f172a; }
+:root[data-theme='dark'] .cd-shell { color: #f1f5f9; }
+.cd-head { background: #0f172a; color: #f8fafc; border-radius: 10px; padding: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+.cd-head h2 { margin: 0 0 2px; font-size: var(--fs-lg); color: #fff; }
+.cd-head p, .cd-head small { margin: 0; font-size: var(--fs-xs); color: #cbd5e1; display: block; }
+.cd-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cd-acts a { min-height: 40px; padding: 0 12px; border-radius: 8px; background: #1e293b; color: #f8fafc; font-size: var(--fs-xs); font-weight: 600; display: inline-flex; align-items: center; text-decoration: none; }
+.cd-search-row { display: flex; gap: 8px; align-items: center; }
+.cd-search-row .cd-search { flex: 1; min-height: 44px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a; font-size: var(--fs-sm); padding: 0 12px !important; }
+:root[data-theme='dark'] .cd-search-row .cd-search { background: #1e293b; border-color: #334155; color: #f8fafc; }
+.cd-count { min-width: 44px; min-height: 44px; border-radius: 8px; background: #e2e8f0; color: #0f172a; font-weight: 800; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+:root[data-theme='dark'] .cd-count { background: #334155; color: #f8fafc; }
+.cd-list { background: #fff; background-clip: padding-box; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; }
+:root[data-theme='dark'] .cd-list { background: #0f172a; border-color: #334155; }
+.cd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
+:root[data-theme='dark'] .cd-row { border-color: #1e293b; }
+.cd-name { min-width: 0; }
+.cd-name strong { display: block; font-size: var(--fs-sm); }
+.cd-name span { display: block; font-size: var(--fs-xs); opacity: 0.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cd-mono { font-family: ui-monospace, SFMono-Regular, monospace; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.cd-ptr { opacity: 0.65; }
+.cd-ptc { font-weight: 800; }
+.cd-dot { width: 10px; height: 10px; border-radius: 50%; background: #16a34a; }
+.cd-tone-low { background: #d97706; } .cd-tone-out { background: #dc2626; }
+.cd-empty { padding: 20px; text-align: center; opacity: 0.75; }
+

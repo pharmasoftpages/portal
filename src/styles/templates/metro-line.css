@@ -1,0 +1,30 @@
+/* #12 Metro Board (crimson-metro) */
+.ml-shell { width: 100%; max-width: 860px; margin: 0 auto; padding: 12px 12px 48px; display: grid; gap: 12px; color: #0f172a; }
+:root[data-theme='dark'] .ml-shell { color: #f8fafc; }
+.ml-header { background: #fff; border: 2px solid #0f172a; overflow: hidden; }
+:root[data-theme='dark'] .ml-header { background: #111827; border-color: #f8fafc; }
+.ml-stripe { height: 8px; background: #be123c; }
+.ml-head-in { padding: 16px; display: grid; gap: 6px; }
+.ml-kicker { font-size: var(--fs-xs); font-weight: 800; color: #be123c; text-transform: uppercase; }
+.ml-head-in h2 { margin: 0; font-size: var(--fs-h3); font-weight: 900; }
+.ml-head-in p, .ml-meta { margin: 0; font-size: var(--fs-sm); display: flex; flex-wrap: wrap; gap: 10px; opacity: 0.85; }
+.ml-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.ml-btn { min-height: 44px; padding: 0 16px; font-weight: 800; font-size: var(--fs-sm); display: inline-flex; align-items: center; text-decoration: none; }
+.ml-btn-red { background: #be123c; color: #fff; }
+.ml-btn-blk { background: #0f172a; color: #fff; }
+:root[data-theme='dark'] .ml-btn-blk { background: #f8fafc; color: #0f172a; }
+.ml-bar .ml-search { width: 100%; min-height: 46px; border: 2px solid #0f172a; border-radius: 0; background: #fff; color: #0f172a; font-size: var(--fs-sm); padding: 0 14px !important; }
+:root[data-theme='dark'] .ml-bar .ml-search { background: #111827; border-color: #e2e8f0; color: #fff; }
+.ml-board { border: 2px solid #0f172a; background: #fff; }
+:root[data-theme='dark'] .ml-board { border-color: #e2e8f0; background: #111827; }
+.ml-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #cbd5e1; }
+:root[data-theme='dark'] .ml-row { border-color: #334155; }
+.ml-row strong { display: block; font-size: var(--fs-md); }
+.ml-row span { font-size: var(--fs-xs); opacity: 0.72; }
+.ml-row-right { text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.ml-price { font-size: var(--fs-lg); font-weight: 900; display: block; }
+.ml-row-right small { display: block; font-size: var(--fs-xs); opacity: 0.72; }
+.ml-dot { font-style: normal; font-size: var(--fs-xs); font-weight: 800; }
+.ml-tone-in { color: #15803d; } .ml-tone-low { color: #b45309; } .ml-tone-out { color: #be123c; }
+.ml-empty { padding: 20px; text-align: center; opacity: 0.75; }
+

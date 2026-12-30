@@ -1,0 +1,26 @@
+/* #15 Sunrise Care (saffron-care) */
+.sc-shell { width: 100%; max-width: 820px; margin: 0 auto; padding: 14px 12px 48px; display: grid; gap: 12px; color: #2d1b0e; }
+:root[data-theme='dark'] .sc-shell { color: #ffedd5; }
+.sc-hero { background: linear-gradient(135deg, #c2410c 0%, #f97316 100%); color: #fff; border-radius: 24px 24px 12px 12px; padding: 20px 16px; display: grid; gap: 8px; }
+.sc-bubble { width: fit-content; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 600; }
+.sc-hero h2 { margin: 0; font-size: var(--fs-h3); color: #fff; }
+.sc-addr { margin: 0; font-size: var(--fs-sm); opacity: 0.92; }
+.sc-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-chip { font-size: var(--fs-xs); background: rgba(255,255,255,0.18); padding: 3px 10px; border-radius: 999px; }
+.sc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.sc-btn { min-height: 44px; padding: 0 18px; border-radius: 999px; font-weight: 700; font-size: var(--fs-sm); display: inline-flex; align-items: center; text-decoration: none; }
+.sc-btn-w { background: #fff; color: #9a3412; }
+.sc-btn-g { border: 1.5px solid rgba(255,255,255,0.5); color: #fff; }
+.sc-lic-line { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: var(--fs-xs); padding: 0 4px; }
+.sc-shell .sc-search { width: 100%; min-height: 46px; border-radius: 999px; border: 1px solid #fdba74; background: #fff; color: #2d1b0e; font-size: var(--fs-sm); padding: 0 16px !important; }
+:root[data-theme='dark'] .sc-shell .sc-search { background: #26170c; border-color: #9a3412; color: #ffedd5; }
+.sc-list { display: grid; gap: 10px; }
+.sc-card { background: #fff; border: 1px solid #fed7aa; border-radius: 16px; padding: 14px; display: flex; justify-content: space-between; gap: 10px; }
+:root[data-theme='dark'] .sc-card { background: #26170c; border-color: #7c2d12; }
+.sc-card strong, .sc-right b { display: block; font-size: var(--fs-md); }
+.sc-card span, .sc-card small, .sc-right small { display: block; font-size: var(--fs-xs); opacity: 0.72; }
+.sc-right { text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.sc-right em { font-style: normal; font-size: var(--fs-xs); font-weight: 700; }
+.sc-tone-in { color: #15803d; } .sc-tone-low { color: #c2410c; } .sc-tone-out { color: #b91c1c; }
+.sc-empty { text-align: center; padding: 20px; opacity: 0.75; }
+

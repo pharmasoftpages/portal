@@ -1,3 +1,4 @@
+import '../styles/templates/glass-float.css';
 import { createMemo, For, Show } from 'solid-js';
 import { maskValue } from '../registry';
 import { titleCaseText } from '../templates';

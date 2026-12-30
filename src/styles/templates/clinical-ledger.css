@@ -1,0 +1,447 @@
+/* ============================================================================
+ * FLAGSHIP #3: CLINICAL LEDGER (clinical-blue)
+ * Apollo 24|7 + Material 3 high-contrast Drug Inspector audit layout
+ * ============================================================================ */
+.cl-shell {
+  --cl-accent: #1d4ed8;
+  --cl-accent-dark: #1e3a8a;
+  --cl-soft: #eff6ff;
+  --cl-surface: #ffffff;
+  --cl-surface-alt: #f4f7fc;
+  --cl-ink: #0f172a;
+  --cl-muted: #475569;
+  --cl-border: #cbd5e1;
+  --cl-in-bg: #dcfce7;
+  --cl-in-fg: #166534;
+  --cl-low-bg: #fef3c7;
+  --cl-low-fg: #92400e;
+  --cl-out-bg: #fee2e2;
+  --cl-out-fg: #991b1b;
+
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 14px 14px 40px;
+  display: grid;
+  gap: 14px;
+  color: var(--cl-ink);
+}
+
+:root[data-theme='dark'] .cl-shell {
+  --cl-accent: #60a5fa;
+  --cl-accent-dark: #93c5fd;
+  --cl-soft: #172554;
+  --cl-surface: #111827;
+  --cl-surface-alt: #1a2436;
+  --cl-ink: #f1f5f9;
+  --cl-muted: #94a3b8;
+  --cl-border: #2c3a4f;
+  --cl-in-bg: rgba(34, 197, 94, 0.2);
+  --cl-in-fg: #86efac;
+  --cl-low-bg: rgba(245, 158, 11, 0.2);
+  --cl-low-fg: #fcd34d;
+  --cl-out-bg: rgba(239, 68, 68, 0.2);
+  --cl-out-fg: #fca5a5;
+}
+
+.cl-header {
+  background: var(--cl-surface);
+  border: 1px solid var(--cl-border);
+  border-top: 4px solid var(--cl-accent);
+  border-radius: 12px;
+  padding: 18px;
+  display: grid;
+  gap: 16px;
+}
+
+.cl-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.cl-type {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--cl-accent);
+}
+
+.cl-header h2 {
+  margin: 0 0 6px;
+  font-size: var(--fs-h3);
+  line-height: 1.2;
+}
+
+.cl-addr {
+  margin: 0 0 12px;
+  font-size: var(--fs-sm);
+  color: var(--cl-muted);
+  line-height: 1.45;
+}
+
+.cl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cl-btn {
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.cl-btn-primary {
+  background: var(--cl-accent);
+  color: #ffffff;
+}
+
+:root[data-theme='dark'] .cl-btn-primary {
+  color: #0b1120;
+}
+
+.cl-btn-outline {
+  border: 1px solid var(--cl-border);
+  background: var(--cl-surface-alt);
+  color: var(--cl-ink);
+}
+
+.cl-pharm-box {
+  background: var(--cl-soft);
+  border: 1px solid var(--cl-border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cl-pharm-box img,
+.cl-avatar-fallback {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.cl-avatar-fallback {
+  background: var(--cl-accent);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+}
+
+.cl-micro {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--cl-muted);
+}
+
+.cl-pharm-box strong {
+  display: block;
+  font-size: var(--fs-sm);
+}
+
+.cl-pharm-box small {
+  font-size: var(--fs-xs);
+  color: var(--cl-accent-dark);
+  font-weight: 600;
+}
+
+.cl-audit-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--cl-border);
+  border: 1px solid var(--cl-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.cl-audit-cell {
+  background: var(--cl-surface);
+  padding: 12px 14px;
+  display: grid;
+  gap: 3px;
+}
+
+.cl-audit-cell span {
+  font-size: var(--fs-xs);
+  color: var(--cl-muted);
+}
+
+.cl-audit-cell strong {
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.cl-audit-cell em {
+  font-style: normal;
+  color: var(--cl-muted);
+  font-weight: 500;
+}
+
+.cl-map-wrap {
+  border: 1px solid var(--cl-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.cl-map-wrap iframe {
+  width: 100%;
+  height: 200px;
+  border: 0;
+  display: block;
+}
+
+.cl-ledger {
+  background: var(--cl-surface);
+  border: 1px solid var(--cl-border);
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.cl-toolbar {
+  display: grid;
+  gap: 10px;
+}
+
+.cl-toolbar-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cl-toolbar-title h3 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.cl-toolbar-title span {
+  font-size: var(--fs-xs);
+  color: var(--cl-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cl-search-wrap {
+  position: relative;
+}
+
+.cl-search-ico {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--cl-muted);
+  pointer-events: none;
+}
+
+.cl-search-wrap .cl-search-input {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--cl-border);
+  background: var(--cl-surface-alt);
+  color: var(--cl-ink);
+  font-size: var(--fs-sm);
+  padding: 0 14px 0 42px !important;
+}
+
+.cl-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--cl-border);
+  padding-bottom: 8px;
+}
+
+.cl-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.cl-tab {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cl-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cl-tab.active {
+  background: var(--cl-soft);
+  border-color: var(--cl-accent);
+  color: var(--cl-accent-dark);
+}
+
+.cl-mobile-list {
+  display: grid;
+  gap: 8px;
+}
+
+.cl-row-card {
+  background: var(--cl-surface-alt);
+  border: 1px solid var(--cl-border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.cl-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.cl-row-head strong {
+  display: block;
+  font-size: var(--fs-sm);
+}
+
+.cl-row-head span {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--cl-muted);
+}
+
+.cl-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.cl-row-meta small {
+  font-size: var(--fs-xs);
+  color: var(--cl-muted);
+}
+
+.cl-price-pair {
+  display: flex;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cl-ptr {
+  font-size: var(--fs-xs);
+  color: var(--cl-muted);
+}
+
+.cl-ptc {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--cl-ink);
+}
+
+.cl-badge {
+  flex-shrink: 0;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 6px;
+}
+
+.cl-badge-in { background: var(--cl-in-bg); color: var(--cl-in-fg); }
+.cl-badge-low { background: var(--cl-low-bg); color: var(--cl-low-fg); }
+.cl-badge-out { background: var(--cl-out-bg); color: var(--cl-out-fg); }
+
+.cl-table-wrap {
+  display: none;
+}
+
+.cl-empty {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--cl-muted);
+}
+
+@media (min-width: 720px) {
+  .cl-header {
+    grid-template-columns: 1fr 290px;
+    align-items: center;
+  }
+
+  .cl-audit-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .cl-toolbar {
+    grid-template-columns: 1fr 320px;
+    align-items: center;
+  }
+
+  .cl-mobile-list {
+    display: none;
+  }
+
+  .cl-table-wrap {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .cl-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+  }
+
+  .cl-table th {
+    text-align: left;
+    padding: 11px 12px;
+    background: var(--cl-soft);
+    color: var(--cl-accent-dark);
+    font-size: var(--fs-xs);
+    border-bottom: 2px solid var(--cl-accent);
+  }
+
+  .cl-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--cl-border);
+    vertical-align: top;
+  }
+
+  .cl-table tbody tr:nth-child(even) {
+    background: var(--cl-surface-alt);
+  }
+
+  .cl-table .num {
+    text-align: right;
+  }
+
+  .cl-salt {
+    display: block;
+    font-size: var(--fs-xs);
+    color: var(--cl-muted);
+  }
+
+  .cl-mono {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cl-bold {
+    font-weight: 800;
+  }
+}
+
