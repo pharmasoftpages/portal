@@ -51,10 +51,10 @@
 
 ---
 
-## Next Template Implementation Queue (Mobile-First, One by One)
-1. **Counter Search Kiosk (Flagship #1):** Inspired by Tata 1mg + QR Menu UX — smart sticky frosted search, snap-scroll stock status chips, card-based medicine list (zero sideways scroll on `360px`), expandable bottom sheet for medicine/salt/manufacturer, bottom thumb-zone dock (`Stock · Licence · Map · Call`).
-2. **Bento Trust Grid (#2):** Inspired by Codrops Bento + Alto Pharmacy — asymmetric mobile tiles (`Name + Photo`, `Licence + UPPC`, `Hours`, `Live Map`), compact swipeable highlights, clean card catalog.
-3. **Clinical Ledger (#3):** Inspired by Apollo 24|7 + Material 3 — crisp institutional trust layout optimized for Drug Inspector audits (Form 20/21, PTR/PTC hospital pricing clarity, high-contrast tabular desktop scaling).
-4. **Warm Apothecary Reader (#4):** Inspired by Siiimple Minimal + Editorial serif pairing — calm warm canvas, high-contrast large typography for elderly buyers, accordion compliance section.
+## Template Implementation Status (Mobile-First, One by One)
+1. **Counter Search Kiosk (`emerald-counter`) — BUILT & VERIFIED:** Inspired by Tata 1mg + QR Menu UX — smart sticky frosted search, snap-scroll stock status chips, card-based medicine list, slide-up detail & licence bottom sheets, thumb-zone dock (`Stock · Licence · Map · Call`).
+2. **Bento Trust Grid (`sage-botanical`) — BUILT:** Inspired by Codrops Bento + Alto Pharmacy — asymmetric mobile tiles (`Name`, `Pharmacist`, `Stock Stat`, `Licence + Hours`, `Map`), pill search, expandable medicine cards, floating mobile pill dock.
+3. **Clinical Ledger (`clinical-blue`) — BUILT:** Inspired by Apollo 24|7 + Material 3 — institutional top bar, high-contrast 4-column Drug Inspector audit strip, PTR/PTC hospital clarity, mobile card stack upgrading to desktop striped audit table.
+4. **Apothecary Reader (`slate-minimal`) — BUILT:** Inspired by Siiimple Minimal + Editorial serif typography — calm paper canvas, elderly-friendly high-contrast hairline list, accessible `aria-expanded` compliance accordion.
 
-> **Status:** Seed catalog created with **14 verified patterns** from real searches. Drop screenshots from Mobbin / Refero / Codrops into `docs/design-research/shots/` to expand this toward your full 100-design reference archive before coding each template.
+> **Status:** Seed catalog with **14 verified patterns** from web research. Templates **#1–#4** are implemented as separate mobile-first components (`src/templates/`). No Mobbin screenshots are stored locally.

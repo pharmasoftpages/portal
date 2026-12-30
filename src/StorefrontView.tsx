@@ -1,7 +1,10 @@
-import { For, Show } from 'solid-js';
+import { For, Match, Show, Switch } from 'solid-js';
 import { type Lang } from './i18n';
 import { maskValue, type StatusPermissions } from './registry';
 import { CounterIllustration, EmptyShelfArt, MedicalCrossCrest } from './StorefrontArt';
+import { ApothecaryReader } from './templates/ApothecaryReader';
+import { BentoTrust } from './templates/BentoTrust';
+import { ClinicalLedger } from './templates/ClinicalLedger';
 import { CounterKiosk } from './templates/CounterKiosk';
 import { getTemplateById, getTemplateCssVars, titleCaseText } from './templates';
 import { buildGoogleMapsUrl, formatFullAddress, type PharmacyInfo, type StockItem } from './types';
@@ -308,24 +311,22 @@ export function StorefrontView(props: Props) {
     </section>
   );
 
+  const sharedTemplateProps = () => ({
+    info: props.info,
+    stock: props.stock,
+    search: props.search,
+    onSearch: props.onSearch,
+    perms: props.perms,
+    slug: props.slug,
+    lang: props.lang,
+    labels: props.labels,
+    formatDate: props.formatDate,
+    mapEmbedUrl: props.mapEmbedUrl,
+  });
+
   return (
-    <Show
-      when={tpl().id !== 'emerald-counter'}
+    <Switch
       fallback={
-        <CounterKiosk
-          info={props.info}
-          stock={props.stock}
-          search={props.search}
-          onSearch={props.onSearch}
-          perms={props.perms}
-          slug={props.slug}
-          lang={props.lang}
-          labels={props.labels}
-          formatDate={props.formatDate}
-          mapEmbedUrl={props.mapEmbedUrl}
-        />
-      }
-    >
       <>
       <div
         class={`sf-shell sf-layout-${tpl().style}`}
@@ -569,6 +570,20 @@ export function StorefrontView(props: Props) {
         </nav>
       </Show>
     </>
-    </Show>
+      }
+    >
+      <Match when={tpl().id === 'emerald-counter'}>
+        <CounterKiosk {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'sage-botanical'}>
+        <BentoTrust {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'clinical-blue'}>
+        <ClinicalLedger {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'slate-minimal'}>
+        <ApothecaryReader {...sharedTemplateProps()} />
+      </Match>
+    </Switch>
   );
 }
