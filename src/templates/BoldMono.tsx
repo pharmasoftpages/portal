@@ -48,6 +48,7 @@ export function BoldMono(props: StorefrontTemplateProps) {
                   <div class="bm-name">
                     <strong>{item.brand_name || '—'}</strong>
                     <span>{item.generic_name || '—'}</span>
+                    <Show when={item.manufacturer_name}><span>{item.manufacturer_name}</span></Show>
                   </div>
                   <div class="bm-price">
                     <b>{formatRupee(item.ptc)}</b>

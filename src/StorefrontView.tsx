@@ -21,6 +21,7 @@ import { SidebarIndex } from './templates/SidebarIndex';
 import { SplitDrawer } from './templates/SplitDrawer';
 import { SunriseCare } from './templates/SunriseCare';
 import { TicketStub } from './templates/TicketStub';
+import { UpfsdaCompliance } from './templates/UpfsdaCompliance';
 import { WarmDirectory } from './templates/WarmDirectory';
 import { getTemplateById, getTemplateCssVars, titleCaseText } from './templates';
 import { buildGoogleMapsUrl, formatFullAddress, type PharmacyInfo, type StockItem } from './types';
@@ -341,6 +342,7 @@ export function StorefrontView(props: Props) {
   });
 
   return (
+    <>
     <Switch
       fallback={
       <>
@@ -649,5 +651,16 @@ export function StorefrontView(props: Props) {
         <BoldMono {...sharedTemplateProps()} />
       </Match>
     </Switch>
+    <div style={{ "max-width": "1080px", margin: "0 auto", padding: "0 14px 32px" }}>
+      <UpfsdaCompliance
+        info={props.info}
+        perms={props.perms}
+        lang={props.lang}
+        labels={props.labels}
+        formatDate={props.formatDate}
+        mapEmbedUrl={props.mapEmbedUrl}
+      />
+    </div>
+    </>
   );
 }

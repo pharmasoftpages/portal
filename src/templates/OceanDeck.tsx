@@ -63,7 +63,7 @@ export function OceanDeck(props: StorefrontTemplateProps) {
                 <article class="od-item">
                   <div>
                     <strong>{item.brand_name || '—'}</strong>
-                    <span>{item.generic_name || '—'}</span>
+                    <span>{item.generic_name || '—'}{item.manufacturer_name ? ` · ${item.manufacturer_name}` : ''}</span>
                   </div>
                   <div class="od-right">
                     <b>{formatRupee(item.ptc)}</b>

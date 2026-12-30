@@ -49,6 +49,7 @@ export function GlassFloat(props: StorefrontTemplateProps) {
                     <div>
                       <strong>{item.brand_name || '—'}</strong>
                       <span>{item.generic_name || '—'}</span>
+                      <Show when={item.manufacturer_name}><span style={{ "font-size": "0.875rem", opacity: 0.7 }}>{item.manufacturer_name}</span></Show>
                     </div>
                     <div class="gf-right">
                       <b>{formatRupee(item.ptc)}</b>

@@ -93,7 +93,7 @@ export function TicketStub(props: StorefrontTemplateProps) {
                     <li class="ts-slip-row">
                       <div>
                         <strong>{item.brand_name || '—'}</strong>
-                        <span>{item.generic_name || '—'}</span>
+                        <span>{item.generic_name || '—'}{item.manufacturer_name ? ` · ${item.manufacturer_name}` : ''}</span>
                       </div>
                       <div class="ts-slip-price">
                         <b>{formatRupee(item.ptc)}</b>

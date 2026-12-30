@@ -47,7 +47,7 @@ export function MagazineCover(props: StorefrontTemplateProps) {
                 <article class="mc-row">
                   <div>
                     <strong>{item.brand_name || '—'}</strong>
-                    <span>{item.generic_name || '—'}</span>
+                    <span>{item.generic_name || '—'}{item.manufacturer_name ? ` · ${item.manufacturer_name}` : ''}</span>
                   </div>
                   <div class="mc-right">
                     <b>{formatRupee(item.ptc)}</b>

@@ -49,7 +49,7 @@ export function MetroLine(props: StorefrontTemplateProps) {
                 <article class="ml-row">
                   <div class="ml-row-info">
                     <strong>{item.brand_name || '—'}</strong>
-                    <span>{item.generic_name || '—'}</span>
+                    <span>{item.generic_name || '—'}{item.manufacturer_name ? ` · ${item.manufacturer_name}` : ''}</span>
                   </div>
                   <div class="ml-row-right">
                     <span class="ml-price">{formatRupee(item.ptc)}</span>

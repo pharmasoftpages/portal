@@ -45,7 +45,7 @@ export function CompactDense(props: StorefrontTemplateProps) {
                 <div class="cd-row">
                   <div class="cd-name">
                     <strong>{item.brand_name || '—'}</strong>
-                    <span>{item.generic_name || '—'}</span>
+                    <span>{item.generic_name || '—'}{item.manufacturer_name ? ` · ${item.manufacturer_name}` : ''}</span>
                   </div>
                   <Show when={isHospital()}>
                     <span class="cd-mono cd-ptr">{item.ptr > 0 ? formatRupee(item.ptr) : '—'}</span>
