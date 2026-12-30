@@ -399,7 +399,7 @@ const EN: AppCopy = {
     dispute: 'Dispute this listing',
     colContact: 'Contact',
     whatsapp: (num) => `WhatsApp ${num}`,
-    dataNote: 'Data provided by the respective licensed pharmacy',
+    dataNote: 'Data provided by respective pharmacy',
   },
   hero: {
     title: 'Publish your pharmacy stock & pricing QR code in minutes.',
@@ -740,7 +740,7 @@ const HI: AppCopy = {
     dispute: 'इस लिस्टिंग पर आपत्ति दर्ज करें',
     colContact: 'संपर्क',
     whatsapp: (num) => `WhatsApp ${num}`,
-    dataNote: 'जानकारी संबंधित लाइसेंसधारी फ़ार्मेसी द्वारा प्रदान की गई है',
+    dataNote: 'जानकारी संबंधित फ़ार्मेसी द्वारा प्रदान की गई है',
   },
   hero: {
     title: 'कुछ ही मिनटों में अपनी फ़ार्मेसी का स्टॉक व मूल्य QR कोड प्रकाशित करें।',

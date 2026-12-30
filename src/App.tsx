@@ -595,7 +595,9 @@ export default function App() {
   const [docOcrProgress, setDocOcrProgress] = createSignal<number | null>(null);
   const [docCheckResult, setDocCheckResult] = createSignal<DocumentCheckResult | null>(null);
   const [docCheckError, setDocCheckError] = createSignal('');
-  const [profileStep, setProfileStep] = createSignal<1 | 2 | 3 | 4>(1);
+  const [profileStep, setProfileStep] = createSignal<1 | 2 | 3 | 4>(
+    (initialRoute?.route === 'profile' && initialRoute.step ? initialRoute.step : 1) as 1 | 2 | 3 | 4,
+  );
 
   // Dynamic QR poster
   const [qrDataUrl, setQrDataUrl] = createSignal('');
@@ -903,7 +905,10 @@ export default function App() {
       if (restore && localDraft) {
         setInfo(localDraft.info);
         setStock(localDraft.stock);
-        setProfileStep(localDraft.profileStep);
+        const hashRoute = parseOwnerHash();
+        if (!(hashRoute?.route === 'profile' && hashRoute.step)) {
+          setProfileStep(localDraft.profileStep);
+        }
         setVerifyState(localDraft.verifyState);
         setDirty(true);
         setDraftSavedAt(localDraft.updatedAt || Date.now());
@@ -976,7 +981,10 @@ export default function App() {
       if (restore && localDraft) {
         setInfo(localDraft.info);
         setStock(localDraft.stock);
-        setProfileStep(localDraft.profileStep);
+        const hashRoute = parseOwnerHash();
+        if (!(hashRoute?.route === 'profile' && hashRoute.step)) {
+          setProfileStep(localDraft.profileStep);
+        }
         setVerifyState(localDraft.verifyState);
         setDirty(true);
         setDraftSavedAt(localDraft.updatedAt || Date.now());

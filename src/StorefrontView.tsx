@@ -744,7 +744,7 @@ export function StorefrontView(props: Props) {
         © 2026 pharmasoft.pages ·{' '}
         {hi()
           ? 'जानकारी संबंधित फ़ार्मेसी द्वारा प्रदान की गई है'
-          : 'Data provided by the respective pharmacy'}
+          : 'Data provided by respective pharmacy'}
       </p>
     </footer>
     </Show>

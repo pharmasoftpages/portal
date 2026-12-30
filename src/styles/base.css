@@ -1596,6 +1596,10 @@ th {
     gap: 8px;
   }
 
+  .tpl-actions:has(.tpl-paid-actions) {
+    grid-template-columns: 1fr;
+  }
+
   .tpl-actions .btn {
     width: 100%;
     min-width: 0;
@@ -1604,5 +1608,11 @@ th {
     font-size: var(--fs-sm);
     white-space: nowrap;
     justify-content: center;
+  }
+
+  .tpl-actions .tpl-btn-icon {
+    width: 44px;
+    flex: 0 0 44px;
+    padding: 0;
   }
 }
