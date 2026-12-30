@@ -410,7 +410,7 @@
 }
 
 @media (max-width: 420px) {
-  .bc-shell { padding: 12px 10px 40px; }
+  .bc-shell { padding: 10px 10px 40px; }
   .bc-view-stock { padding-top: 0; }
   .bc-sticky-bar { margin: 0 -10px; padding: 10px 10px; }
   .bc-dl-row { grid-template-columns: 1fr; gap: 2px; }

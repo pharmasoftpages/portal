@@ -4,7 +4,7 @@
   min-height: 100%;
   background: radial-gradient(circle at 15% 15%, rgba(20, 184, 166, 0.28), transparent 45%),
     radial-gradient(circle at 85% 25%, rgba(99, 102, 241, 0.25), transparent 48%), #ecf6f9;
-  padding: 14px 12px 48px;
+  padding: 10px 12px 48px;
   box-sizing: border-box;
 }
 :root[data-theme='dark'] .gf-shell {

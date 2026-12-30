@@ -16,7 +16,7 @@
   width: 100%;
   max-width: 780px;
   margin: 0 auto;
-  padding: 16px 16px 56px;
+  padding: 12px 16px 56px;
   background: var(--ar-paper);
   color: var(--ar-ink);
   display: grid;
