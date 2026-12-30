@@ -223,13 +223,10 @@ export function LandingPage(props: Props) {
       <header class="lp-nav">
         <div class="lp-wrap lp-nav-inner">
           <a href="#top" class="lp-brand">
-            <span class="lp-mark" aria-hidden="true">
-              <BrandLogo size={22} />
-            </span>
             <span class="lp-brand-stack">
-              <span class="lp-brand-name">{t().brand}</span>
+              <span class="lp-brand-name">FSDA Pharmacy pages</span>
               <span class="lp-brand-sub">
-                {hi() ? '· pharmasoft.pages द्वारा' : '· by pharmasoft.pages'}
+                {hi() ? 'pharmasoft.pages द्वारा' : 'by pharmasoft.pages'}
               </span>
             </span>
           </a>
