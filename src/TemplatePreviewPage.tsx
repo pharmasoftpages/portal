@@ -4,12 +4,15 @@ import { type Lang } from './i18n';
 import { getStatusPermissions } from './registry';
 import { StorefrontView } from './StorefrontView';
 import { getTemplateById } from './templates';
+import { type StorefrontViewMode } from './templates/shared';
 import { type PharmacyInfo, type StockItem } from './types';
 
 interface Props {
   lang: Lang;
   tplId: string;
   search: string;
+  view?: StorefrontViewMode;
+  onNavigateView?: (view: StorefrontViewMode) => void;
   info: PharmacyInfo;
   stock: StockItem[];
   slug: string;
@@ -82,6 +85,8 @@ export function TemplatePreviewPage(props: Props) {
         filteredStock={filteredStock()}
         search={props.search}
         onSearch={props.onSearchChange}
+        view={props.view}
+        onNavigate={props.onNavigateView}
         perms={getStatusPermissions('active')}
         slug={props.slug}
         lang={props.lang}

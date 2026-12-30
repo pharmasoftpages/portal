@@ -24,7 +24,13 @@ import { DelistPage } from './DelistPage';
 import { buildDisputeHash, DisputePage, parseDisputeHash, type DisputeTarget } from './DisputePage';
 import { LandingPage } from './LandingPage';
 import { buildPolicyHash, parsePolicyHash, PolicyPage, type PolicyType } from './PolicyPage';
-import { parseOwnerHash, syncOwnerHash } from './router';
+import {
+  parseOwnerHash,
+  parsePublicStorefrontHash,
+  syncOwnerHash,
+  syncPublicStorefrontHash,
+  type StorefrontViewMode,
+} from './router';
 import { StorefrontView } from './StorefrontView';
 import { classifyStockStatus } from './templates/shared';
 import { TemplatePicker } from './TemplatePicker';
@@ -239,6 +245,9 @@ export default function App() {
     initialRoute?.device ?? 'desktop',
   );
   const [previewSearch, setPreviewSearch] = createSignal<string>(initialRoute?.q ?? '');
+  const [previewView, setPreviewView] = createSignal<StorefrontViewMode>(initialRoute?.view ?? 'home');
+  const initialPublicRoute = parsePublicStorefrontHash();
+  const [publicView, setPublicView] = createSignal<StorefrontViewMode>(initialPublicRoute.view);
   const [theme, setTheme] = createSignal<'light' | 'dark'>(getInitialTheme());
   const toggleTheme = () => {
     const next: 'light' | 'dark' = theme() === 'dark' ? 'light' : 'dark';
@@ -292,6 +301,7 @@ export default function App() {
 
   function openTemplatePreview(tplId: string) {
     setPreviewTplId(tplId);
+    setPreviewView('home');
     setShowTemplatePreview(true);
     setShowDashboard(true);
     setShowDispute(false);
@@ -320,7 +330,13 @@ export default function App() {
     setPreviewDevice(device);
     if (showTemplatePreview()) {
       syncOwnerHash(
-        { route: 'template-preview', tpl: previewTplId(), device, q: previewSearch() || undefined },
+        {
+          route: 'template-preview',
+          tpl: previewTplId(),
+          device,
+          view: previewView(),
+          q: previewSearch() || undefined,
+        },
         'replace',
       );
     }
@@ -330,17 +346,54 @@ export default function App() {
     setPreviewSearch(q);
     if (showTemplatePreview()) {
       syncOwnerHash(
-        { route: 'template-preview', tpl: previewTplId(), device: previewDevice(), q: q || undefined },
+        {
+          route: 'template-preview',
+          tpl: previewTplId(),
+          device: previewDevice(),
+          view: previewView(),
+          q: q || undefined,
+        },
         'replace',
       );
     }
+  }
+
+  function updatePreviewView(view: StorefrontViewMode) {
+    setPreviewView(view);
+    if (showTemplatePreview()) {
+      syncOwnerHash(
+        {
+          route: 'template-preview',
+          tpl: previewTplId(),
+          device: previewDevice(),
+          view,
+          q: previewSearch() || undefined,
+        },
+        'push',
+      );
+    }
+    window.scrollTo({ top: 0 });
+  }
+
+  function updatePublicView(view: StorefrontViewMode) {
+    setPublicView(view);
+    if (mode() === 'public') {
+      syncPublicStorefrontHash(view, view === 'stock' ? publicSearch() || undefined : undefined, 'push');
+    }
+    window.scrollTo({ top: 0 });
   }
 
   function stepPreviewTemplate(tpl: StoreTemplate) {
     setPreviewTplId(tpl.id);
     if (showTemplatePreview()) {
       syncOwnerHash(
-        { route: 'template-preview', tpl: tpl.id, device: previewDevice(), q: previewSearch() || undefined },
+        {
+          route: 'template-preview',
+          tpl: tpl.id,
+          device: previewDevice(),
+          view: previewView(),
+          q: previewSearch() || undefined,
+        },
         'replace',
       );
     }
@@ -707,6 +760,9 @@ export default function App() {
       const queryUser = new URLSearchParams(window.location.search).get('u');
       const targetUser = pathUser || queryUser;
       if (targetUser && REGISTRY_SHEET_ID) {
+        const pubRoute = parsePublicStorefrontHash();
+        setPublicView(pubRoute.view);
+        if (pubRoute.q) setPublicSearch(pubRoute.q);
         void loadPublicFromRoute(targetUser);
         return;
       }
@@ -717,6 +773,7 @@ export default function App() {
         setShowTemplatePreview(true);
         if (parsedRoute.tpl) setPreviewTplId(parsedRoute.tpl);
         if (parsedRoute.device) setPreviewDevice(parsedRoute.device);
+        setPreviewView(parsedRoute.view ?? 'home');
         setPreviewSearch(parsedRoute.q ?? '');
       } else if (parsedRoute && parsedRoute.route !== 'template-preview' && accessToken()) {
         setShowDashboard(true);
@@ -1681,6 +1738,8 @@ export default function App() {
           lang={lang()}
           tplId={previewTplId()}
           search={previewSearch()}
+          view={previewView()}
+          onNavigateView={updatePreviewView}
           info={info()}
           stock={stock()}
           slug={claimedUsername() || 'your-pharmacy'}
@@ -1825,7 +1884,14 @@ export default function App() {
                 stock={publicStock()}
                 filteredStock={filteredPublicStock()}
                 search={publicSearch()}
-                onSearch={setPublicSearch}
+                onSearch={(val) => {
+                  setPublicSearch(val);
+                  if (mode() === 'public' && publicView() === 'stock') {
+                    syncPublicStorefrontHash('stock', val || undefined, 'replace');
+                  }
+                }}
+                view={publicView()}
+                onNavigate={updatePublicView}
                 perms={publicPerms()}
                 slug={extractUsernameFromPath(window.location.pathname) || ''}
                 lang={lang()}

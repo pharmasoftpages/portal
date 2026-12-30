@@ -4,7 +4,7 @@ import { type Lang } from './i18n';
 import { maskValue, type StatusPermissions } from './registry';
 import { CounterIllustration, EmptyShelfArt, MedicalCrossCrest } from './StorefrontArt';
 import { getTemplateById, getTemplateCssVars, titleCaseText } from './templates';
-import { classifyStockStatus } from './templates/shared';
+import { classifyStockStatus, type StorefrontViewMode } from './templates/shared';
 import { buildGoogleMapsUrl, formatFullAddress, type PharmacyInfo, type StockItem } from './types';
 
 const ApothecaryReader = lazy(() => import('./templates/ApothecaryReader').then((m) => ({ default: m.ApothecaryReader })));
@@ -64,6 +64,8 @@ interface Props {
   onToggleLang?: () => void;
   onOpenPolicy?: (doc: 'privacy' | 'terms') => void;
   onDispute?: () => void;
+  view?: StorefrontViewMode;
+  onNavigate?: (view: StorefrontViewMode) => void;
 }
 
 function IconPhone() {
@@ -335,6 +337,12 @@ export function StorefrontView(props: Props) {
     </section>
   );
 
+  const currentView = (): StorefrontViewMode => props.view ?? 'home';
+  const handleNavigate = (v: StorefrontViewMode) => {
+    props.onNavigate?.(v);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
+  };
+
   const sharedTemplateProps = () => ({
     info: props.info,
     stock: props.stock,
@@ -346,6 +354,8 @@ export function StorefrontView(props: Props) {
     labels: props.labels,
     formatDate: props.formatDate,
     mapEmbedUrl: props.mapEmbedUrl,
+    view: currentView(),
+    onNavigate: handleNavigate,
   });
 
   return (
@@ -661,6 +671,7 @@ export function StorefrontView(props: Props) {
     </Switch>
     </Suspense>
 
+    <Show when={currentView() !== 'stock'}>
     <footer class="sf-micro-footer no-print">
       <div class="sf-micro-links">
         <button type="button" onClick={() => props.onOpenPolicy?.('privacy')}>
@@ -736,6 +747,7 @@ export function StorefrontView(props: Props) {
           : 'Data provided by the respective pharmacy'}
       </p>
     </footer>
+    </Show>
     </>
   );
 }

@@ -3,6 +3,14 @@ import { maskValue, type StatusPermissions } from '../registry';
 import { titleCaseText } from '../templates';
 import { buildGoogleMapsUrl, formatFullAddress, type PharmacyInfo, type StockItem } from '../types';
 
+export type StorefrontViewMode = 'home' | 'stock' | 'license';
+
+export const HOME_STOCK_PREVIEW_LIMIT = 5;
+
+export function getHomeStockSlice(stock: StockItem[], limit = HOME_STOCK_PREVIEW_LIMIT): StockItem[] {
+  return stock.slice(0, limit);
+}
+
 export interface StorefrontTemplateProps {
   info: PharmacyInfo;
   stock: StockItem[];
@@ -33,6 +41,8 @@ export interface StorefrontTemplateProps {
   };
   formatDate: (iso: string) => string;
   mapEmbedUrl: string;
+  view?: StorefrontViewMode;
+  onNavigate?: (view: StorefrontViewMode) => void;
 }
 
 export type StockStatusFilter = 'all' | 'in' | 'low' | 'out';

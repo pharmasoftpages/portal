@@ -21,10 +21,11 @@
   width: 100%;
   max-width: 1080px;
   margin: 0 auto;
-  padding: 14px 14px calc(24px + env(safe-area-inset-bottom, 0px));
+  padding: 14px 14px calc(96px + env(safe-area-inset-bottom, 0px));
   display: grid;
   gap: 16px;
   color: var(--bt-ink);
+  overflow-x: clip;
 }
 
 :root[data-theme='dark'] .bt-shell {
@@ -99,13 +100,16 @@
 .bt-btn {
   min-height: 44px;
   padding: 0 16px;
+  border: 0;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  font-family: inherit;
   font-size: var(--fs-sm);
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .bt-btn-primary {
@@ -189,6 +193,19 @@
   gap: 6px;
 }
 
+.bt-tile-btn {
+  width: 100%;
+  text-align: left;
+  color: var(--bt-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.bt-tile-btn:hover,
+.bt-tile-btn:focus-visible {
+  border-color: var(--bt-accent);
+}
+
 .bt-big-num {
   font-size: var(--fs-2xl);
   font-weight: 800;
@@ -219,6 +236,65 @@
   color: var(--bt-muted);
 }
 
+.bt-lic-grid-spacious {
+  gap: 14px 16px;
+}
+
+.bt-lic-cta-cell {
+  display: flex;
+  align-items: flex-end;
+}
+
+.bt-inline-link {
+  padding: 0;
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--bt-accent-dark);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.bt-inline-link:hover,
+.bt-inline-link:focus-visible {
+  text-decoration: underline;
+}
+
+.bt-pharm-lg {
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.bt-pharm-lg img,
+.bt-avatar-lg {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+}
+
+.bt-meta-label {
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--bt-muted);
+}
+
+.bt-meta-val {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--bt-ink);
+  overflow-wrap: anywhere;
+}
+
+.bt-addr-full {
+  margin-top: 4px;
+  margin-bottom: 10px;
+}
+
 .bt-tile-map {
   padding: 0;
   overflow: hidden;
@@ -239,13 +315,107 @@
 
 .bt-stock-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+}
+
+.bt-stock-head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .bt-stock-head h3 {
   margin: 0;
   font-size: var(--fs-lg);
+}
+
+.bt-view-all-btn {
+  justify-self: start;
+  border: 0;
+  cursor: pointer;
+}
+
+.bt-stock-view {
+  display: grid;
+  gap: 12px;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+.bt-sticky-head {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  margin: -14px -14px 0;
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+  background: var(--bt-bg);
+  background: color-mix(in srgb, var(--bt-bg) 94%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--bt-border);
+}
+
+.bt-route-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.bt-route-title {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.bt-route-title h2 {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bt-back-btn,
+.bt-route-link {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--bt-border);
+  background: var(--bt-surface);
+  color: var(--bt-ink);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.bt-stock-list-wrap {
+  display: grid;
+  gap: 12px;
+}
+
+.bt-license-view {
+  display: grid;
+  gap: 14px;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+.bt-tile-map-lg {
+  min-height: 220px;
+}
+
+.bt-tile-map-lg iframe {
+  height: 240px;
 }
 
 .bt-count-badge {
@@ -441,10 +611,11 @@
   bottom: 14px;
   transform: translateX(-50%);
   z-index: 40;
+  max-width: calc(100vw - 20px);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px;
+  gap: 4px;
+  padding: 5px;
   border-radius: 999px;
   background: rgba(22, 36, 29, 0.94);
   backdrop-filter: blur(12px);
@@ -453,18 +624,24 @@
 
 .bt-dock button,
 .bt-dock a {
-  min-height: 40px;
-  padding: 0 16px;
+  min-height: 38px;
+  padding: 0 12px;
   border-radius: 999px;
   border: 0;
   background: transparent;
   color: #f3f6f2;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   cursor: pointer;
+}
+
+.bt-dock button.active {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
 }
 
 .bt-dock .bt-dock-cta {
@@ -482,6 +659,16 @@
   .bt-shell {
     padding: 24px 20px 40px;
     gap: 20px;
+  }
+
+  .bt-sticky-head {
+    margin: -24px -20px 0;
+    padding: 16px 20px 12px;
+  }
+
+  .bt-stock-view,
+  .bt-license-view {
+    padding-bottom: 16px;
   }
 
   .bt-bento {

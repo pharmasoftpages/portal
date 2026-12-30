@@ -1,47 +1,25 @@
 import '../styles/templates/counter-kiosk.css';
 import { createMemo, createSignal, For, Show } from 'solid-js';
-import { type Lang } from '../i18n';
-import { maskValue, type StatusPermissions } from '../registry';
 import { EmptyShelfArt } from '../StorefrontArt';
 import { titleCaseText } from '../templates';
-import { buildGoogleMapsUrl, formatFullAddress, type PharmacyInfo, type StockItem } from '../types';
-import { classifyStockStatus } from './shared';
+import { type StockItem } from '../types';
+import {
+  classifyStockStatus,
+  getComplianceFields,
+  getHomeStockSlice,
+  type StockStatusFilter,
+  type StorefrontTemplateProps,
+  type StorefrontViewMode,
+} from './shared';
 
-interface Props {
-  info: PharmacyInfo;
-  stock: StockItem[];
-  search: string;
-  onSearch: (val: string) => void;
-  perms: StatusPermissions;
-  slug: string;
-  lang: Lang;
-  labels: {
-    unverified: string;
-    defaultPharmacy: string;
-    pharmacySuffix: (t: 'Hospital' | 'Retail') => string;
-    getDirections: string;
-    drugLicense: string;
-    pharmacist: string;
-    licensee: string;
-    licenseValidUpto: string;
-    openingHours: string;
-    updated: string;
-    stockTitle: string;
-    searchPlaceholder: string;
-    emptyCatalog: string;
-    colMedicine: string;
-    colPtr: string;
-    colPrice: string;
-    colAvailability: string;
-    noResults: string;
-  };
-  formatDate: (iso: string) => string;
-  mapEmbedUrl: string;
+function IconHome() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5" />
+    </svg>
+  );
 }
-
-type StatusFilter = 'all' | 'in' | 'low' | 'out';
-
-const classifyStatus = classifyStockStatus;
 
 function IconSearch() {
   return (
@@ -87,28 +65,43 @@ function IconShield() {
   );
 }
 
-export function CounterKiosk(props: Props) {
-  const [statusFilter, setStatusFilter] = createSignal<StatusFilter>('all');
+function IconArrowLeft() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+  );
+}
+
+function IconArrowRight() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  );
+}
+
+export function CounterKiosk(props: StorefrontTemplateProps) {
+  const [statusFilter, setStatusFilter] = createSignal<StockStatusFilter>('all');
   const [selectedItem, setSelectedItem] = createSignal<StockItem | null>(null);
-  const [showLicenceSheet, setShowLicenceSheet] = createSignal(false);
+
+  const view = (): StorefrontViewMode => props.view ?? 'home';
+  const nav = (v: StorefrontViewMode) => props.onNavigate?.(v);
 
   const hi = () => props.lang === 'hi';
   const name = () => titleCaseText(props.info.pharmacy_name) || props.labels.defaultPharmacy;
-  const pharmacist = () => titleCaseText(props.info.pharmacist_name);
-  const address = () => {
-    const raw = formatFullAddress(props.info);
-    return props.perms.maskSensitiveFields ? maskValue(raw) : titleCaseText(raw);
-  };
   const phone = () => props.info.store_phone.trim();
-  const mapsUrl = () => buildGoogleMapsUrl(props.info);
   const isHospital = () => props.info.pharmacy_type === 'Hospital';
+
+  const comp = createMemo(() => getComplianceFields(props));
+  const homeStock = createMemo(() => getHomeStockSlice(props.stock));
 
   const counts = createMemo(() => {
     let inCount = 0;
     let lowCount = 0;
     let outCount = 0;
     for (const item of props.stock) {
-      const c = classifyStatus(item.stock_status);
+      const c = classifyStockStatus(item.stock_status);
       if (c === 'in') inCount++;
       else if (c === 'low') lowCount++;
       else outCount++;
@@ -120,7 +113,7 @@ export function CounterKiosk(props: Props) {
     const q = props.search.trim().toLowerCase();
     const f = statusFilter();
     return props.stock.filter((item) => {
-      if (f !== 'all' && classifyStatus(item.stock_status) !== f) return false;
+      if (f !== 'all' && classifyStockStatus(item.stock_status) !== f) return false;
       if (!q) return true;
       return (
         item.brand_name.toLowerCase().includes(q) ||
@@ -130,193 +123,207 @@ export function CounterKiosk(props: Props) {
     });
   });
 
-  const licenceFields = () => {
-    const rows: { label: string; value: string }[] = [];
-    if (props.info.license_number.trim()) {
-      const lic = props.perms.maskSensitiveFields
-        ? maskValue(props.info.license_number)
-        : props.info.license_number;
-      const ft = !props.perms.maskSensitiveFields && props.info.license_form_type.trim()
-        ? ` · ${props.info.license_form_type}`
-        : '';
-      rows.push({ label: props.labels.drugLicense, value: `${lic}${ft}` });
-    }
-    if (pharmacist() || props.info.pharmacist_reg_no.trim()) {
-      const reg = props.info.pharmacist_reg_no.trim()
-        ? props.perms.maskSensitiveFields
-          ? maskValue(props.info.pharmacist_reg_no)
-          : props.info.pharmacist_reg_no
-        : '';
-      rows.push({
-        label: props.labels.pharmacist,
-        value: `${pharmacist()}${pharmacist() && reg ? ' · ' : ''}${reg}`,
-      });
-    }
-    if (props.info.licensee_name.trim()) {
-      rows.push({
-        label: props.labels.licensee,
-        value: props.perms.maskSensitiveFields
-          ? maskValue(props.info.licensee_name)
-          : titleCaseText(props.info.licensee_name),
-      });
-    }
-    if (!props.perms.maskSensitiveFields && props.info.license_valid_upto.trim()) {
-      rows.push({
-        label: props.labels.licenseValidUpto,
-        value: props.formatDate(props.info.license_valid_upto),
-      });
-    }
-    if (!props.perms.maskSensitiveFields && props.info.pharmacist_valid_upto.trim()) {
-      rows.push({
-        label: hi() ? 'फ़ार्मासिस्ट वैधता' : 'Pharmacist Valid Upto',
-        value: props.formatDate(props.info.pharmacist_valid_upto),
-      });
-    }
-    if (props.info.store_hours.trim()) {
-      rows.push({ label: props.labels.openingHours, value: props.info.store_hours });
-    }
-    if (props.info.last_updated.trim()) {
-      rows.push({ label: props.labels.updated, value: props.formatDate(props.info.last_updated) });
-    }
-    return rows;
+  const complianceRows = createMemo(() => {
+    const c = comp();
+    return [
+      { label: props.labels.drugLicense, value: c.licNo || '—' },
+      { label: hi() ? 'फ़ॉर्म प्रकार' : 'Form Type', value: c.licForm || '—' },
+      { label: props.labels.licensee, value: c.licensee || '—' },
+      { label: props.labels.licenseValidUpto, value: c.licValid || '—' },
+      { label: props.labels.openingHours, value: c.hours || '—' },
+      { label: props.labels.pharmacist, value: c.pharmacist || '—' },
+      { label: hi() ? 'UPPC पंजीयन सं.' : 'UPPC Reg No', value: c.pharmReg || '—' },
+      { label: hi() ? 'फ़ार्मासिस्ट वैधता' : 'Pharmacist Valid Upto', value: c.pharmValid || '—' },
+      { label: props.labels.updated, value: c.updated || '—' },
+    ];
+  });
+
+  const MedCard = (cardProps: { item: StockItem }) => {
+    const statusKind = () => classifyStockStatus(cardProps.item.stock_status);
+    return (
+      <button
+        type="button"
+        class="ck-med-card"
+        onClick={() => setSelectedItem(cardProps.item)}
+      >
+        <div class="ck-med-main">
+          <strong>{cardProps.item.brand_name}</strong>
+          <Show when={cardProps.item.generic_name.trim()}>
+            <span class="ck-med-salt">{cardProps.item.generic_name}</span>
+          </Show>
+          <Show when={cardProps.item.manufacturer_name.trim()}>
+            <small class="ck-med-mfg">{cardProps.item.manufacturer_name}</small>
+          </Show>
+        </div>
+        <div class="ck-med-side">
+          <span class="ck-med-price">₹{cardProps.item.ptc.toFixed(2)}</span>
+          <Show when={isHospital()}>
+            <span class="ck-med-ptr">PTR ₹{cardProps.item.ptr.toFixed(2)}</span>
+          </Show>
+          <span class={`ck-badge ${statusKind()}`}>{cardProps.item.stock_status}</span>
+        </div>
+      </button>
+    );
   };
 
-  const LicencePanel = () => (
-    <div class="ck-licence-panel">
-      <div class="ck-lic-head">
-        <span class="pill pill-unverified">{props.labels.unverified}</span>
-        <span class="ck-slug">pharmasoft.pages.dev/{props.slug}</span>
-      </div>
-
-      <Show when={props.info.pharmacist_photo_url}>
-        <div class="ck-pharm-card">
-          <img
-            class={props.perms.blurPhoto ? 'blurred' : ''}
-            src={props.info.pharmacist_photo_url}
-            alt={pharmacist() || props.labels.pharmacist}
-          />
-          <div>
-            <span class="ck-label">{props.labels.pharmacist}</span>
-            <strong>{pharmacist() || '—'}</strong>
-            <Show when={props.info.pharmacist_reg_no.trim()}>
-              <small>
-                {props.perms.maskSensitiveFields
-                  ? maskValue(props.info.pharmacist_reg_no)
-                  : props.info.pharmacist_reg_no}
-              </small>
-            </Show>
-          </div>
-        </div>
-      </Show>
-
-      <div class="ck-meta-list">
-        <For each={licenceFields()}>
-          {(row) => (
-            <div class="ck-meta-row">
-              <span>{row.label}</span>
-              <strong>{row.value}</strong>
-            </div>
-          )}
-        </For>
-      </div>
-
-      <Show when={address()}>
-        <div class="ck-addr-box">
-          <span>{hi() ? 'पता' : 'ADDRESS'}</span>
-          <strong>{address()}</strong>
-        </div>
-      </Show>
-
-      <Show when={props.mapEmbedUrl}>
-        <div class="ck-map-wrap">
-          <iframe
-            src={props.mapEmbedUrl}
-            title={name()}
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-          />
-        </div>
-      </Show>
-
-      <Show when={!props.perms.maskSensitiveFields && (phone() || mapsUrl())}>
-        <div class="ck-panel-actions">
-          <Show when={phone()}>
-            <a class="ck-btn ck-btn-primary" href={`tel:${phone().replace(/\s+/g, '')}`}>
-              <IconPhone />
-              <span>{phone()}</span>
-            </a>
-          </Show>
-          <Show when={mapsUrl()}>
-            <a class="ck-btn ck-btn-outline" href={mapsUrl()} target="_blank" rel="noopener noreferrer">
-              <IconPin />
-              <span>{props.labels.getDirections}</span>
-            </a>
-          </Show>
-        </div>
-      </Show>
-    </div>
-  );
-
   return (
-    <div class="ck-root">
-      {/* Compact mobile-first store header */}
-      <header class="ck-hero">
-        <div class="ck-hero-top">
-          <Show when={props.info.pharmacist_photo_url}>
-            <img
-              class={`ck-avatar ${props.perms.blurPhoto ? 'blurred' : ''}`}
-              src={props.info.pharmacist_photo_url}
-              alt={pharmacist() || props.labels.pharmacist}
-            />
-          </Show>
-          <div class="ck-hero-id">
-            <div class="ck-type-row">
-              <span class="ck-type">{props.labels.pharmacySuffix(props.info.pharmacy_type)}</span>
-              <span class="pill pill-unverified">{props.labels.unverified}</span>
-            </div>
-            <h2>{name()}</h2>
-            <Show when={props.info.store_hours.trim()}>
-              <div class="ck-hours">
-                <span class="ck-dot" aria-hidden="true" />
-                <span>{props.info.store_hours}</span>
+    <div class={`ck-root ck-mode-${view()}`}>
+      {/* ==================== HOME VIEW ==================== */}
+      <Show when={view() === 'home'}>
+        <header class="ck-hero">
+          <div class="ck-hero-top">
+            <Show when={comp().pharmPhoto}>
+              <img
+                class={`ck-avatar ${props.perms.blurPhoto ? 'blurred' : ''}`}
+                src={comp().pharmPhoto}
+                alt={comp().pharmacist || props.labels.pharmacist}
+              />
+            </Show>
+            <div class="ck-hero-id">
+              <div class="ck-type-row">
+                <span class="ck-type">{props.labels.pharmacySuffix(props.info.pharmacy_type)}</span>
+                <span class="pill pill-unverified">{props.labels.unverified}</span>
               </div>
+              <h2>{name()}</h2>
+              <Show when={comp().hours}>
+                <div class="ck-hours">
+                  <span class="ck-dot" aria-hidden="true" />
+                  <span>{comp().hours}</span>
+                </div>
+              </Show>
+            </div>
+          </div>
+
+          <Show when={comp().address}>
+            <p class="ck-hero-addr">{comp().address}</p>
+          </Show>
+
+          <div class="ck-quick-row">
+            <Show when={!props.perms.maskSensitiveFields && phone()}>
+              <a class="ck-pill-cta primary" href={`tel:${phone().replace(/\s+/g, '')}`}>
+                <IconPhone />
+                <span>{hi() ? 'कॉल करें' : 'Call Store'}</span>
+              </a>
+            </Show>
+            <button type="button" class="ck-pill-cta" onClick={() => nav('stock')}>
+              <IconSearch />
+              <span>{hi() ? 'पूरा स्टॉक' : 'Full Stock'}</span>
+            </button>
+            <button type="button" class="ck-pill-cta" onClick={() => nav('license')}>
+              <IconShield />
+              <span>{hi() ? 'लाइसेंस' : 'Licence'}</span>
+            </button>
+            <Show when={!props.perms.maskSensitiveFields && comp().mapsUrl}>
+              <a class="ck-pill-cta" href={comp().mapsUrl} target="_blank" rel="noopener noreferrer">
+                <IconPin />
+                <span>{props.labels.getDirections}</span>
+              </a>
             </Show>
           </div>
+        </header>
+
+        <div class="ck-layout ck-home-layout">
+          <section class="ck-home-stock" aria-label={props.labels.stockTitle}>
+            <div class="ck-section-head">
+              <div>
+                <h3>{hi() ? 'स्टॉक झलक' : 'Stock Preview'}</h3>
+                <span class="ck-section-sub">
+                  {hi()
+                    ? `${props.stock.length} में से ${homeStock().length} दवाएं`
+                    : `Showing ${homeStock().length} of ${props.stock.length} items`}
+                </span>
+              </div>
+              <button type="button" class="ck-link-btn" onClick={() => nav('stock')}>
+                <span>{hi() ? 'सभी देखें' : 'See all'}</span>
+                <IconArrowRight />
+              </button>
+            </div>
+
+            <Show
+              when={homeStock().length > 0}
+              fallback={
+                <div class="ck-empty">
+                  <EmptyShelfArt />
+                  <strong>{props.labels.emptyCatalog}</strong>
+                  <span>
+                    {hi()
+                      ? 'दवा की उपलब्धता जानने के लिए कॉल करें।'
+                      : 'Tap Call Store to confirm medicine availability directly.'}
+                  </span>
+                </div>
+              }
+            >
+              <div class="ck-card-list">
+                <For each={homeStock()}>
+                  {(item) => <MedCard item={item} />}
+                </For>
+              </div>
+
+              <button type="button" class="ck-btn ck-btn-primary ck-btn-full ck-view-all-btn" onClick={() => nav('stock')}>
+                <IconSearch />
+                <span>
+                  {hi()
+                    ? `पूरा स्टॉक देखें (${props.stock.length})`
+                    : `View all stock (${props.stock.length})`}
+                </span>
+              </button>
+            </Show>
+          </section>
+
+          <aside class="ck-sidebar">
+            <div class="ck-licence-panel">
+              <div class="ck-lic-head">
+                <span class="pill pill-unverified">{props.labels.unverified}</span>
+                <span class="ck-slug">/{props.slug}</span>
+              </div>
+
+              <div class="ck-meta-list">
+                <div class="ck-meta-row">
+                  <span>{props.labels.drugLicense}</span>
+                  <strong>{comp().licNo}</strong>
+                </div>
+                <Show when={comp().pharmacist}>
+                  <div class="ck-meta-row">
+                    <span>{props.labels.pharmacist}</span>
+                    <strong>{comp().pharmacist}</strong>
+                  </div>
+                </Show>
+                <Show when={comp().hours}>
+                  <div class="ck-meta-row">
+                    <span>{props.labels.openingHours}</span>
+                    <strong>{comp().hours}</strong>
+                  </div>
+                </Show>
+              </div>
+
+              <button type="button" class="ck-btn ck-btn-outline ck-btn-full" onClick={() => nav('license')}>
+                <IconShield />
+                <span>{hi() ? 'पूरा लाइसेंस और मैप देखें' : 'View Full Licence & Map'}</span>
+              </button>
+            </div>
+          </aside>
         </div>
+      </Show>
 
-        <Show when={address()}>
-          <p class="ck-hero-addr">{address()}</p>
-        </Show>
-
-        <div class="ck-quick-row">
-          <Show when={!props.perms.maskSensitiveFields && phone()}>
-            <a class="ck-pill-cta primary" href={`tel:${phone().replace(/\s+/g, '')}`}>
-              <IconPhone />
-              <span>{hi() ? 'कॉल करें' : 'Call Store'}</span>
-            </a>
-          </Show>
-          <Show when={!props.perms.maskSensitiveFields && mapsUrl()}>
-            <a class="ck-pill-cta" href={mapsUrl()} target="_blank" rel="noopener noreferrer">
-              <IconPin />
-              <span>{props.labels.getDirections}</span>
-            </a>
-          </Show>
-          <button
-            type="button"
-            class="ck-pill-cta ck-only-mobile"
-            onClick={() => setShowLicenceSheet(true)}
-          >
-            <IconShield />
-            <span>{hi() ? 'लाइसेंस' : 'Licence'}</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Main 2-column desktop layout / single-column mobile kiosk */}
-      <div class="ck-layout">
-        <main id="ck-stock" class="ck-main">
-          {/* Sticky frosted search + horizontal snap-scroll filter chips */}
+      {/* ==================== STOCK VIEW ==================== */}
+      <Show when={view() === 'stock'}>
+        <section class="ck-stock-view" aria-label={props.labels.stockTitle}>
           <div class="ck-sticky-bar">
+            <div class="ck-sticky-nav">
+              <button type="button" class="ck-nav-pill" onClick={() => nav('home')}>
+                <IconArrowLeft />
+                <span>{hi() ? 'होम' : 'Home'}</span>
+              </button>
+              <div class="ck-sticky-title">
+                <strong>{props.labels.stockTitle}</strong>
+                <span>{visibleStock().length}/{counts().all}</span>
+              </div>
+              <button type="button" class="ck-nav-pill" onClick={() => nav('license')}>
+                <IconShield />
+                <span>{hi() ? 'लाइसेंस' : 'Licence'}</span>
+              </button>
+            </div>
+
             <div class="ck-search-box">
               <IconSearch />
               <input
@@ -338,7 +345,7 @@ export function CounterKiosk(props: Props) {
               </Show>
             </div>
 
-            <div class="ck-chips-scroller" role="tablist" aria-label={hi() ? 'स्टॉक फ़िल्टर' : 'Stock filter'}>
+            <div class="ck-chips-row" role="tablist" aria-label={hi() ? 'स्टॉक फ़िल्टर' : 'Stock filter'}>
               <button
                 type="button"
                 role="tab"
@@ -355,7 +362,7 @@ export function CounterKiosk(props: Props) {
                 class={statusFilter() === 'in' ? 'ck-chip active' : 'ck-chip'}
                 onClick={() => setStatusFilter('in')}
               >
-                {hi() ? 'उपलब्ध' : 'In Stock'} ({counts().in})
+                {hi() ? 'उपलब्ध' : 'In'} ({counts().in})
               </button>
               <button
                 type="button"
@@ -364,7 +371,7 @@ export function CounterKiosk(props: Props) {
                 class={statusFilter() === 'low' ? 'ck-chip active' : 'ck-chip'}
                 onClick={() => setStatusFilter('low')}
               >
-                {hi() ? 'कम स्टॉक' : 'Low'} ({counts().low})
+                {hi() ? 'कम' : 'Low'} ({counts().low})
               </button>
               <button
                 type="button"
@@ -373,7 +380,7 @@ export function CounterKiosk(props: Props) {
                 class={statusFilter() === 'out' ? 'ck-chip active' : 'ck-chip'}
                 onClick={() => setStatusFilter('out')}
               >
-                {hi() ? 'उपलब्ध नहीं' : 'Out'} ({counts().out})
+                {hi() ? 'समाप्त' : 'Out'} ({counts().out})
               </button>
             </div>
           </div>
@@ -386,42 +393,15 @@ export function CounterKiosk(props: Props) {
                 <strong>{props.labels.emptyCatalog}</strong>
                 <span>
                   {hi()
-                    ? 'दवा की उपलब्धता जानने के लिए ऊपर दिए बटन से कॉल करें।'
-                    : 'Tap Call Store above to confirm medicine availability directly.'}
+                    ? 'दवा की उपलब्धता जानने के लिए कॉल करें।'
+                    : 'Tap Call Store to confirm medicine availability directly.'}
                 </span>
               </div>
             }
           >
-            {/* Mobile-first stacked card list (zero sideways scroll!) */}
             <div class="ck-card-list">
               <For each={visibleStock()}>
-                {(item) => {
-                  const statusKind = () => classifyStatus(item.stock_status);
-                  return (
-                    <button
-                      type="button"
-                      class="ck-med-card"
-                      onClick={() => setSelectedItem(item)}
-                    >
-                      <div class="ck-med-main">
-                        <strong>{item.brand_name}</strong>
-                        <Show when={item.generic_name.trim()}>
-                          <span class="ck-med-salt">{item.generic_name}</span>
-                        </Show>
-                        <Show when={item.manufacturer_name.trim()}>
-                          <small class="ck-med-mfg">{item.manufacturer_name}</small>
-                        </Show>
-                      </div>
-                      <div class="ck-med-side">
-                        <span class="ck-med-price">₹{item.ptc.toFixed(2)}</span>
-                        <Show when={isHospital()}>
-                          <span class="ck-med-ptr">PTR ₹{item.ptr.toFixed(2)}</span>
-                        </Show>
-                        <span class={`ck-badge ${statusKind()}`}>{item.stock_status}</span>
-                      </div>
-                    </button>
-                  );
-                }}
+                {(item) => <MedCard item={item} />}
               </For>
             </div>
 
@@ -431,44 +411,139 @@ export function CounterKiosk(props: Props) {
               </div>
             </Show>
           </Show>
-        </main>
+        </section>
+      </Show>
 
-        {/* Desktop sticky compliance & map sidebar */}
-        <aside class="ck-sidebar">
-          <LicencePanel />
-        </aside>
-      </div>
+      {/* ==================== LICENSE VIEW ==================== */}
+      <Show when={view() === 'license'}>
+        <section class="ck-license-view" aria-label={hi() ? 'लाइसेंस और अनुपालन' : 'Licence & Compliance'}>
+          <div class="ck-subpage-bar">
+            <button type="button" class="ck-nav-pill" onClick={() => nav('home')}>
+              <IconArrowLeft />
+              <span>{hi() ? 'होम' : 'Home'}</span>
+            </button>
+            <h2 class="ck-subpage-title">{hi() ? 'लाइसेंस और अनुपालन' : 'Licence & Compliance'}</h2>
+            <button type="button" class="ck-nav-pill" onClick={() => nav('stock')}>
+              <IconSearch />
+              <span>{hi() ? 'स्टॉक' : 'Stock'}</span>
+            </button>
+          </div>
+
+          <div class="ck-licence-panel ck-license-full">
+            <div class="ck-lic-head">
+              <span class="pill pill-unverified">{props.labels.unverified}</span>
+              <span class="ck-slug">pharmasoft.pages.dev/{props.slug}</span>
+            </div>
+
+            <div class="ck-pharm-card">
+              <Show when={comp().pharmPhoto}>
+                <img
+                  class={props.perms.blurPhoto ? 'blurred' : ''}
+                  src={comp().pharmPhoto}
+                  alt={comp().pharmacist || props.labels.pharmacist}
+                />
+              </Show>
+              <div>
+                <span class="ck-label">{props.labels.pharmacist}</span>
+                <strong>{comp().pharmacist || '—'}</strong>
+                <Show when={comp().pharmReg}>
+                  <small>{hi() ? 'UPPC सं.' : 'UPPC Reg'}: {comp().pharmReg}</small>
+                </Show>
+                <Show when={comp().pharmValid}>
+                  <small>{hi() ? 'वैधता' : 'Valid Upto'}: {comp().pharmValid}</small>
+                </Show>
+              </div>
+            </div>
+
+            <div class="ck-meta-list ck-meta-grid">
+              <For each={complianceRows()}>
+                {(row) => (
+                  <div class="ck-meta-row">
+                    <span>{row.label}</span>
+                    <strong>{row.value}</strong>
+                  </div>
+                )}
+              </For>
+            </div>
+
+            <Show when={comp().address}>
+              <div class="ck-addr-box">
+                <span>{hi() ? 'पूरा पता' : 'FULL ADDRESS'}</span>
+                <strong>{comp().address}</strong>
+              </div>
+            </Show>
+
+            <Show when={props.mapEmbedUrl}>
+              <div class="ck-map-wrap ck-map-tall">
+                <iframe
+                  src={props.mapEmbedUrl}
+                  title={name()}
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                />
+              </div>
+            </Show>
+
+            <Show when={!props.perms.maskSensitiveFields && (phone() || comp().mapsUrl)}>
+              <div class="ck-panel-actions ck-panel-actions-row">
+                <Show when={phone()}>
+                  <a class="ck-btn ck-btn-primary" href={`tel:${phone().replace(/\s+/g, '')}`}>
+                    <IconPhone />
+                    <span>{phone()}</span>
+                  </a>
+                </Show>
+                <Show when={comp().mapsUrl}>
+                  <a class="ck-btn ck-btn-outline" href={comp().mapsUrl} target="_blank" rel="noopener noreferrer">
+                    <IconPin />
+                    <span>{props.labels.getDirections}</span>
+                  </a>
+                </Show>
+              </div>
+            </Show>
+          </div>
+        </section>
+      </Show>
 
       {/* Thumb-zone fixed mobile bottom dock */}
       <nav class="ck-dock no-print" aria-label={hi() ? 'त्वरित नेविगेशन' : 'Quick navigation'}>
         <button
           type="button"
-          class="ck-dock-btn"
-          onClick={() => {
-            document.getElementById('ck-stock')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            window.setTimeout(() => {
-              document.querySelector<HTMLInputElement>('.ck-search-input')?.focus({ preventScroll: true });
-            }, 180);
-          }}
+          class={view() === 'home' ? 'ck-dock-btn active' : 'ck-dock-btn'}
+          aria-current={view() === 'home' ? 'page' : undefined}
+          onClick={() => nav('home')}
+        >
+          <IconHome />
+          <span>{hi() ? 'होम' : 'Home'}</span>
+        </button>
+        <button
+          type="button"
+          class={view() === 'stock' ? 'ck-dock-btn active' : 'ck-dock-btn'}
+          aria-current={view() === 'stock' ? 'page' : undefined}
+          onClick={() => nav('stock')}
         >
           <IconSearch />
           <span>{hi() ? 'स्टॉक' : 'Stock'}</span>
         </button>
         <button
           type="button"
-          class="ck-dock-btn"
-          onClick={() => setShowLicenceSheet(true)}
+          class={view() === 'license' ? 'ck-dock-btn active' : 'ck-dock-btn'}
+          aria-current={view() === 'license' ? 'page' : undefined}
+          onClick={() => nav('license')}
         >
           <IconShield />
           <span>{hi() ? 'लाइसेंस' : 'Licence'}</span>
         </button>
-        <Show when={!props.perms.maskSensitiveFields && mapsUrl()}>
-          <a href={mapsUrl()} target="_blank" rel="noopener noreferrer" class="ck-dock-btn">
-            <IconPin />
-            <span>{hi() ? 'मैप' : 'Map'}</span>
-          </a>
-        </Show>
-        <Show when={!props.perms.maskSensitiveFields && phone()}>
+        <Show
+          when={!props.perms.maskSensitiveFields && phone()}
+          fallback={
+            <Show when={!props.perms.maskSensitiveFields && comp().mapsUrl}>
+              <a href={comp().mapsUrl} target="_blank" rel="noopener noreferrer" class="ck-dock-btn">
+                <IconPin />
+                <span>{hi() ? 'मैप' : 'Map'}</span>
+              </a>
+            </Show>
+          }
+        >
           <a href={`tel:${phone().replace(/\s+/g, '')}`} class="ck-dock-btn primary">
             <IconPhone />
             <span>{hi() ? 'कॉल' : 'Call'}</span>
@@ -519,7 +594,7 @@ export function CounterKiosk(props: Props) {
                 <div>
                   <span>{props.labels.colAvailability}</span>
                   <strong>
-                    <span class={`ck-badge ${classifyStatus(item().stock_status)}`}>
+                    <span class={`ck-badge ${classifyStockStatus(item().stock_status)}`}>
                       {item().stock_status}
                     </span>
                   </strong>
@@ -541,33 +616,6 @@ export function CounterKiosk(props: Props) {
             </div>
           </div>
         )}
-      </Show>
-
-      {/* Mobile slide-up Licence & Inspector Sheet */}
-      <Show when={showLicenceSheet()}>
-        <div class="ck-sheet-backdrop" onClick={() => setShowLicenceSheet(false)}>
-          <div
-            class="ck-sheet ck-sheet-tall"
-            role="dialog"
-            aria-modal="true"
-            aria-label={hi() ? 'लाइसेंस और फ़ार्मासिस्ट विवरण' : 'Licence & Pharmacist Details'}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div class="ck-sheet-handle" aria-hidden="true" />
-            <div class="ck-sheet-head">
-              <h3>{hi() ? 'लाइसेंस और फ़ार्मासिस्ट' : 'Licence & Pharmacist'}</h3>
-              <button
-                type="button"
-                class="ck-sheet-close"
-                aria-label={hi() ? 'बंद करें' : 'Close'}
-                onClick={() => setShowLicenceSheet(false)}
-              >
-                <IconClose />
-              </button>
-            </div>
-            <LicencePanel />
-          </div>
-        </div>
       </Show>
     </div>
   );

@@ -1402,117 +1402,24 @@
   border-radius: 999px;
 }
 
-/* Sticky search bars / stock table headers across all 20 templates */
-.sf-stock-head,
-.ck-sticky-bar,
-.bt-search-wrap,
-.cl-search-wrap,
-.pt-search-wrap,
-.si-search-wrap,
-.ms-sticky,
-.ml-bar,
-.cd-search-row {
+/* Dedicated route helpers (used inside view === 'stock' / 'home' / 'license') */
+.sf-stock-page-sticky {
   position: sticky;
   top: 0;
   z-index: 25;
   padding-top: 8px;
   padding-bottom: 8px;
-  background: color-mix(in srgb, var(--bg, #f6f9f8) 92%, transparent);
+  background: color-mix(in srgb, var(--bg, #f6f9f8) 94%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-:root[data-theme='dark'] .sf-stock-head,
-:root[data-theme='dark'] .ck-sticky-bar,
-:root[data-theme='dark'] .bt-search-wrap,
-:root[data-theme='dark'] .cl-search-wrap,
-:root[data-theme='dark'] .pt-search-wrap,
-:root[data-theme='dark'] .si-search-wrap,
-:root[data-theme='dark'] .ms-sticky,
-:root[data-theme='dark'] .ml-bar,
-:root[data-theme='dark'] .cd-search-row {
-  background: color-mix(in srgb, var(--bg, #0d1316) 92%, transparent);
+:root[data-theme='dark'] .sf-stock-page-sticky {
+  background: color-mix(in srgb, var(--bg, #0d1316) 94%, transparent);
 }
 
-/* Native underline / card-matched sticky inputs keep their own template surface */
-.ar-search-wrap,
-.wd-catalog .wd-search,
-.ts-items .ts-search,
-.sd-pane .sd-search,
-.bc-shell .bc-search,
-.sc-shell .sc-search,
-.gf-inner .gf-search,
-.hw-shell .hw-search,
-.mc-shell .mc-search,
-.od-shell .od-search,
-.bm-shell .bm-search {
-  position: sticky;
-  top: 0;
-  z-index: 25;
-}
-
-/* Bounded scrollable stock list viewport across all 20 templates
- * (keeps search/header in view and lets users reach header & footer effortlessly even with 250+ SKUs) */
-.sf-table-scroll,
-.ck-card-list,
-.bt-grid,
-.cl-mobile-list,
-.cl-table-wrap,
-.ar-list,
-.pt-timeline,
-.wd-rows,
-.si-index-layout,
-.ms-grid,
-.ts-slip-list,
-.sd-cards,
-.ns-list:not(:has(.tpl-map-frame)),
-.ml-board:not(:has(.tpl-map-frame)),
-.bc-grid:not(:has(.tpl-map-frame)),
-.cd-list:not(:has(.tpl-map-frame)),
-.sc-list:not(:has(.tpl-map-frame)),
-.gf-list:not(:has(.tpl-map-frame)),
-.hw-cards:not(:has(.tpl-map-frame)),
-.mc-index:not(:has(.tpl-map-frame)),
-.od-list:not(:has(.tpl-map-frame)),
-.bm-table:not(:has(.tpl-map-frame)) {
-  max-height: calc(100dvh - 180px);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  align-content: start;
-}
-
-@media (min-width: 900px) {
-  .sf-table-scroll,
-  .ck-card-list,
-  .bt-grid,
-  .cl-mobile-list,
-  .cl-table-wrap,
-  .ar-list,
-  .pt-timeline,
-  .wd-rows,
-  .si-index-layout,
-  .ms-grid,
-  .ts-slip-list,
-  .sd-cards,
-  .ns-list:not(:has(.tpl-map-frame)),
-  .ml-board:not(:has(.tpl-map-frame)),
-  .bc-grid:not(:has(.tpl-map-frame)),
-  .cd-list:not(:has(.tpl-map-frame)),
-  .sc-list:not(:has(.tpl-map-frame)),
-  .gf-list:not(:has(.tpl-map-frame)),
-  .hw-cards:not(:has(.tpl-map-frame)),
-  .mc-index:not(:has(.tpl-map-frame)),
-  .od-list:not(:has(.tpl-map-frame)),
-  .bm-table:not(:has(.tpl-map-frame)) {
-    max-height: calc(100dvh - 120px);
-  }
-}
-
-.sf-table thead th,
-.cl-table thead th {
-  position: sticky;
-  top: 0;
-  z-index: 5;
+.sf-dock-safe {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
 
 .sf-micro-copy {

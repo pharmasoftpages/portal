@@ -1,6 +1,6 @@
 /* ============================================================================
  * FLAGSHIP #4: APOTHECARY READER (slate-minimal)
- * Siiimple Minimal + Editorial serif typography + accessible accordion
+ * Siiimple Minimal + Editorial serif typography + dedicated SPA views
  * ============================================================================ */
 .ar-shell {
   --ar-paper: #faf8f5;
@@ -12,14 +12,20 @@
   --ar-low: #92400e;
   --ar-out: #991b1b;
 
+  box-sizing: border-box;
   width: 100%;
   max-width: 780px;
   margin: 0 auto;
-  padding: 20px 18px 56px;
+  padding: 16px 16px 56px;
   background: var(--ar-paper);
   color: var(--ar-ink);
   display: grid;
   gap: 24px;
+}
+
+.ar-shell-stock {
+  padding-top: 0;
+  gap: 12px;
 }
 
 :root[data-theme='dark'] .ar-shell {
@@ -33,6 +39,60 @@
   --ar-out: #fca5a5;
 }
 
+/* Navigation Tabs */
+.ar-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  border-bottom: 1px solid var(--ar-line);
+  padding-bottom: 2px;
+}
+
+.ar-nav-btn {
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ar-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: -3px;
+}
+
+.ar-nav-btn:hover {
+  color: var(--ar-ink);
+}
+
+.ar-nav-btn.is-active {
+  color: var(--ar-ink);
+  border-bottom-color: var(--ar-ink);
+}
+
+.ar-nav-inline-btn,
+.ar-back-btn {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--ar-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ar-ink);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ar-back-btn:hover,
+.ar-nav-inline-btn:hover {
+  border-color: var(--ar-ink);
+}
+
+/* Editorial Header */
 .ar-header {
   display: grid;
   gap: 10px;
@@ -56,6 +116,7 @@
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 
 .ar-address {
@@ -63,13 +124,20 @@
   font-size: var(--fs-md);
   line-height: 1.5;
   color: var(--ar-muted);
+  overflow-wrap: anywhere;
 }
 
 .ar-action-links {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
   margin-top: 6px;
+}
+
+.ar-icon-arrow {
+  margin-left: 6px;
+  flex-shrink: 0;
 }
 
 .ar-link-primary,
@@ -96,81 +164,134 @@
   text-decoration-thickness: 1.5px;
 }
 
-.ar-accordion {
-  border-top: 1px solid var(--ar-line);
+/* Home Summary Block */
+.ar-summary {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 18px;
   border-bottom: 1px solid var(--ar-line);
 }
 
-.ar-acc-trigger {
-  width: 100%;
-  min-height: 58px;
-  padding: 12px 0;
-  border: 0;
-  background: transparent;
-  color: var(--ar-ink);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.ar-summary-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
   gap: 12px;
-  text-align: left;
-  cursor: pointer;
 }
 
-.ar-acc-trigger strong {
-  display: block;
-  font-size: var(--fs-md);
-}
-
-.ar-acc-trigger span {
-  display: block;
+.ar-summary-grid dt {
   font-size: var(--fs-xs);
   color: var(--ar-muted);
 }
 
-.ar-acc-icon {
-  font-size: var(--fs-xl);
-  line-height: 1;
-  color: var(--ar-ink);
-  flex-shrink: 0;
+.ar-summary-grid dd {
+  margin: 2px 0 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.ar-acc-body {
-  padding: 12px 0 18px;
+.ar-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.ar-text-btn {
+  justify-self: start;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ar-ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ar-view-all-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1.5px solid var(--ar-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ar-ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ar-view-all-btn:hover {
+  background: var(--ar-accent);
+  color: var(--ar-paper);
+}
+
+/* Compliance Sections (License View) */
+.ar-compliance-section {
   display: grid;
-  gap: 16px;
-  border-top: 1px dashed var(--ar-line);
+  gap: 14px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--ar-line);
+}
+
+.ar-section-title {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: var(--fs-lg);
 }
 
 .ar-pharm-row {
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
 }
 
 .ar-pharm-row img {
-  width: 58px;
-  height: 58px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--ar-line);
 }
 
-.ar-pharm-row small,
-.ar-pharm-row span {
-  display: block;
+.ar-pharm-row img.blurred {
+  filter: blur(8px);
+}
+
+.ar-pharm-meta {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.ar-pharm-meta span {
   font-size: var(--fs-xs);
   color: var(--ar-muted);
+  overflow-wrap: anywhere;
 }
 
-.ar-pharm-row strong {
-  display: block;
+.ar-pharm-meta strong {
   font-size: var(--fs-md);
+  overflow-wrap: anywhere;
 }
 
 .ar-dl {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 14px 16px;
+}
+
+.ar-dl-wide {
+  grid-column: 1 / -1;
 }
 
 .ar-dl dt {
@@ -187,14 +308,60 @@
 
 .ar-map iframe {
   width: 100%;
-  height: 190px;
+  height: 220px;
   border: 1px solid var(--ar-line);
   border-radius: 8px;
+  display: block;
 }
 
+.ar-directions-btn {
+  justify-self: start;
+}
+
+/* Sticky Header for Dedicated Stock Route */
+.ar-stock-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  background: var(--ar-paper);
+  padding: 12px 0 10px;
+  border-bottom: 1px solid var(--ar-line);
+  display: grid;
+  gap: 10px;
+}
+
+.ar-stock-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ar-stock-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ar-stock-heading h2 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: var(--fs-lg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Medicine Catalog */
 .ar-catalog {
   display: grid;
   gap: 14px;
+}
+
+.ar-catalog-full {
+  gap: 0;
 }
 
 .ar-cat-head {
@@ -213,6 +380,7 @@
   font-size: var(--fs-sm);
   color: var(--ar-muted);
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 .ar-search-wrap {
@@ -223,7 +391,8 @@
 
 .ar-search-wrap .ar-search-input {
   width: 100%;
-  min-height: 48px;
+  min-width: 0;
+  min-height: 44px;
   border: 0;
   border-bottom: 1.5px solid var(--ar-line);
   border-radius: 0;
@@ -239,7 +408,7 @@
 }
 
 .ar-clear {
-  min-height: 40px;
+  min-height: 36px;
   padding: 0 12px;
   border: 1px solid var(--ar-line);
   border-radius: 999px;
@@ -247,6 +416,7 @@
   color: var(--ar-ink);
   font-size: var(--fs-xs);
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .ar-list {
@@ -273,16 +443,19 @@
 .ar-item-left strong {
   font-size: var(--fs-md);
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .ar-item-salt {
   font-size: var(--fs-sm);
   color: var(--ar-muted);
+  overflow-wrap: anywhere;
 }
 
 .ar-item-left small {
   font-size: var(--fs-xs);
   color: var(--ar-muted);
+  overflow-wrap: anywhere;
 }
 
 .ar-item-right {
@@ -318,4 +491,3 @@
   color: var(--ar-muted);
   font-size: var(--fs-md);
 }
-

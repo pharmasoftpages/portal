@@ -1,127 +1,306 @@
 import '../styles/templates/split-drawer.css';
-import { createMemo, createSignal, For, Show } from 'solid-js';
-import { maskValue } from '../registry';
+import { createMemo, For, Show } from 'solid-js';
 import { titleCaseText } from '../templates';
-import { buildGoogleMapsUrl, formatFullAddress } from '../types';
-import { classifyStockStatus, filterStockItems, formatRupee, type StorefrontTemplateProps } from './shared';
-
-type Tab = 'stock' | 'licence' | 'map';
+import {
+  classifyStockStatus,
+  filterStockItems,
+  formatRupee,
+  getComplianceFields,
+  getHomeStockSlice,
+  type StorefrontTemplateProps,
+  type StorefrontViewMode,
+} from './shared';
 
 export function SplitDrawer(props: StorefrontTemplateProps) {
-  const [tab, setTab] = createSignal<Tab>('stock');
+  const view = (): StorefrontViewMode => props.view ?? 'home';
+  const nav = (v: StorefrontViewMode) => props.onNavigate?.(v);
   const hi = () => props.lang === 'hi';
   const name = () => titleCaseText(props.info.pharmacy_name) || props.labels.defaultPharmacy;
-  const address = () => {
-    const raw = formatFullAddress(props.info);
-    return props.perms.maskSensitiveFields ? maskValue(raw) : titleCaseText(raw);
-  };
   const phone = () => props.info.store_phone.trim();
-  const mapsUrl = () => buildGoogleMapsUrl(props.info);
   const isHospital = () => props.info.pharmacy_type === 'Hospital';
+
+  const comp = createMemo(() => getComplianceFields(props));
+  const homePreview = createMemo(() => getHomeStockSlice(props.stock));
   const visible = createMemo(() => filterStockItems(props.stock, props.search, 'all'));
+
+  const renderCard = (item: StorefrontTemplateProps['stock'][number]) => {
+    const tone = () => classifyStockStatus(item.stock_status);
+    return (
+      <article class="sd-card">
+        <div class="sd-card-main">
+          <strong>{item.brand_name || '—'}</strong>
+          <span>{item.generic_name || '—'}</span>
+          <Show when={item.manufacturer_name}>
+            <small>{item.manufacturer_name}</small>
+          </Show>
+        </div>
+        <div class="sd-price">
+          <b>{formatRupee(item.ptc)}</b>
+          <Show when={isHospital() && item.ptr > 0}>
+            <small>PTR {formatRupee(item.ptr)}</small>
+          </Show>
+          <em class={`sd-tone-${tone()}`}>{item.stock_status || 'In Stock'}</em>
+        </div>
+      </article>
+    );
+  };
 
   return (
     <div class="sd-shell">
-      <header class="sd-top">
-        <div>
-          <span class="sd-tag">{props.labels.pharmacySuffix(props.info.pharmacy_type)}</span>
-          <h2>{name()}</h2>
-        </div>
-        <Show when={!props.perms.maskSensitiveFields && phone()}>
-          <a class="sd-call" href={`tel:${phone().replace(/\s+/g, '')}`}>{hi() ? 'कॉल' : 'Call'}</a>
-        </Show>
-      </header>
+      <Show when={view() === 'home'}>
+        <header class="sd-top">
+          <div class="sd-top-main">
+            <span class="sd-tag">{props.labels.pharmacySuffix(props.info.pharmacy_type)}</span>
+            <h2>{name()}</h2>
+          </div>
+          <Show when={!props.perms.maskSensitiveFields && phone()}>
+            <a class="sd-call" href={`tel:${phone().replace(/\s+/g, '')}`}>
+              {hi() ? 'कॉल' : 'Call'}
+            </a>
+          </Show>
+        </header>
 
-      <nav class="sd-seg" role="tablist" aria-label="View switcher">
-        <button type="button" role="tab" aria-selected={tab() === 'stock'} class={tab() === 'stock' ? 'active' : ''} onClick={() => setTab('stock')}>
-          {hi() ? 'दवाएँ' : 'Stock'} ({props.stock.length})
-        </button>
-        <button type="button" role="tab" aria-selected={tab() === 'licence'} class={tab() === 'licence' ? 'active' : ''} onClick={() => setTab('licence')}>
-          {hi() ? 'लाइसेंस' : 'Licence'}
-        </button>
-        <button type="button" role="tab" aria-selected={tab() === 'map'} class={tab() === 'map' ? 'active' : ''} onClick={() => setTab('map')}>
-          {hi() ? 'नक्शा' : 'Map'}
-        </button>
-      </nav>
+        <nav class="sd-seg" aria-label={hi() ? 'पृष्ठ नेविगेशन' : 'Page navigation'}>
+          <button
+            type="button"
+            class="active"
+            aria-current="page"
+            onClick={() => nav('home')}
+          >
+            {hi() ? 'होम' : 'Home'}
+          </button>
+          <button type="button" onClick={() => nav('stock')}>
+            {hi() ? 'स्टॉक' : 'Stock'} ({props.stock.length})
+          </button>
+          <button type="button" onClick={() => nav('license')}>
+            {hi() ? 'लाइसेंस' : 'License'}
+          </button>
+        </nav>
 
-      <Show when={tab() === 'stock'}>
-        <section class="sd-pane">
-          <input type="search" class="sd-search" placeholder={props.labels.searchPlaceholder} value={props.search} onInput={(e) => props.onSearch(e.currentTarget.value)} />
-          <Show when={visible().length > 0} fallback={<p class="sd-empty">{props.stock.length ? props.labels.noResults : props.labels.emptyCatalog}</p>}>
+        <section class="sd-summary" aria-label={hi() ? 'फार्मेसी सारांश' : 'Pharmacy summary'}>
+          <div class="sd-summary-grid">
+            <div class="sd-stat">
+              <span>{hi() ? 'दवाएँ सूचीबद्ध' : 'Medicines Listed'}</span>
+              <strong>{props.stock.length}</strong>
+            </div>
+            <div class="sd-stat">
+              <span>{props.labels.drugLicense}</span>
+              <strong>
+                {comp().licNo}
+                {comp().licForm ? ` (${comp().licForm})` : ''}
+              </strong>
+            </div>
+          </div>
+          <Show when={comp().hours || comp().address}>
+            <div class="sd-summary-meta">
+              <Show when={comp().hours}>
+                <div>
+                  <span>{props.labels.openingHours}</span>
+                  <strong>{comp().hours}</strong>
+                </div>
+              </Show>
+              <Show when={comp().address}>
+                <div>
+                  <span>{hi() ? 'पता' : 'Address'}</span>
+                  <strong>{comp().address}</strong>
+                </div>
+              </Show>
+            </div>
+          </Show>
+          <div class="sd-summary-actions">
+            <button type="button" class="sd-outline-btn" onClick={() => nav('license')}>
+              {hi() ? 'लाइसेंस और नक्शा देखें' : 'View license & map'}
+            </button>
+          </div>
+        </section>
+
+        <section class="sd-pane" aria-label={hi() ? 'स्टॉक झलक' : 'Stock preview'}>
+          <div class="sd-pane-head">
+            <h3>{props.labels.stockTitle}</h3>
+            <span class="sd-pane-count">
+              {hi()
+                ? `${homePreview().length} / ${props.stock.length}`
+                : `${homePreview().length} of ${props.stock.length}`}
+            </span>
+          </div>
+          <Show
+            when={homePreview().length > 0}
+            fallback={<p class="sd-empty">{props.labels.emptyCatalog}</p>}
+          >
             <div class="sd-cards">
-              <For each={visible()}>
-                {(item) => {
-                  const tone = () => classifyStockStatus(item.stock_status);
-                  return (
-                    <article class="sd-card">
-                      <div>
-                        <strong>{item.brand_name || '—'}</strong>
-                        <span>{item.generic_name || '—'}</span>
-                        <Show when={item.manufacturer_name}><small>{item.manufacturer_name}</small></Show>
-                      </div>
-                      <div class="sd-price">
-                        <b>{formatRupee(item.ptc)}</b>
-                        <Show when={isHospital() && item.ptr > 0}><small>PTR {formatRupee(item.ptr)}</small></Show>
-                        <em class={`sd-tone-${tone()}`}>{item.stock_status || 'In Stock'}</em>
-                      </div>
-                    </article>
-                  );
-                }}
-              </For>
+              <For each={homePreview()}>{(item) => renderCard(item)}</For>
+            </div>
+          </Show>
+          <button type="button" class="sd-primary-btn" onClick={() => nav('stock')}>
+            {hi()
+              ? `पूरा स्टॉक देखें (${props.stock.length})`
+              : `View all stock (${props.stock.length})`}
+          </button>
+        </section>
+      </Show>
+
+      <Show when={view() === 'stock'}>
+        <header class="sd-stock-sticky">
+          <div class="sd-stock-bar">
+            <button type="button" class="sd-nav-btn" onClick={() => nav('home')}>
+              {hi() ? 'होम' : 'Home'}
+            </button>
+            <div class="sd-stock-title">
+              <h2>{props.labels.stockTitle}</h2>
+              <span>
+                {visible().length} / {props.stock.length}
+              </span>
+            </div>
+            <button type="button" class="sd-nav-btn" onClick={() => nav('license')}>
+              {hi() ? 'लाइसेंस' : 'License'}
+            </button>
+          </div>
+          <input
+            type="search"
+            class="sd-search"
+            placeholder={props.labels.searchPlaceholder}
+            value={props.search}
+            onInput={(e) => props.onSearch(e.currentTarget.value)}
+            aria-label={props.labels.searchPlaceholder}
+          />
+        </header>
+
+        <section class="sd-pane">
+          <Show
+            when={visible().length > 0}
+            fallback={
+              <p class="sd-empty">
+                {props.stock.length ? props.labels.noResults : props.labels.emptyCatalog}
+              </p>
+            }
+          >
+            <div class="sd-cards">
+              <For each={visible()}>{(item) => renderCard(item)}</For>
             </div>
           </Show>
         </section>
       </Show>
 
-      <Show when={tab() === 'licence'}>
+      <Show when={view() === 'license'}>
+        <header class="sd-top">
+          <div class="sd-top-main">
+            <span class="sd-tag">{hi() ? 'UPFSDA अनुपालन' : 'UPFSDA Compliance'}</span>
+            <h2>{name()}</h2>
+          </div>
+          <Show when={!props.perms.maskSensitiveFields && phone()}>
+            <a class="sd-call" href={`tel:${phone().replace(/\s+/g, '')}`}>
+              {hi() ? 'कॉल' : 'Call'}
+            </a>
+          </Show>
+        </header>
+
+        <nav class="sd-seg" aria-label={hi() ? 'पृष्ठ नेविगेशन' : 'Page navigation'}>
+          <button type="button" onClick={() => nav('home')}>
+            {hi() ? 'होम' : 'Home'}
+          </button>
+          <button type="button" onClick={() => nav('stock')}>
+            {hi() ? 'स्टॉक' : 'Stock'} ({props.stock.length})
+          </button>
+          <button
+            type="button"
+            class="active"
+            aria-current="page"
+            onClick={() => nav('license')}
+          >
+            {hi() ? 'लाइसेंस' : 'License'}
+          </button>
+        </nav>
+
         <section class="sd-pane sd-lic">
-          <span class="pill pill-unverified">{props.labels.unverified}</span>
-          <Show when={props.info.pharmacist_photo_url}>
-            <div style={{ display: 'flex', 'align-items': 'center', gap: '12px' }}>
-              <img
-                class={props.perms.blurPhoto ? 'blurred' : ''}
-                src={props.info.pharmacist_photo_url}
-                alt={titleCaseText(props.info.pharmacist_name) || props.labels.pharmacist}
-                style={{ width: '56px', height: '56px', 'border-radius': '12px', 'object-fit': 'cover' }}
-              />
-              <div>
-                <div style={{ 'font-size': '0.875rem', opacity: 0.72 }}>{props.labels.pharmacist}</div>
-                <strong>{titleCaseText(props.info.pharmacist_name) || '—'}</strong>
-                <Show when={props.info.pharmacist_reg_no.trim()}>
-                  <div style={{ 'font-size': '0.875rem', opacity: 0.8 }}>
-                    UPPC: {props.perms.maskSensitiveFields ? maskValue(props.info.pharmacist_reg_no) : props.info.pharmacist_reg_no}
-                  </div>
+          <div class="sd-lic-top">
+            <span class="pill pill-unverified">{props.labels.unverified}</span>
+          </div>
+
+          <Show when={comp().pharmPhoto || comp().pharmacist || comp().pharmReg}>
+            <div class="sd-pharm-row">
+              <Show when={comp().pharmPhoto}>
+                <img
+                  class={`sd-pharm-photo${props.perms.blurPhoto ? ' blurred' : ''}`}
+                  src={comp().pharmPhoto}
+                  alt={comp().pharmacist || props.labels.pharmacist}
+                />
+              </Show>
+              <div class="sd-pharm-info">
+                <span class="sd-pharm-label">{props.labels.pharmacist}</span>
+                <strong>{comp().pharmacist || '—'}</strong>
+                <Show when={comp().pharmReg}>
+                  <span class="sd-pharm-reg">UPPC: {comp().pharmReg}</span>
                 </Show>
               </div>
             </div>
           </Show>
+
           <div class="sd-kv">
             <span>{props.labels.drugLicense}</span>
-            <strong>
-              {props.info.license_number.trim() ? (props.perms.maskSensitiveFields ? maskValue(props.info.license_number) : props.info.license_number) : '—'}
-              {!props.perms.maskSensitiveFields && props.info.license_form_type.trim() ? ` (${props.info.license_form_type})` : ''}
-            </strong>
+            <strong>{comp().licNo}</strong>
           </div>
-          <Show when={!props.perms.maskSensitiveFields && props.info.license_valid_upto.trim()}>
-            <div class="sd-kv"><span>{props.labels.licenseValidUpto}</span><strong>{props.formatDate(props.info.license_valid_upto)}</strong></div>
+          <Show when={comp().licForm}>
+            <div class="sd-kv">
+              <span>{hi() ? 'फॉर्म प्रकार' : 'Form Type'}</span>
+              <strong>{comp().licForm}</strong>
+            </div>
           </Show>
-          <Show when={!props.perms.maskSensitiveFields && props.info.pharmacist_valid_upto.trim()}>
-            <div class="sd-kv"><span>{hi() ? 'फ़ार्मासिस्ट वैधता' : 'Pharmacist Valid Upto'}</span><strong>{props.formatDate(props.info.pharmacist_valid_upto)}</strong></div>
+          <Show when={comp().licensee}>
+            <div class="sd-kv">
+              <span>{props.labels.licensee}</span>
+              <strong>{comp().licensee}</strong>
+            </div>
           </Show>
-          <Show when={props.info.licensee_name.trim()}><div class="sd-kv"><span>{props.labels.licensee}</span><strong>{props.perms.maskSensitiveFields ? maskValue(props.info.licensee_name) : titleCaseText(props.info.licensee_name)}</strong></div></Show>
-          <Show when={props.info.store_hours.trim()}><div class="sd-kv"><span>{props.labels.openingHours}</span><strong>{props.info.store_hours}</strong></div></Show>
-          <Show when={props.info.last_updated.trim()}><div class="sd-kv"><span>{props.labels.updated}</span><strong>{props.formatDate(props.info.last_updated)}</strong></div></Show>
+          <Show when={comp().licValid}>
+            <div class="sd-kv">
+              <span>{props.labels.licenseValidUpto}</span>
+              <strong>{comp().licValid}</strong>
+            </div>
+          </Show>
+          <Show when={comp().hours}>
+            <div class="sd-kv">
+              <span>{props.labels.openingHours}</span>
+              <strong>{comp().hours}</strong>
+            </div>
+          </Show>
+          <Show when={comp().pharmValid}>
+            <div class="sd-kv">
+              <span>{hi() ? 'फ़ार्मासिस्ट वैधता' : 'Pharmacist Valid Upto'}</span>
+              <strong>{comp().pharmValid}</strong>
+            </div>
+          </Show>
+          <Show when={comp().address}>
+            <div class="sd-kv">
+              <span>{hi() ? 'पूरा पता' : 'Full Address'}</span>
+              <strong>{comp().address}</strong>
+            </div>
+          </Show>
+          <Show when={comp().updated}>
+            <div class="sd-kv sd-kv-last">
+              <span>{props.labels.updated}</span>
+              <strong>{comp().updated}</strong>
+            </div>
+          </Show>
         </section>
-      </Show>
 
-      <Show when={tab() === 'map'}>
         <section class="sd-pane sd-map-pane">
-          <Show when={address()}><p class="sd-addr">{address()}</p></Show>
           <Show when={props.mapEmbedUrl}>
-            <iframe src={props.mapEmbedUrl} title={name()} loading="lazy" referrerpolicy="no-referrer-when-downgrade" />
+            <iframe
+              src={props.mapEmbedUrl}
+              title={name()}
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            />
           </Show>
-          <Show when={!props.perms.maskSensitiveFields && mapsUrl()}>
-            <a class="sd-dir-btn" href={mapsUrl()} target="_blank" rel="noopener noreferrer">{props.labels.getDirections}</a>
+          <Show when={!props.perms.maskSensitiveFields && comp().mapsUrl}>
+            <a
+              class="sd-dir-btn"
+              href={comp().mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {props.labels.getDirections}
+            </a>
           </Show>
         </section>
       </Show>
