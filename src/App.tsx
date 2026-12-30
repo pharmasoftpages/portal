@@ -2743,18 +2743,69 @@ export default function App() {
         )}
       </Show>
 
-      <ContactFooter
-        lang={lang()}
-        subject={
-          mode() === 'public'
-            ? `UPFSDA Listing: ${publicInfo()?.pharmacy_name || ''}`
-            : `Support Request — ${info().pharmacy_name || claimedUsername() || 'Pharmacy Portal'}`
+      <Show
+        when={mode() === 'public' && !showDispute() && !showDelist() && !activePolicy()}
+        fallback={
+          <ContactFooter
+            lang={lang()}
+            subject={
+              mode() === 'public'
+                ? `UPFSDA Listing: ${publicInfo()?.pharmacy_name || ''}`
+                : `Support Request — ${info().pharmacy_name || claimedUsername() || 'Pharmacy Portal'}`
+            }
+            onHome={navigateLanding}
+            onOpenPolicy={openPolicyPage}
+            onDispute={
+              mode() === 'public' && !showDispute() && !showDelist() && !activePolicy()
+                ? () => {
+                    const pathUser = extractUsernameFromPath(window.location.pathname) || undefined;
+                    const querySheet = new URLSearchParams(window.location.search).get('id') || undefined;
+                    openDisputePage({
+                      username: pathUser,
+                      sheetId: querySheet,
+                      licenseNumber: publicInfo()?.license_number || undefined,
+                    });
+                  }
+                : undefined
+            }
+            rightSlot={
+              mode() === 'public' || !isSignedIn()
+                ? () => (
+                    <button
+                      type="button"
+                      class="lp-footer-btn"
+                      onClick={() => {
+                        if (isSignedIn()) {
+                          window.history.pushState({}, '', getAppBasePath());
+                          setMode('owner');
+                          setActivePolicy(null);
+                          setShowDispute(false);
+                          setShowDelist(false);
+                          navigateOwnerTab(isListingPublished() ? ownerTab() : 'profile');
+                        } else {
+                          void handleSignIn();
+                        }
+                      }}
+                    >
+                      {t().pub.ownerSignIn}
+                    </button>
+                  )
+                : undefined
+            }
+          />
         }
-        onHome={navigateLanding}
-        onOpenPolicy={openPolicyPage}
-        onDispute={
-          mode() === 'public' && !showDispute() && !showDelist() && !activePolicy()
-            ? () => {
+      >
+        <footer class="sf-micro-footer no-print">
+          <div class="sf-micro-links">
+            <button type="button" onClick={() => openPolicyPage('privacy')}>
+              {lang() === 'hi' ? 'गोपनीयता' : 'Privacy'}
+            </button>
+            <button type="button" onClick={() => openPolicyPage('terms')}>
+              {lang() === 'hi' ? 'शर्तें' : 'Terms'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
                 const pathUser = extractUsernameFromPath(window.location.pathname) || undefined;
                 const querySheet = new URLSearchParams(window.location.search).get('id') || undefined;
                 openDisputePage({
@@ -2762,34 +2813,19 @@ export default function App() {
                   sheetId: querySheet,
                   licenseNumber: publicInfo()?.license_number || undefined,
                 });
-              }
-            : undefined
-        }
-        rightSlot={
-          mode() === 'public' || !isSignedIn()
-            ? () => (
-                <button
-                  type="button"
-                  class="lp-footer-btn"
-                  onClick={() => {
-                    if (isSignedIn()) {
-                      window.history.pushState({}, '', getAppBasePath());
-                      setMode('owner');
-                      setActivePolicy(null);
-                      setShowDispute(false);
-                      setShowDelist(false);
-                      navigateOwnerTab(isListingPublished() ? ownerTab() : 'profile');
-                    } else {
-                      void handleSignIn();
-                    }
-                  }}
-                >
-                  {t().pub.ownerSignIn}
-                </button>
-              )
-            : undefined
-        }
-      />
+              }}
+            >
+              {lang() === 'hi' ? 'आपत्ति दर्ज करें' : 'Report / Dispute'}
+            </button>
+          </div>
+          <p class="sf-micro-copy">
+            © 2026 pharmasoft.pages ·{' '}
+            {lang() === 'hi'
+              ? 'जानकारी संबंधित फ़ार्मेसी द्वारा प्रदान की गई है'
+              : 'Data provided by the respective pharmacy'}
+          </p>
+        </footer>
+      </Show>
     </div>
     </Show>
     </Show>
