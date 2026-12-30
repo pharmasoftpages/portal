@@ -1826,7 +1826,15 @@ export default function App() {
                     class={`wizard-step ${profileStep() === step.n ? 'active' : ''} ${profileStep() > step.n ? 'done' : ''}`}
                     onClick={() => goToProfileStep(step.n)}
                   >
-                    <span class="wizard-step-num">{profileStep() > step.n ? '✓' : step.n}</span>
+                    <span class="wizard-step-num">
+                      {profileStep() > step.n ? (
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      ) : (
+                        step.n
+                      )}
+                    </span>
                     <span>{step.label}</span>
                   </button>
                 )}
@@ -1963,23 +1971,47 @@ export default function App() {
                           <ul class="doc-check-list">
                             <Show when={res().checks.licenseFound !== null}>
                               <li class={res().checks.licenseFound ? 'pass' : 'fail'}>
-                                {res().checks.licenseFound ? '✓' : '✕'} {t().profile.docCheckLicense}
+                                <Show
+                                  when={res().checks.licenseFound}
+                                  fallback={<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>}
+                                >
+                                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                                </Show>{' '}
+                                {t().profile.docCheckLicense}
                               </li>
                             </Show>
                             <Show when={res().checks.pharmacistRegFound !== null}>
                               <li class={res().checks.pharmacistRegFound ? 'pass' : 'fail'}>
-                                {res().checks.pharmacistRegFound ? '✓' : '✕'} {t().profile.docCheckReg}
+                                <Show
+                                  when={res().checks.pharmacistRegFound}
+                                  fallback={<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>}
+                                >
+                                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                                </Show>{' '}
+                                {t().profile.docCheckReg}
                               </li>
                             </Show>
                             <Show when={res().checks.pharmacyNameFound !== null}>
                               <li class={res().checks.pharmacyNameFound ? 'pass' : 'fail'}>
-                                {res().checks.pharmacyNameFound ? '✓' : '✕'} {t().profile.docCheckName}
+                                <Show
+                                  when={res().checks.pharmacyNameFound}
+                                  fallback={<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>}
+                                >
+                                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                                </Show>{' '}
+                                {t().profile.docCheckName}
                               </li>
                             </Show>
                             <li class={res().extractedTokens.formTypes.length > 0 ? 'pass' : 'fail'}>
+                              <Show
+                                when={res().extractedTokens.formTypes.length > 0}
+                                fallback={<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>}
+                              >
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                              </Show>{' '}
                               {res().extractedTokens.formTypes.length > 0
-                                ? `✓ ${t().profile.docDetected(res().extractedTokens.formTypes.join(', '))}`
-                                : `✕ ${t().profile.docFormNotDetected}`}
+                                ? t().profile.docDetected(res().extractedTokens.formTypes.join(', '))
+                                : t().profile.docFormNotDetected}
                             </li>
                           </ul>
                         </div>

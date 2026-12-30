@@ -277,8 +277,8 @@ export function TemplatePicker(props: Props) {
                     >
                       {isSelected()
                         ? hi()
-                          ? '✓ सक्रिय टेम्पलेट'
-                          : '✓ Active Design'
+                          ? 'सक्रिय टेम्पलेट'
+                          : 'Active Design'
                         : hi()
                           ? 'यह डिज़ाइन लागू करें'
                           : 'Use This Design'}
