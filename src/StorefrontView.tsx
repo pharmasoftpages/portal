@@ -379,8 +379,8 @@ export function StorefrontView(props: Props) {
           </div>
 
           <div class="sf-subnav">
-            <a href="#sf-details">{hi() ? 'स्टोर विवरण' : 'Store Details'}</a>
-            <a href="#sf-stock">{hi() ? 'दवा स्टॉक' : 'Medicine Stock'}</a>
+            <button type="button" class="sf-nav-link" onClick={() => document.getElementById('sf-details')?.scrollIntoView({ behavior: 'smooth' })}>{hi() ? 'स्टोर विवरण' : 'Store Details'}</button>
+            <button type="button" class="sf-nav-link" onClick={() => document.getElementById('sf-stock')?.scrollIntoView({ behavior: 'smooth' })}>{hi() ? 'दवा स्टॉक' : 'Medicine Stock'}</button>
             <Show when={mapsUrl()}>
               <a href={mapsUrl()} target="_blank" rel="noopener noreferrer">
                 {hi() ? 'मैप लोकेशन' : 'Directions'}
@@ -569,10 +569,10 @@ export function StorefrontView(props: Props) {
       {/* Sticky Mobile Bottom Action Bar */}
       <Show when={canShowActions()}>
         <nav class="pub-mobile-bar no-print" aria-label={hi() ? 'त्वरित कार्य' : 'Quick actions'}>
-          <a href="#sf-stock" class="pub-mobile-act">
+          <button type="button" class="pub-mobile-act" onClick={() => document.getElementById('sf-stock')?.scrollIntoView({ behavior: 'smooth' })}>
             <IconSearch />
             <span>{hi() ? 'स्टॉक' : 'Stock'}</span>
-          </a>
+          </button>
           <Show when={mapsUrl()}>
             <a href={mapsUrl()} target="_blank" rel="noopener noreferrer" class="pub-mobile-act">
               <IconPin />
@@ -651,16 +651,24 @@ export function StorefrontView(props: Props) {
         <BoldMono {...sharedTemplateProps()} />
       </Match>
     </Switch>
-    <div style={{ "max-width": "1080px", margin: "0 auto", padding: "0 14px 32px" }}>
-      <UpfsdaCompliance
-        info={props.info}
-        perms={props.perms}
-        lang={props.lang}
-        labels={props.labels}
-        formatDate={props.formatDate}
-        mapEmbedUrl={props.mapEmbedUrl}
-      />
-    </div>
+    <Show
+      when={
+        !['emerald-counter', 'clinical-blue', 'sage-botanical', 'slate-minimal', 'cobalt-rail'].includes(
+          tpl().id,
+        )
+      }
+    >
+      <div class="sf-ext-comp">
+        <UpfsdaCompliance
+          info={props.info}
+          perms={props.perms}
+          lang={props.lang}
+          labels={props.labels}
+          formatDate={props.formatDate}
+          mapEmbedUrl={props.mapEmbedUrl}
+        />
+      </div>
+    </Show>
     </>
   );
 }

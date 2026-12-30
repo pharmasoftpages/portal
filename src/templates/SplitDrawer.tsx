@@ -75,8 +75,38 @@ export function SplitDrawer(props: StorefrontTemplateProps) {
       <Show when={tab() === 'licence'}>
         <section class="sd-pane sd-lic">
           <span class="pill pill-unverified">{props.labels.unverified}</span>
-          <div class="sd-kv"><span>{props.labels.drugLicense}</span><strong>{props.info.license_number.trim() ? (props.perms.maskSensitiveFields ? maskValue(props.info.license_number) : props.info.license_number) : '—'}</strong></div>
-          <div class="sd-kv"><span>{props.labels.pharmacist}</span><strong>{titleCaseText(props.info.pharmacist_name) || '—'}</strong></div>
+          <Show when={props.info.pharmacist_photo_url}>
+            <div style={{ display: 'flex', 'align-items': 'center', gap: '12px' }}>
+              <img
+                class={props.perms.blurPhoto ? 'blurred' : ''}
+                src={props.info.pharmacist_photo_url}
+                alt={titleCaseText(props.info.pharmacist_name) || props.labels.pharmacist}
+                style={{ width: '56px', height: '56px', 'border-radius': '12px', 'object-fit': 'cover' }}
+              />
+              <div>
+                <div style={{ 'font-size': '0.875rem', opacity: 0.72 }}>{props.labels.pharmacist}</div>
+                <strong>{titleCaseText(props.info.pharmacist_name) || '—'}</strong>
+                <Show when={props.info.pharmacist_reg_no.trim()}>
+                  <div style={{ 'font-size': '0.875rem', opacity: 0.8 }}>
+                    UPPC: {props.perms.maskSensitiveFields ? maskValue(props.info.pharmacist_reg_no) : props.info.pharmacist_reg_no}
+                  </div>
+                </Show>
+              </div>
+            </div>
+          </Show>
+          <div class="sd-kv">
+            <span>{props.labels.drugLicense}</span>
+            <strong>
+              {props.info.license_number.trim() ? (props.perms.maskSensitiveFields ? maskValue(props.info.license_number) : props.info.license_number) : '—'}
+              {!props.perms.maskSensitiveFields && props.info.license_form_type.trim() ? ` (${props.info.license_form_type})` : ''}
+            </strong>
+          </div>
+          <Show when={!props.perms.maskSensitiveFields && props.info.license_valid_upto.trim()}>
+            <div class="sd-kv"><span>{props.labels.licenseValidUpto}</span><strong>{props.formatDate(props.info.license_valid_upto)}</strong></div>
+          </Show>
+          <Show when={!props.perms.maskSensitiveFields && props.info.pharmacist_valid_upto.trim()}>
+            <div class="sd-kv"><span>{hi() ? 'फ़ार्मासिस्ट वैधता' : 'Pharmacist Valid Upto'}</span><strong>{props.formatDate(props.info.pharmacist_valid_upto)}</strong></div>
+          </Show>
           <Show when={props.info.licensee_name.trim()}><div class="sd-kv"><span>{props.labels.licensee}</span><strong>{props.perms.maskSensitiveFields ? maskValue(props.info.licensee_name) : titleCaseText(props.info.licensee_name)}</strong></div></Show>
           <Show when={props.info.store_hours.trim()}><div class="sd-kv"><span>{props.labels.openingHours}</span><strong>{props.info.store_hours}</strong></div></Show>
           <Show when={props.info.last_updated.trim()}><div class="sd-kv"><span>{props.labels.updated}</span><strong>{props.formatDate(props.info.last_updated)}</strong></div></Show>

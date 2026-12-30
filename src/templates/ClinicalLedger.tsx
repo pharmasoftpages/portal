@@ -131,6 +131,18 @@ export function ClinicalLedger(props: StorefrontTemplateProps) {
           <span>{props.labels.updated}</span>
           <strong>{props.info.last_updated.trim() ? props.formatDate(props.info.last_updated) : '—'}</strong>
         </div>
+        <Show when={!props.perms.maskSensitiveFields && props.info.license_valid_upto.trim()}>
+          <div class="cl-audit-cell">
+            <span>{props.labels.licenseValidUpto}</span>
+            <strong>{props.formatDate(props.info.license_valid_upto)}</strong>
+          </div>
+        </Show>
+        <Show when={!props.perms.maskSensitiveFields && props.info.pharmacist_valid_upto.trim()}>
+          <div class="cl-audit-cell">
+            <span>{hi() ? 'फ़ार्मासिस्ट वैधता' : 'Pharmacist Valid Upto'}</span>
+            <strong>{props.formatDate(props.info.pharmacist_valid_upto)}</strong>
+          </div>
+        </Show>
       </section>
 
       {/* Optional Map Band */}

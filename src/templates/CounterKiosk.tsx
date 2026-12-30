@@ -169,6 +169,12 @@ export function CounterKiosk(props: Props) {
         value: props.formatDate(props.info.license_valid_upto),
       });
     }
+    if (!props.perms.maskSensitiveFields && props.info.pharmacist_valid_upto.trim()) {
+      rows.push({
+        label: hi() ? 'फ़ार्मासिस्ट वैधता' : 'Pharmacist Valid Upto',
+        value: props.formatDate(props.info.pharmacist_valid_upto),
+      });
+    }
     if (props.info.store_hours.trim()) {
       rows.push({ label: props.labels.openingHours, value: props.info.store_hours });
     }
@@ -438,10 +444,19 @@ export function CounterKiosk(props: Props) {
 
       {/* Thumb-zone fixed mobile bottom dock */}
       <nav class="ck-dock no-print" aria-label={hi() ? 'त्वरित नेविगेशन' : 'Quick navigation'}>
-        <a href="#ck-stock" class="ck-dock-btn">
+        <button
+          type="button"
+          class="ck-dock-btn"
+          onClick={() => {
+            document.getElementById('ck-stock')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            window.setTimeout(() => {
+              document.querySelector<HTMLInputElement>('.ck-search-input')?.focus({ preventScroll: true });
+            }, 180);
+          }}
+        >
           <IconSearch />
           <span>{hi() ? 'स्टॉक' : 'Stock'}</span>
-        </a>
+        </button>
         <button
           type="button"
           class="ck-dock-btn"

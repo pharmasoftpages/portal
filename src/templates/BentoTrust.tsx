@@ -154,6 +154,18 @@ export function BentoTrust(props: StorefrontTemplateProps) {
                 <strong>{props.formatDate(props.info.last_updated)}</strong>
               </div>
             </Show>
+            <Show when={!props.perms.maskSensitiveFields && props.info.license_valid_upto.trim()}>
+              <div>
+                <span class="bt-eyebrow">{props.labels.licenseValidUpto}</span>
+                <strong>{props.formatDate(props.info.license_valid_upto)}</strong>
+              </div>
+            </Show>
+            <Show when={!props.perms.maskSensitiveFields && props.info.pharmacist_valid_upto.trim()}>
+              <div>
+                <span class="bt-eyebrow">{hi() ? 'फ़ार्मासिस्ट वैधता' : 'Pharmacist Valid Upto'}</span>
+                <strong>{props.formatDate(props.info.pharmacist_valid_upto)}</strong>
+              </div>
+            </Show>
           </div>
         </article>
 

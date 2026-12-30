@@ -130,6 +130,18 @@ export function ApothecaryReader(props: StorefrontTemplateProps) {
                   <dd>{props.formatDate(props.info.last_updated)}</dd>
                 </div>
               </Show>
+              <Show when={!props.perms.maskSensitiveFields && props.info.license_valid_upto.trim()}>
+                <div>
+                  <dt>{props.labels.licenseValidUpto}</dt>
+                  <dd>{props.formatDate(props.info.license_valid_upto)}</dd>
+                </div>
+              </Show>
+              <Show when={!props.perms.maskSensitiveFields && props.info.pharmacist_valid_upto.trim()}>
+                <div>
+                  <dt>{hi() ? 'फ़ार्मासिस्ट वैधता' : 'Pharmacist Valid Upto'}</dt>
+                  <dd>{props.formatDate(props.info.pharmacist_valid_upto)}</dd>
+                </div>
+              </Show>
             </dl>
 
             <Show when={props.mapEmbedUrl}>

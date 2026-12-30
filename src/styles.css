@@ -9394,3 +9394,19 @@ th {
 .tpl-corner-preview.is-hidden {
   opacity: 0;
 }
+
+.sf-ext-comp {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 12px 48px;
+}
+
+.sf-nav-link {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
