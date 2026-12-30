@@ -8923,7 +8923,7 @@ th {
 
 /* #9 Ticket Stub (amber-ticket) */
 .ts-shell { width: 100%; max-width: 520px; margin: 0 auto; padding: 14px 12px 48px; }
-.ts-ticket { background: #fffdf7; background-clip: padding-box; color: #2b2113; border: 1px solid #e6d5b8; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(120,53,15,0.08); }
+.ts-ticket { background: #fffdf7; background-clip: padding-box; color: #2b2113; border: 1px solid #e6d5b8; border-radius: 14px; overflow: clip; box-shadow: 0 8px 24px rgba(120,53,15,0.08); }
 :root[data-theme='dark'] .ts-ticket { background: #1e1913; color: #f6ede0; border-color: #453726; }
 .ts-head { padding: 18px 16px 14px; text-align: center; display: grid; gap: 6px; justify-items: center; }
 .ts-stamp { font-size: 0.875rem; font-weight: 800; color: #92400e; border: 1.5px solid #d97706; padding: 2px 10px; border-radius: 4px; }
@@ -9394,6 +9394,86 @@ th {
   min-width: 32px;
   min-height: 32px;
   border-radius: 999px;
+}
+
+.sf-micro-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 8px !important;
+  border: 1px solid rgba(148, 163, 184, 0.32) !important;
+  border-radius: 999px;
+}
+
+/* Sticky search bars / stock table headers across all 20 templates */
+.sf-stock-head,
+.ck-sticky-bar,
+.bt-search-wrap,
+.cl-search-wrap,
+.ar-search-wrap,
+.pt-search-wrap,
+.wd-catalog .wd-search,
+.si-search-wrap,
+.ms-sticky,
+.ts-items .ts-search,
+.sd-pane .sd-search,
+.ns-search-bar,
+.ml-bar,
+.bc-shell .bc-search,
+.cd-search-row,
+.sc-shell .sc-search,
+.gf-inner .gf-search,
+.hw-shell .hw-search,
+.mc-shell .mc-search,
+.od-shell .od-search,
+.bm-shell .bm-search {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  background: color-mix(in srgb, var(--bg, #f6f9f8) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+:root[data-theme='dark'] .sf-stock-head,
+:root[data-theme='dark'] .ck-sticky-bar,
+:root[data-theme='dark'] .bt-search-wrap,
+:root[data-theme='dark'] .cl-search-wrap,
+:root[data-theme='dark'] .ar-search-wrap,
+:root[data-theme='dark'] .pt-search-wrap,
+:root[data-theme='dark'] .wd-catalog .wd-search,
+:root[data-theme='dark'] .si-search-wrap,
+:root[data-theme='dark'] .ms-sticky,
+:root[data-theme='dark'] .ts-items .ts-search,
+:root[data-theme='dark'] .sd-pane .sd-search,
+:root[data-theme='dark'] .ns-search-bar,
+:root[data-theme='dark'] .ml-bar,
+:root[data-theme='dark'] .bc-shell .bc-search,
+:root[data-theme='dark'] .cd-search-row,
+:root[data-theme='dark'] .sc-shell .sc-search,
+:root[data-theme='dark'] .gf-inner .gf-search,
+:root[data-theme='dark'] .hw-shell .hw-search,
+:root[data-theme='dark'] .mc-shell .mc-search,
+:root[data-theme='dark'] .od-shell .od-search,
+:root[data-theme='dark'] .bm-shell .bm-search {
+  background: color-mix(in srgb, var(--bg, #0d1316) 92%, transparent);
+}
+
+/* Keep inner input fields crisp inside sticky wrappers */
+.wd-catalog .wd-search,
+.ts-items .ts-search,
+.sd-pane .sd-search,
+.bc-shell .bc-search,
+.sc-shell .sc-search,
+.gf-inner .gf-search,
+.hw-shell .hw-search,
+.mc-shell .mc-search,
+.od-shell .od-search,
+.bm-shell .bm-search {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 .sf-micro-copy {

@@ -1642,6 +1642,18 @@ export default function App() {
           onSearchChange={updatePreviewSearch}
           theme={theme()}
           onToggleTheme={toggleTheme}
+          onToggleLang={toggleLang}
+          onOpenPolicy={(doc) => {
+            setShowTemplatePreview(false);
+            openPolicyPage(doc);
+          }}
+          onDispute={() => {
+            setShowTemplatePreview(false);
+            openDisputePage({
+              username: claimedUsername() || undefined,
+              licenseNumber: info().license_number || undefined,
+            });
+          }}
         />
       }
     >
@@ -1774,6 +1786,7 @@ export default function App() {
                 mapEmbedUrl={publicPerms().maskSensitiveFields ? '' : buildOsmEmbedUrl(infoData())}
                 theme={theme()}
                 onToggleTheme={toggleTheme}
+                onToggleLang={toggleLang}
                 onOpenPolicy={openPolicyPage}
                 onDispute={() => {
                   const pathUser = extractUsernameFromPath(window.location.pathname) || undefined;

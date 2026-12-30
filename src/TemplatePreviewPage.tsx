@@ -37,6 +37,9 @@ interface Props {
   onSearchChange: (q: string) => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
+  onToggleLang: () => void;
+  onOpenPolicy: (doc: 'privacy' | 'terms') => void;
+  onDispute: () => void;
 }
 
 export function TemplatePreviewPage(props: Props) {
@@ -86,6 +89,9 @@ export function TemplatePreviewPage(props: Props) {
         mapEmbedUrl={props.mapEmbedUrl}
         theme={props.theme}
         onToggleTheme={props.onToggleTheme}
+        onToggleLang={props.onToggleLang}
+        onOpenPolicy={props.onOpenPolicy}
+        onDispute={props.onDispute}
       />
     </div>
   );

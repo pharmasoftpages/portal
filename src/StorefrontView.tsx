@@ -58,6 +58,7 @@ interface Props {
   mapEmbedUrl: string;
   theme?: 'light' | 'dark';
   onToggleTheme?: () => void;
+  onToggleLang?: () => void;
   onOpenPolicy?: (doc: 'privacy' | 'terms') => void;
   onDispute?: () => void;
 }
@@ -657,17 +658,23 @@ export function StorefrontView(props: Props) {
 
     <footer class="sf-micro-footer no-print">
       <div class="sf-micro-links">
-        <Show when={props.onOpenPolicy}>
-          <button type="button" onClick={() => props.onOpenPolicy?.('privacy')}>
-            {hi() ? 'गोपनीयता' : 'Privacy'}
-          </button>
-          <button type="button" onClick={() => props.onOpenPolicy?.('terms')}>
-            {hi() ? 'शर्तें' : 'Terms'}
-          </button>
-        </Show>
-        <Show when={props.onDispute}>
-          <button type="button" onClick={() => props.onDispute?.()}>
-            {hi() ? 'आपत्ति दर्ज करें' : 'Report / Dispute'}
+        <button type="button" onClick={() => props.onOpenPolicy?.('privacy')}>
+          {hi() ? 'गोपनीयता' : 'Privacy'}
+        </button>
+        <button type="button" onClick={() => props.onOpenPolicy?.('terms')}>
+          {hi() ? 'शर्तें' : 'Terms'}
+        </button>
+        <button type="button" onClick={() => props.onDispute?.()}>
+          {hi() ? 'आपत्ति दर्ज करें' : 'Report / Dispute'}
+        </button>
+        <Show when={props.onToggleLang}>
+          <button
+            type="button"
+            class="sf-micro-chip-btn"
+            aria-label={hi() ? 'Switch to English' : 'हिन्दी में बदलें'}
+            onClick={() => props.onToggleLang?.()}
+          >
+            {hi() ? 'EN' : 'हिं'}
           </button>
         </Show>
         <Show when={props.onToggleTheme}>
