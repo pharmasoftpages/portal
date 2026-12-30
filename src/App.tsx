@@ -769,6 +769,43 @@ export default function App() {
       return;
     }
 
+    // Dev/preview-only mock fixture mode (tree-shaken from production builds)
+    if (import.meta.env.VITE_E2E_MOCK === '1') {
+      const fx = await import('./devFixture');
+      setAccessToken('mock-e2e-token');
+      setTokenExpiresAt(Date.now() + 3600_000);
+      setSheetId(fx.MOCK_SHEET_ID);
+      setClaimedUsername(fx.MOCK_USERNAME);
+      setLockedIdentity({
+        license_number: fx.MOCK_PHARMACY_INFO.license_number,
+        pharmacist_reg_no: fx.MOCK_PHARMACY_INFO.pharmacist_reg_no,
+      });
+      setLinkPublishState('live');
+      setIsListingPublished(true);
+      setInfo(fx.MOCK_PHARMACY_INFO);
+      setStock(fx.MOCK_STOCK_ITEMS);
+      setDirty(false);
+      setDraftReady(false);
+      const parsedRoute = parseOwnerHash();
+      if (parsedRoute?.route === 'template-preview') {
+        setShowDashboard(true);
+        setShowTemplatePreview(true);
+        if (parsedRoute.tpl) setPreviewTplId(parsedRoute.tpl);
+        if (parsedRoute.device) setPreviewDevice(parsedRoute.device);
+        setPreviewSearch(parsedRoute.q ?? '');
+      } else if (parsedRoute) {
+        setShowDashboard(true);
+        setOwnerTab(parsedRoute.route);
+        if (parsedRoute.route === 'profile' && parsedRoute.step) {
+          setProfileStep(parsedRoute.step as 1 | 2 | 3 | 4);
+        }
+        if (parsedRoute.route === 'templates' && parsedRoute.tier) {
+          setTemplateTier(parsedRoute.tier);
+        }
+      }
+      return;
+    }
+
     // Restore valid owner session across page reloads (no re-login popup within token lifetime)
     const savedSession = readAuthSession();
     if (savedSession) {

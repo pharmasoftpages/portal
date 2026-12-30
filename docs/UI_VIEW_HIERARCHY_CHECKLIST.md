@@ -12,6 +12,7 @@
 - **Languages:** English (`en`) · Hindi (`hi`)
 - **Scroll Coverage:** **Full-page** (top, every mid-scroll strip, bottom, and sticky headers/docks at mid-scroll) — never top-viewport only
 - **Data States:** Empty (0 medicines, no photo, no map) · Populated (250+ medicines, long brand/salt names, photo, map embed, Hospital PTR + Retail) · Masked/Unverified (`maskSensitiveFields`, `blurPhoto`)
+- **Authenticated Headless Default (Zero Tokens):** Always run `VITE_E2E_MOCK=1 npm run build` and serve `dist/` with `vite preview` for headless end-to-end verification of **all** authenticated owner tabs (`#profile?step=1..4`, `#stock`, `#qr`, `#templates`, `#designs`, `#template-preview`). Production builds omit `VITE_E2E_MOCK`, so `src/devFixture.ts` is tree-shaken out completely.
 - **Visual Checks:** Zero horizontal overflow (`scrollWidth <= innerWidth`), zero text/ribbon/dock overlap, zero background bleed on sticky bars, proper padding symmetry, accessible contrast
 
 ---

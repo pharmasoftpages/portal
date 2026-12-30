@@ -264,6 +264,18 @@
   cursor: pointer;
 }
 
+@media (max-width: 440px) {
+  .ck-chips-scroller {
+    gap: 5px;
+  }
+
+  .ck-chip {
+    min-height: 34px;
+    padding: 0 9px;
+    font-size: 0.78rem;
+  }
+}
+
 .ck-chip.active {
   background: var(--ck-accent);
   border-color: var(--ck-accent);
