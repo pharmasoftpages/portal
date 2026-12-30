@@ -8,6 +8,7 @@
 .ns-cta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .ns-call { min-height: 46px; padding: 0 18px; border-radius: 10px; background: #10b981; color: #022c22; font-weight: 800; font-size: var(--fs-sm); display: inline-flex; align-items: center; text-decoration: none; }
 .ns-dir { min-height: 46px; padding: 0 16px; border-radius: 10px; border: 1px solid #3f3f46; color: #f4f4f5; font-weight: 600; font-size: var(--fs-sm); display: inline-flex; align-items: center; text-decoration: none; }
+.ns-search-bar { position: sticky; top: 0; z-index: 25; padding: 6px 0; background: rgba(9, 9, 11, 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .ns-search-bar .ns-search { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid #3f3f46; background: #18181b; color: #f4f4f5; font-size: var(--fs-sm); padding: 0 14px !important; }
 .ns-list { display: grid; gap: 8px; }
 .ns-card { background: #18181b; border: 1px solid #27272a; border-radius: 12px; padding: 13px 14px; display: flex; justify-content: space-between; gap: 10px; }

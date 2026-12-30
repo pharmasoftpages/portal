@@ -1410,7 +1410,6 @@
 .pt-search-wrap,
 .si-search-wrap,
 .ms-sticky,
-.ns-search-bar,
 .ml-bar,
 .cd-search-row {
   position: sticky;
@@ -1430,7 +1429,6 @@
 :root[data-theme='dark'] .pt-search-wrap,
 :root[data-theme='dark'] .si-search-wrap,
 :root[data-theme='dark'] .ms-sticky,
-:root[data-theme='dark'] .ns-search-bar,
 :root[data-theme='dark'] .ml-bar,
 :root[data-theme='dark'] .cd-search-row {
   background: color-mix(in srgb, var(--bg, #0d1316) 92%, transparent);
