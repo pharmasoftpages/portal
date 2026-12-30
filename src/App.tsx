@@ -690,22 +690,21 @@ export default function App() {
       }
       setMode('owner');
       const parsedRoute = parseOwnerHash();
-      if (parsedRoute && accessToken()) {
+      if (parsedRoute && parsedRoute.route === 'template-preview') {
         setShowDashboard(true);
-        if (parsedRoute.route === 'template-preview') {
-          setShowTemplatePreview(true);
-          if (parsedRoute.tpl) setPreviewTplId(parsedRoute.tpl);
-          if (parsedRoute.device) setPreviewDevice(parsedRoute.device);
-          setPreviewSearch(parsedRoute.q ?? '');
-        } else {
-          setShowTemplatePreview(false);
-          setOwnerTab(parsedRoute.route);
-          if (parsedRoute.route === 'profile' && parsedRoute.step) {
-            setProfileStep(parsedRoute.step as 1 | 2 | 3 | 4);
-          }
-          if (parsedRoute.route === 'qr' && parsedRoute.tier) {
-            setTemplateTier(parsedRoute.tier);
-          }
+        setShowTemplatePreview(true);
+        if (parsedRoute.tpl) setPreviewTplId(parsedRoute.tpl);
+        if (parsedRoute.device) setPreviewDevice(parsedRoute.device);
+        setPreviewSearch(parsedRoute.q ?? '');
+      } else if (parsedRoute && parsedRoute.route !== 'template-preview' && accessToken()) {
+        setShowDashboard(true);
+        setShowTemplatePreview(false);
+        setOwnerTab(parsedRoute.route);
+        if (parsedRoute.route === 'profile' && parsedRoute.step) {
+          setProfileStep(parsedRoute.step as 1 | 2 | 3 | 4);
+        }
+        if (parsedRoute.route === 'qr' && parsedRoute.tier) {
+          setTemplateTier(parsedRoute.tier);
         }
       } else {
         setShowTemplatePreview(false);
@@ -1569,7 +1568,7 @@ export default function App() {
 
   return (
     <Show
-      when={!(mode() === 'owner' && (!isSignedIn() || !showDashboard()) && !activePolicy() && !showDispute() && !showDelist())}
+      when={!(mode() === 'owner' && (!isSignedIn() || !showDashboard()) && !showTemplatePreview() && !activePolicy() && !showDispute() && !showDelist())}
       fallback={
         <LandingPage
           busy={busy()}
