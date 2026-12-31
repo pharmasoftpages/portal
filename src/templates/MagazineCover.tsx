@@ -52,8 +52,7 @@ export function MagazineCover(props: StorefrontTemplateProps) {
 
   return (
     <div class="mc-shell">
-      <div class={view() === 'stock' ? 'mc-sticky-bar' : 'mc-nav-bar'}>
-        <nav class="mc-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
+      <nav class="mc-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
           <button
             type="button"
             class={`mc-nav-btn ${view() === 'home' ? 'is-active' : ''}`}
@@ -78,8 +77,9 @@ export function MagazineCover(props: StorefrontTemplateProps) {
           >
             {hi() ? 'लाइसेंस' : 'License'}
           </button>
-        </nav>
-        <Show when={view() === 'stock'}>
+      </nav>
+      <Show when={view() === 'stock'}>
+        <div class="mc-sticky-bar">
           <input
             type="search"
             class="mc-search"
@@ -88,8 +88,8 @@ export function MagazineCover(props: StorefrontTemplateProps) {
             onInput={(e) => props.onSearch(e.currentTarget.value)}
             aria-label={props.labels.searchPlaceholder}
           />
-        </Show>
-      </div>
+        </div>
+      </Show>
 
       <Show when={view() === 'home'}>
         <header class="mc-masthead">

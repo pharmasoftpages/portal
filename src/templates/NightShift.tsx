@@ -47,8 +47,7 @@ export function NightShift(props: StorefrontTemplateProps) {
 
   return (
     <div class={`ns-shell ns-view-${view()}`}>
-      <header class={view() === 'stock' ? 'ns-stock-sticky' : 'ns-nav-bar'}>
-        <nav class="ns-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
+      <nav class="ns-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
           <button
             type="button"
             class={`ns-nav-btn ${view() === 'home' ? 'active' : ''}`}
@@ -75,8 +74,9 @@ export function NightShift(props: StorefrontTemplateProps) {
           >
             {hi() ? 'लाइसेंस' : 'License'}
           </button>
-        </nav>
-        <Show when={view() === 'stock'}>
+      </nav>
+      <Show when={view() === 'stock'}>
+        <div class="ns-stock-sticky">
           <div class="ns-search-wrap">
             <input
               type="search"
@@ -86,8 +86,8 @@ export function NightShift(props: StorefrontTemplateProps) {
               onInput={(e) => props.onSearch(e.currentTarget.value)}
             />
           </div>
-        </Show>
-      </header>
+        </div>
+      </Show>
 
       <Show when={view() === 'home'}>
         <header class="ns-hero">

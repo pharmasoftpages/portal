@@ -186,8 +186,8 @@
   z-index: 25;
   display: grid;
   gap: 10px;
-  margin: 0 -14px;
-  padding: 12px 14px 10px;
+  margin: 0;
+  padding: 10px 0;
   background: #f7fee7;
   border-bottom: 1px solid #bef264;
 }
@@ -407,7 +407,7 @@
 
 @media (max-width: 420px) {
   .bc-shell { padding: 10px 10px 24px; }
-  .bc-sticky-bar { margin: 0 -10px; padding: 10px 10px; }
+  .bc-sticky-bar { margin: 0; padding: 10px 0; }
   .bc-dl-row { grid-template-columns: 1fr; gap: 2px; }
   .bc-sticky-title { align-items: flex-start; }
   .bc-sticky-title strong { text-align: left; }

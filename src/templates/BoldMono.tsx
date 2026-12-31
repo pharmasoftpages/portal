@@ -89,9 +89,9 @@ export function BoldMono(props: StorefrontTemplateProps) {
 
   return (
     <div class={`bm-shell bm-view-${view()}`}>
-      <div class={view() === 'stock' ? 'bm-sticky-bar' : 'bm-nav-bar'}>
-        <NavBar />
-        <Show when={view() === 'stock'}>
+      <NavBar />
+      <Show when={view() === 'stock'}>
+        <div class="bm-sticky-bar">
           <input
             type="search"
             class="bm-search"
@@ -137,8 +137,8 @@ export function BoldMono(props: StorefrontTemplateProps) {
               ? `${visible().length} / ${props.stock.length} आइटम`
               : `${visible().length} / ${props.stock.length} items`}
           </div>
-        </Show>
-      </div>
+        </div>
+      </Show>
 
       <Show when={view() === 'home'}>
         <header class="bm-head">

@@ -77,10 +77,12 @@ export function MetroLine(props: StorefrontTemplateProps) {
 
   return (
     <div class={`ml-shell ml-view-${view()}`}>
-      <div class={view() === 'stock' ? 'ml-stock-sticky' : 'ml-nav-bar'}>
+      <div class="ml-nav-bar">
         <div class="ml-stripe" />
         {renderNav()}
-        <Show when={view() === 'stock'}>
+      </div>
+      <Show when={view() === 'stock'}>
+        <div class="ml-stock-sticky">
           <div class="ml-stock-bar-in">
             <div class="ml-bar">
               <input
@@ -93,8 +95,8 @@ export function MetroLine(props: StorefrontTemplateProps) {
               />
             </div>
           </div>
-        </Show>
-      </div>
+        </div>
+      </Show>
 
       <Switch>
         <Match when={view() === 'stock'}>

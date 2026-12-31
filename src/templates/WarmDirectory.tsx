@@ -108,9 +108,9 @@ export function WarmDirectory(props: StorefrontTemplateProps) {
 
   return (
     <div class="wd-shell" data-view={view()}>
-      <header class={view() === 'stock' ? 'wd-sticky-header' : 'wd-nav-bar'}>
-        {renderNav()}
-        <Show when={view() === 'stock'}>
+      {renderNav()}
+      <Show when={view() === 'stock'}>
+        <div class="wd-sticky-header">
           <input
             type="search"
             class="wd-search"
@@ -119,8 +119,8 @@ export function WarmDirectory(props: StorefrontTemplateProps) {
             onInput={(e) => props.onSearch(e.currentTarget.value)}
             aria-label={props.labels.searchPlaceholder}
           />
-        </Show>
-      </header>
+        </div>
+      </Show>
 
       <Switch>
         {/* HOME VIEW: Identity + concise overview + 5-item stock preview */}

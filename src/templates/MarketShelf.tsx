@@ -53,8 +53,7 @@ export function MarketShelf(props: StorefrontTemplateProps) {
 
   return (
     <div class="ms-shell">
-      <div class={view() === 'stock' ? 'ms-sticky' : 'ms-nav-bar'}>
-        <nav class="ms-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
+      <nav class="ms-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
           <button
             type="button"
             class={`ms-nav-btn ${view() === 'home' ? 'active' : ''}`}
@@ -79,9 +78,10 @@ export function MarketShelf(props: StorefrontTemplateProps) {
           >
             {hi() ? 'लाइसेंस' : 'License'}
           </button>
-        </nav>
+      </nav>
 
-        <Show when={view() === 'stock'}>
+      <Show when={view() === 'stock'}>
+        <div class="ms-sticky">
           <div class="ms-search-wrap">
             <svg
               class="ms-search-ico"
@@ -146,8 +146,8 @@ export function MarketShelf(props: StorefrontTemplateProps) {
               {hi() ? 'समाप्त' : 'Out'} ({counts().out})
             </button>
           </div>
-        </Show>
-      </div>
+        </div>
+      </Show>
 
       <Switch>
         {/* =================== HOME VIEW =================== */}

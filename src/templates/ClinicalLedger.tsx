@@ -127,8 +127,7 @@ export function ClinicalLedger(props: StorefrontTemplateProps) {
   return (
     <div class={`cl-shell cl-view-${view()}`}>
       {/* Persistent Route Navigation Bar (mounted once across all views) */}
-      <div class={view() === 'stock' ? 'cl-stock-sticky' : 'cl-nav-bar'} ref={stickyBarRef}>
-        <nav class="cl-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Storefront navigation'}>
+      <nav class="cl-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Storefront navigation'}>
           <button
             type="button"
             class={`cl-nav-btn ${view() === 'home' ? 'active' : ''}`}
@@ -157,9 +156,10 @@ export function ClinicalLedger(props: StorefrontTemplateProps) {
           >
             <span>{hi() ? 'लाइसेंस' : 'License'}</span>
           </button>
-        </nav>
+      </nav>
 
-        <Show when={view() === 'stock'}>
+      <Show when={view() === 'stock'}>
+        <div class="cl-stock-sticky" ref={stickyBarRef}>
           <div class="cl-stock-controls">
             <div class="cl-search-wrap">
               <svg class="cl-search-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -191,8 +191,8 @@ export function ClinicalLedger(props: StorefrontTemplateProps) {
               </button>
             </div>
           </div>
-        </Show>
-      </div>
+        </div>
+      </Show>
 
       {/* ==================== HOME VIEW ==================== */}
       <Show when={view() === 'home'}>

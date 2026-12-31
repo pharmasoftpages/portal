@@ -93,8 +93,7 @@ export function SidebarIndex(props: StorefrontTemplateProps) {
 
   return (
     <div class={`si-shell ${view() === 'stock' ? 'si-shell-stock' : ''}`}>
-      <header class={view() === 'stock' ? 'si-sticky-bar' : 'si-nav-bar'}>
-        <nav class="si-topbar" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Storefront navigation'}>
+      <nav class="si-topbar" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Storefront navigation'}>
           <button
             type="button"
             class={`si-nav-btn ${view() === 'home' ? 'is-active' : ''}`}
@@ -120,9 +119,10 @@ export function SidebarIndex(props: StorefrontTemplateProps) {
           >
             {hi() ? 'लाइसेंस' : 'License'}
           </button>
-        </nav>
+      </nav>
 
-        <Show when={view() === 'stock'}>
+      <Show when={view() === 'stock'}>
+        <div class="si-sticky-bar">
           <div class="si-search-wrap">
             <svg class="si-search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8" />
@@ -137,8 +137,8 @@ export function SidebarIndex(props: StorefrontTemplateProps) {
               aria-label={props.labels.searchPlaceholder}
             />
           </div>
-        </Show>
-      </header>
+        </div>
+      </Show>
 
       {/* Dedicated HOME View */}
       <Show when={view() === 'home'}>

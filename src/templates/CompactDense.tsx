@@ -45,8 +45,7 @@ export function CompactDense(props: StorefrontTemplateProps) {
 
   return (
     <div class="cd-shell">
-      <div class={view() === 'stock' ? 'cd-sticky-bar' : 'cd-nav-bar'}>
-        <nav class="cd-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
+      <nav class="cd-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
           <button
             type="button"
             class={`cd-nav-btn ${view() === 'home' ? 'active' : ''}`}
@@ -73,8 +72,9 @@ export function CompactDense(props: StorefrontTemplateProps) {
           >
             {hi() ? 'लाइसेंस' : 'License'}
           </button>
-        </nav>
-        <Show when={view() === 'stock'}>
+      </nav>
+      <Show when={view() === 'stock'}>
+        <div class="cd-sticky-bar">
           <div class="cd-search-row">
             <input
               type="search"
@@ -85,8 +85,8 @@ export function CompactDense(props: StorefrontTemplateProps) {
             />
             <span class="cd-count">{visible().length}</span>
           </div>
-        </Show>
-      </div>
+        </div>
+      </Show>
 
       <Show when={view() === 'home'}>
         <header class="cd-head">

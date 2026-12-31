@@ -52,8 +52,7 @@ export function OceanDeck(props: StorefrontTemplateProps) {
 
   return (
     <div class="od-shell">
-      <header class={view() === 'stock' ? 'od-sticky-bar' : 'od-nav-bar'}>
-        <nav class="od-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
+      <nav class="od-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
           <button
             type="button"
             class={`od-nav-btn ${view() === 'home' ? 'is-active' : ''}`}
@@ -78,8 +77,9 @@ export function OceanDeck(props: StorefrontTemplateProps) {
           >
             {labelLicense()}
           </button>
-        </nav>
-        <Show when={view() === 'stock'}>
+      </nav>
+      <Show when={view() === 'stock'}>
+        <div class="od-sticky-bar">
           <input
             type="search"
             class="od-search"
@@ -88,8 +88,8 @@ export function OceanDeck(props: StorefrontTemplateProps) {
             onInput={(e) => props.onSearch(e.currentTarget.value)}
             aria-label={props.labels.searchPlaceholder}
           />
-        </Show>
-      </header>
+        </div>
+      </Show>
 
       <Show when={view() === 'home'}>
         <header class="od-wave">

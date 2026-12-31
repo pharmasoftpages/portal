@@ -50,8 +50,7 @@ export function HospitalWard(props: StorefrontTemplateProps) {
 
   return (
     <div class={`hw-shell hw-shell-${view()}`}>
-      <div class={view() === 'stock' ? 'hw-stock-sticky' : 'hw-nav-bar'}>
-        <nav class="hw-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
+      <nav class="hw-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
           <button
             type="button"
             class={`hw-nav-btn ${view() === 'home' ? 'is-active active' : ''}`}
@@ -76,8 +75,9 @@ export function HospitalWard(props: StorefrontTemplateProps) {
           >
             {hi() ? 'लाइसेंस' : 'License'}
           </button>
-        </nav>
-        <Show when={view() === 'stock'}>
+      </nav>
+      <Show when={view() === 'stock'}>
+        <div class="hw-stock-sticky">
           <input
             type="search"
             class="hw-search"
@@ -86,8 +86,8 @@ export function HospitalWard(props: StorefrontTemplateProps) {
             onInput={(e) => props.onSearch(e.currentTarget.value)}
             aria-label={props.labels.searchPlaceholder}
           />
-        </Show>
-      </div>
+        </div>
+      </Show>
 
       <Show when={view() === 'home'}>
         <header class="hw-head">

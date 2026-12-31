@@ -83,9 +83,9 @@ export function ApothecaryReader(props: StorefrontTemplateProps) {
 
   return (
     <div class={`ar-shell ${view() === 'stock' ? 'ar-shell-stock' : ''}`}>
-      <div class={view() === 'stock' ? 'ar-stock-sticky' : 'ar-nav-bar'}>
-        {renderNav()}
-        <Show when={view() === 'stock'}>
+      {renderNav()}
+      <Show when={view() === 'stock'}>
+        <div class="ar-stock-sticky">
           <div class="ar-search-wrap">
             <input
               type="search"
@@ -101,8 +101,8 @@ export function ApothecaryReader(props: StorefrontTemplateProps) {
               </button>
             </Show>
           </div>
-        </Show>
-      </div>
+        </div>
+      </Show>
 
       {/* HOME VIEW */}
       <Show when={view() === 'home'}>

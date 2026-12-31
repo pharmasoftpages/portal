@@ -53,8 +53,7 @@ export function BotanicalCard(props: StorefrontTemplateProps) {
 
   return (
     <div class={`bc-shell bc-view-${view()}`}>
-      <div class={view() === 'stock' ? 'bc-sticky-bar' : 'bc-nav-bar'}>
-        <nav class="bc-nav" aria-label={hi() ? 'स्टोरफ्रंट नेविगेशन' : 'Storefront navigation'}>
+      <nav class="bc-nav" aria-label={hi() ? 'स्टोरफ्रंट नेविगेशन' : 'Storefront navigation'}>
           <button
             type="button"
             class={`bc-nav-btn ${view() === 'home' ? 'is-active' : ''}`}
@@ -79,8 +78,9 @@ export function BotanicalCard(props: StorefrontTemplateProps) {
           >
             {hi() ? 'लाइसेंस' : 'License'}
           </button>
-        </nav>
-        <Show when={view() === 'stock'}>
+      </nav>
+      <Show when={view() === 'stock'}>
+        <div class="bc-sticky-bar">
           <input
             type="search"
             class="bc-search"
@@ -89,8 +89,8 @@ export function BotanicalCard(props: StorefrontTemplateProps) {
             onInput={(e) => props.onSearch(e.currentTarget.value)}
             aria-label={props.labels.searchPlaceholder}
           />
-        </Show>
-      </div>
+        </div>
+      </Show>
 
       <Show when={view() === 'home'}>
         <header class="bc-frame">

@@ -78,9 +78,9 @@ export function SunriseCare(props: StorefrontTemplateProps) {
 
   return (
     <div class="sc-shell" data-view={view()}>
-      <div class={view() === 'stock' ? 'sc-stock-sticky' : 'sc-nav-bar'}>
-        {renderNav()}
-        <Show when={view() === 'stock'}>
+      {renderNav()}
+      <Show when={view() === 'stock'}>
+        <div class="sc-stock-sticky">
           <input
             type="search"
             class="sc-search"
@@ -89,8 +89,8 @@ export function SunriseCare(props: StorefrontTemplateProps) {
             value={props.search}
             onInput={(e) => props.onSearch(e.currentTarget.value)}
           />
-        </Show>
-      </div>
+        </div>
+      </Show>
 
       <Show when={view() === 'home'}>
         <header class="sc-hero">

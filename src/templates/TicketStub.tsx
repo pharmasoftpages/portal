@@ -105,9 +105,11 @@ export function TicketStub(props: StorefrontTemplateProps) {
   return (
     <div class="ts-shell">
       <article class="ts-ticket">
-        <div class={view() === 'stock' ? 'ts-stock-sticky' : 'ts-subbar-pad'}>
+        <div class="ts-subbar-pad">
           {renderNav()}
-          <Show when={view() === 'stock'}>
+        </div>
+        <Show when={view() === 'stock'}>
+          <div class="ts-stock-sticky">
             <input
               type="search"
               class="ts-search"
@@ -115,8 +117,8 @@ export function TicketStub(props: StorefrontTemplateProps) {
               value={props.search}
               onInput={(e) => props.onSearch(e.currentTarget.value)}
             />
-          </Show>
-        </div>
+          </div>
+        </Show>
 
         <Show when={view() === 'home'}>
           <header class="ts-head">
