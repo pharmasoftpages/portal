@@ -53,24 +53,46 @@ export function BotanicalCard(props: StorefrontTemplateProps) {
 
   return (
     <div class={`bc-shell bc-view-${view()}`}>
-      <Show when={view() === 'home'}>
+      <div class={view() === 'stock' ? 'bc-sticky-bar' : 'bc-nav-bar'}>
         <nav class="bc-nav" aria-label={hi() ? 'स्टोरफ्रंट नेविगेशन' : 'Storefront navigation'}>
           <button
             type="button"
-            class="bc-nav-btn is-active"
-            aria-current="page"
+            class={`bc-nav-btn ${view() === 'home' ? 'is-active' : ''}`}
+            aria-current={view() === 'home' ? 'page' : undefined}
             onClick={() => nav('home')}
           >
             {hi() ? 'होम' : 'Home'}
           </button>
-          <button type="button" class="bc-nav-btn" onClick={() => nav('stock')}>
-            {hi() ? 'स्टॉक' : 'Stock'} ({props.stock.length})
+          <button
+            type="button"
+            class={`bc-nav-btn ${view() === 'stock' ? 'is-active active' : ''}`}
+            aria-current={view() === 'stock' ? 'page' : undefined}
+            onClick={() => nav('stock')}
+          >
+            {hi() ? 'स्टॉक' : 'Stock'} ({view() === 'stock' ? visible().length : props.stock.length})
           </button>
-          <button type="button" class="bc-nav-btn" onClick={() => nav('license')}>
+          <button
+            type="button"
+            class={`bc-nav-btn ${view() === 'license' ? 'is-active' : ''}`}
+            aria-current={view() === 'license' ? 'page' : undefined}
+            onClick={() => nav('license')}
+          >
             {hi() ? 'लाइसेंस' : 'License'}
           </button>
         </nav>
+        <Show when={view() === 'stock'}>
+          <input
+            type="search"
+            class="bc-search"
+            placeholder={props.labels.searchPlaceholder}
+            value={props.search}
+            onInput={(e) => props.onSearch(e.currentTarget.value)}
+            aria-label={props.labels.searchPlaceholder}
+          />
+        </Show>
+      </div>
 
+      <Show when={view() === 'home'}>
         <header class="bc-frame">
           <div class="bc-inner">
             <span class="bc-kicker">{props.labels.pharmacySuffix(props.info.pharmacy_type)}</span>
@@ -141,28 +163,6 @@ export function BotanicalCard(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'stock'}>
-        <header class="bc-sticky-bar">
-          <nav class="bc-nav" aria-label={hi() ? 'स्टोरफ्रंट नेविगेशन' : 'Storefront navigation'}>
-            <button type="button" class="bc-nav-btn" onClick={() => nav('home')}>
-              {hi() ? 'होम' : 'Home'}
-            </button>
-            <button type="button" class="bc-nav-btn active" aria-current="page" onClick={() => nav('stock')}>
-              {hi() ? 'स्टॉक' : 'Stock'} ({visible().length})
-            </button>
-            <button type="button" class="bc-nav-btn" onClick={() => nav('license')}>
-              {hi() ? 'लाइसेंस' : 'License'}
-            </button>
-          </nav>
-          <input
-            type="search"
-            class="bc-search"
-            placeholder={props.labels.searchPlaceholder}
-            value={props.search}
-            onInput={(e) => props.onSearch(e.currentTarget.value)}
-            aria-label={props.labels.searchPlaceholder}
-          />
-        </header>
-
         <section class="bc-grid bc-stock-full" aria-label={props.labels.stockTitle}>
           <Show
             when={visible().length > 0}
@@ -178,18 +178,6 @@ export function BotanicalCard(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'license'}>
-        <nav class="bc-nav" aria-label={hi() ? 'लाइसेंस नेविगेशन' : 'License navigation'}>
-          <button type="button" class="bc-nav-btn" onClick={() => nav('home')}>
-            {hi() ? 'होम' : 'Home'}
-          </button>
-          <button type="button" class="bc-nav-btn" onClick={() => nav('stock')}>
-            {hi() ? 'स्टॉक' : 'Stock'} ({props.stock.length})
-          </button>
-          <button type="button" class="bc-nav-btn is-active" aria-current="page" onClick={() => nav('license')}>
-            {hi() ? 'लाइसेंस' : 'License'}
-          </button>
-        </nav>
-
         <header class="bc-frame">
           <div class="bc-inner">
 

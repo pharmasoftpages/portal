@@ -29,10 +29,6 @@
   overflow-wrap: anywhere;
 }
 
-.ns-shell:has(.ns-stock-sticky) {
-  padding-top: 0;
-}
-
 :root[data-theme='dark'] .ns-shell {
   --ns-bg: #09090b;
   --ns-surface: #18181b;

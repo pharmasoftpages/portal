@@ -10,7 +10,6 @@
   box-sizing: border-box;
   min-width: 0;
 }
-.ml-shell.ml-view-stock { padding-top: 0; }
 :root[data-theme='dark'] .ml-shell { color: #f8fafc; }
 .ml-shell *, .ml-shell *::before, .ml-shell *::after { box-sizing: border-box; }
 

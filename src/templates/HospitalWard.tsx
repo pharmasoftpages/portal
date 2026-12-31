@@ -50,32 +50,46 @@ export function HospitalWard(props: StorefrontTemplateProps) {
 
   return (
     <div class={`hw-shell hw-shell-${view()}`}>
-      <Show when={view() === 'home'}>
+      <div class={view() === 'stock' ? 'hw-stock-sticky' : 'hw-nav-bar'}>
         <nav class="hw-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
           <button
             type="button"
-            class="hw-nav-btn is-active"
-            aria-current="page"
+            class={`hw-nav-btn ${view() === 'home' ? 'is-active active' : ''}`}
+            aria-current={view() === 'home' ? 'page' : undefined}
             onClick={() => nav('home')}
           >
             {hi() ? 'होम' : 'Home'}
           </button>
           <button
             type="button"
-            class="hw-nav-btn"
+            class={`hw-nav-btn ${view() === 'stock' ? 'is-active active' : ''}`}
+            aria-current={view() === 'stock' ? 'page' : undefined}
             onClick={() => nav('stock')}
           >
-            {hi() ? 'स्टॉक' : 'Stock'} ({props.stock.length})
+            {hi() ? 'स्टॉक' : 'Stock'} ({view() === 'stock' ? visible().length : props.stock.length})
           </button>
           <button
             type="button"
-            class="hw-nav-btn"
+            class={`hw-nav-btn ${view() === 'license' ? 'is-active active' : ''}`}
+            aria-current={view() === 'license' ? 'page' : undefined}
             onClick={() => nav('license')}
           >
             {hi() ? 'लाइसेंस' : 'License'}
           </button>
         </nav>
+        <Show when={view() === 'stock'}>
+          <input
+            type="search"
+            class="hw-search"
+            placeholder={props.labels.searchPlaceholder}
+            value={props.search}
+            onInput={(e) => props.onSearch(e.currentTarget.value)}
+            aria-label={props.labels.searchPlaceholder}
+          />
+        </Show>
+      </div>
 
+      <Show when={view() === 'home'}>
         <header class="hw-head">
           <div class="hw-head-band">
             <span>{props.labels.pharmacySuffix(props.info.pharmacy_type)}</span>
@@ -150,28 +164,6 @@ export function HospitalWard(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'stock'}>
-        <div class="hw-stock-sticky">
-          <nav class="hw-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
-            <button type="button" class="hw-nav-btn" onClick={() => nav('home')}>
-              {hi() ? 'होम' : 'Home'}
-            </button>
-            <button type="button" class="hw-nav-btn active" aria-current="page" onClick={() => nav('stock')}>
-              {hi() ? 'स्टॉक' : 'Stock'} ({visible().length})
-            </button>
-            <button type="button" class="hw-nav-btn" onClick={() => nav('license')}>
-              {hi() ? 'लाइसेंस' : 'License'}
-            </button>
-          </nav>
-          <input
-            type="search"
-            class="hw-search"
-            placeholder={props.labels.searchPlaceholder}
-            value={props.search}
-            onInput={(e) => props.onSearch(e.currentTarget.value)}
-            aria-label={props.labels.searchPlaceholder}
-          />
-        </div>
-
         <section class="hw-cards" aria-label={props.labels.stockTitle}>
           <Show
             when={visible().length > 0}
@@ -183,18 +175,6 @@ export function HospitalWard(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'license'}>
-        <nav class="hw-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
-          <button type="button" class="hw-nav-btn" onClick={() => nav('home')}>
-            {hi() ? 'होम' : 'Home'}
-          </button>
-          <button type="button" class="hw-nav-btn" onClick={() => nav('stock')}>
-            {hi() ? 'स्टॉक' : 'Stock'} ({props.stock.length})
-          </button>
-          <button type="button" class="hw-nav-btn active" aria-current="page" onClick={() => nav('license')}>
-            {hi() ? 'लाइसेंस' : 'License'}
-          </button>
-        </nav>
-
         <section class="hw-panel">
           <div class="hw-head-band">
             <span>{name()}</span>

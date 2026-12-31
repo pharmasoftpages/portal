@@ -16,9 +16,6 @@
   font-family: ui-monospace, SFMono-Regular, monospace;
   color: var(--bm-ink);
 }
-.bm-shell:has(.bm-sticky-bar) {
-  padding-top: 0;
-}
 :root[data-theme='dark'] .bm-shell {
   --bm-surface: #111111;
   --bm-ink: #f4f4f5;

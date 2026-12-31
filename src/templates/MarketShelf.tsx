@@ -53,26 +53,105 @@ export function MarketShelf(props: StorefrontTemplateProps) {
 
   return (
     <div class="ms-shell">
+      <div class={view() === 'stock' ? 'ms-sticky' : 'ms-nav-bar'}>
+        <nav class="ms-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
+          <button
+            type="button"
+            class={`ms-nav-btn ${view() === 'home' ? 'active' : ''}`}
+            aria-current={view() === 'home' ? 'page' : undefined}
+            onClick={() => nav('home')}
+          >
+            {hi() ? 'होम' : 'Home'}
+          </button>
+          <button
+            type="button"
+            class={`ms-nav-btn ${view() === 'stock' ? 'active' : ''}`}
+            aria-current={view() === 'stock' ? 'page' : undefined}
+            onClick={() => nav('stock')}
+          >
+            {hi() ? 'स्टॉक' : 'Stock'} ({view() === 'stock' ? visible().length : counts().all})
+          </button>
+          <button
+            type="button"
+            class={`ms-nav-btn ${view() === 'license' ? 'active' : ''}`}
+            aria-current={view() === 'license' ? 'page' : undefined}
+            onClick={() => nav('license')}
+          >
+            {hi() ? 'लाइसेंस' : 'License'}
+          </button>
+        </nav>
+
+        <Show when={view() === 'stock'}>
+          <div class="ms-search-wrap">
+            <svg
+              class="ms-search-ico"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="search"
+              class="ms-search-input"
+              placeholder={props.labels.searchPlaceholder}
+              value={props.search}
+              onInput={(e) => props.onSearch(e.currentTarget.value)}
+              aria-label={props.labels.searchPlaceholder}
+            />
+          </div>
+
+          <div class="ms-pills" role="tablist" aria-label={hi() ? 'स्टॉक फ़िल्टर' : 'Stock filter'}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filter() === 'all'}
+              class={`ms-pill ${filter() === 'all' ? 'active' : ''}`}
+              onClick={() => setFilter('all')}
+            >
+              {hi() ? 'सभी' : 'All'} ({counts().all})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filter() === 'in'}
+              class={`ms-pill ${filter() === 'in' ? 'active' : ''}`}
+              onClick={() => setFilter('in')}
+            >
+              {hi() ? 'उपलब्ध' : 'In'} ({counts().in})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filter() === 'low'}
+              class={`ms-pill ${filter() === 'low' ? 'active' : ''}`}
+              onClick={() => setFilter('low')}
+            >
+              {hi() ? 'कम' : 'Low'} ({counts().low})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filter() === 'out'}
+              class={`ms-pill ${filter() === 'out' ? 'active' : ''}`}
+              onClick={() => setFilter('out')}
+            >
+              {hi() ? 'समाप्त' : 'Out'} ({counts().out})
+            </button>
+          </div>
+        </Show>
+      </div>
+
       <Switch>
         {/* =================== HOME VIEW =================== */}
         <Match when={view() === 'home'}>
-          <nav class="ms-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
-            <button
-              type="button"
-              class="ms-nav-btn active"
-              aria-current="page"
-              onClick={() => nav('home')}
-            >
-              {hi() ? 'होम' : 'Home'}
-            </button>
-            <button type="button" class="ms-nav-btn" onClick={() => nav('stock')}>
-              {hi() ? 'स्टॉक' : 'Stock'} ({counts().all})
-            </button>
-            <button type="button" class="ms-nav-btn" onClick={() => nav('license')}>
-              {hi() ? 'लाइसेंस' : 'License'}
-            </button>
-          </nav>
-
           <header class="ms-header">
             <div class="ms-head-top">
               <div class="ms-title-block">
@@ -194,85 +273,6 @@ export function MarketShelf(props: StorefrontTemplateProps) {
 
         {/* =================== STOCK VIEW =================== */}
         <Match when={view() === 'stock'}>
-          <div class="ms-sticky">
-            <nav class="ms-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
-              <button type="button" class="ms-nav-btn" onClick={() => nav('home')}>
-                {hi() ? 'होम' : 'Home'}
-              </button>
-              <button type="button" class="ms-nav-btn active" aria-current="page" onClick={() => nav('stock')}>
-                {hi() ? 'स्टॉक' : 'Stock'} ({visible().length})
-              </button>
-              <button type="button" class="ms-nav-btn" onClick={() => nav('license')}>
-                {hi() ? 'लाइसेंस' : 'License'}
-              </button>
-            </nav>
-
-            <div class="ms-search-wrap">
-              <svg
-                class="ms-search-ico"
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <input
-                type="search"
-                class="ms-search-input"
-                placeholder={props.labels.searchPlaceholder}
-                value={props.search}
-                onInput={(e) => props.onSearch(e.currentTarget.value)}
-                aria-label={props.labels.searchPlaceholder}
-              />
-            </div>
-
-            <div class="ms-pills" role="tablist" aria-label={hi() ? 'स्टॉक फ़िल्टर' : 'Stock filter'}>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={filter() === 'all'}
-                class={`ms-pill ${filter() === 'all' ? 'active' : ''}`}
-                onClick={() => setFilter('all')}
-              >
-                {hi() ? 'सभी' : 'All'} ({counts().all})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={filter() === 'in'}
-                class={`ms-pill ${filter() === 'in' ? 'active' : ''}`}
-                onClick={() => setFilter('in')}
-              >
-                {hi() ? 'उपलब्ध' : 'In'} ({counts().in})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={filter() === 'low'}
-                class={`ms-pill ${filter() === 'low' ? 'active' : ''}`}
-                onClick={() => setFilter('low')}
-              >
-                {hi() ? 'कम' : 'Low'} ({counts().low})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={filter() === 'out'}
-                class={`ms-pill ${filter() === 'out' ? 'active' : ''}`}
-                onClick={() => setFilter('out')}
-              >
-                {hi() ? 'समाप्त' : 'Out'} ({counts().out})
-              </button>
-            </div>
-          </div>
-
           <section class="ms-shelf-section">
             <Show
               when={props.stock.length > 0}
@@ -301,36 +301,6 @@ export function MarketShelf(props: StorefrontTemplateProps) {
 
         {/* =================== LICENSE VIEW =================== */}
         <Match when={view() === 'license'}>
-          <nav class="ms-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
-            <button type="button" class="ms-back-btn" onClick={() => nav('home')}>
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-              <span>{hi() ? 'होम' : 'Home'}</span>
-            </button>
-            <button type="button" class="ms-nav-btn" onClick={() => nav('stock')}>
-              {hi() ? 'स्टॉक' : 'Stock'} ({counts().all})
-            </button>
-            <button
-              type="button"
-              class="ms-nav-btn active"
-              aria-current="page"
-              onClick={() => nav('license')}
-            >
-              {hi() ? 'लाइसेंस' : 'License'}
-            </button>
-          </nav>
-
           <header class="ms-header">
             <div class="ms-head-top">
               <div class="ms-title-block">

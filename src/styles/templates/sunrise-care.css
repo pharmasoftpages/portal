@@ -15,10 +15,6 @@
   overflow-x: clip;
 }
 
-.sc-shell:has(.sc-stock-sticky) {
-  padding-top: 0;
-}
-
 :root[data-theme='dark'] .sc-shell {
   color: #ffedd5;
 }

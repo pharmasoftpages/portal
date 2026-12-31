@@ -45,24 +45,45 @@ export function GlassFloat(props: StorefrontTemplateProps) {
   return (
     <div class="gf-shell">
       <div class="gf-inner">
-        <Show when={view() === 'home'}>
+        <div class={view() === 'stock' ? 'gf-sticky-bar' : 'gf-nav-bar'}>
           <nav class="gf-glass gf-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
             <button
               type="button"
-              class="gf-nav-btn is-active"
-              aria-current="page"
+              class={`gf-nav-btn ${view() === 'home' ? 'is-active' : ''}`}
+              aria-current={view() === 'home' ? 'page' : undefined}
               onClick={() => nav('home')}
             >
               {hi() ? 'होम' : 'Home'}
             </button>
-            <button type="button" class="gf-nav-btn" onClick={() => nav('stock')}>
-              {hi() ? 'स्टॉक' : 'Stock'} ({props.stock.length})
+            <button
+              type="button"
+              class={`gf-nav-btn ${view() === 'stock' ? 'is-active' : ''}`}
+              aria-current={view() === 'stock' ? 'page' : undefined}
+              onClick={() => nav('stock')}
+            >
+              {hi() ? 'स्टॉक' : 'Stock'} ({view() === 'stock' ? visible().length : props.stock.length})
             </button>
-            <button type="button" class="gf-nav-btn" onClick={() => nav('license')}>
+            <button
+              type="button"
+              class={`gf-nav-btn ${view() === 'license' ? 'is-active' : ''}`}
+              aria-current={view() === 'license' ? 'page' : undefined}
+              onClick={() => nav('license')}
+            >
               {hi() ? 'लाइसेंस' : 'License'}
             </button>
           </nav>
+          <Show when={view() === 'stock'}>
+            <input
+              type="search"
+              class="gf-search"
+              placeholder={props.labels.searchPlaceholder}
+              value={props.search}
+              onInput={(e) => props.onSearch(e.currentTarget.value)}
+            />
+          </Show>
+        </div>
 
+        <Show when={view() === 'home'}>
           <header class="gf-glass gf-hero">
             <div class="gf-top">
               <span class="pill pill-unverified">{props.labels.unverified}</span>
@@ -119,27 +140,6 @@ export function GlassFloat(props: StorefrontTemplateProps) {
         </Show>
 
         <Show when={view() === 'stock'}>
-          <div class="gf-sticky-bar">
-            <nav class="gf-glass gf-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
-              <button type="button" class="gf-nav-btn" onClick={() => nav('home')}>
-                {hi() ? 'होम' : 'Home'}
-              </button>
-              <button type="button" class="gf-nav-btn is-active" aria-current="page" onClick={() => nav('stock')}>
-                {hi() ? 'स्टॉक' : 'Stock'} ({visible().length})
-              </button>
-              <button type="button" class="gf-nav-btn" onClick={() => nav('license')}>
-                {hi() ? 'लाइसेंस' : 'License'}
-              </button>
-            </nav>
-            <input
-              type="search"
-              class="gf-search"
-              placeholder={props.labels.searchPlaceholder}
-              value={props.search}
-              onInput={(e) => props.onSearch(e.currentTarget.value)}
-            />
-          </div>
-
           <section class="gf-list" aria-label={props.labels.stockTitle}>
             <Show
               when={visible().length > 0}
@@ -151,23 +151,6 @@ export function GlassFloat(props: StorefrontTemplateProps) {
         </Show>
 
         <Show when={view() === 'license'}>
-          <nav class="gf-glass gf-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
-            <button type="button" class="gf-nav-btn" onClick={() => nav('home')}>
-              {hi() ? '← होम' : '← Home'}
-            </button>
-            <button type="button" class="gf-nav-btn" onClick={() => nav('stock')}>
-              {hi() ? 'स्टॉक' : 'Stock'} ({props.stock.length})
-            </button>
-            <button
-              type="button"
-              class="gf-nav-btn is-active"
-              aria-current="page"
-              onClick={() => nav('license')}
-            >
-              {hi() ? 'लाइसेंस' : 'License'}
-            </button>
-          </nav>
-
           <header class="gf-glass gf-hero">
             <div class="gf-top">
               <span class="pill pill-unverified">{props.labels.unverified}</span>

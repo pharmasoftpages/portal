@@ -11,11 +11,6 @@
   transition: padding-top 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.sd-shell.sd-view-stock,
-.sd-shell.sd-view-license {
-  padding-top: 0;
-}
-
 :root[data-theme='dark'] .sd-shell {
   color: #f1f5f9;
 }

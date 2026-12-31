@@ -78,9 +78,21 @@ export function SunriseCare(props: StorefrontTemplateProps) {
 
   return (
     <div class="sc-shell" data-view={view()}>
-      <Show when={view() === 'home'}>
+      <div class={view() === 'stock' ? 'sc-stock-sticky' : 'sc-nav-bar'}>
         {renderNav()}
+        <Show when={view() === 'stock'}>
+          <input
+            type="search"
+            class="sc-search"
+            placeholder={props.labels.searchPlaceholder}
+            aria-label={props.labels.searchPlaceholder}
+            value={props.search}
+            onInput={(e) => props.onSearch(e.currentTarget.value)}
+          />
+        </Show>
+      </div>
 
+      <Show when={view() === 'home'}>
         <header class="sc-hero">
           <div class="sc-bubble">{hi() ? 'नमस्ते! दवा उपलब्धता नीचे देखें' : 'Welcome! Check live medicine availability below'}</div>
           <h2>{name()}</h2>
@@ -143,18 +155,6 @@ export function SunriseCare(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'stock'}>
-        <div class="sc-stock-sticky">
-          {renderNav()}
-          <input
-            type="search"
-            class="sc-search"
-            placeholder={props.labels.searchPlaceholder}
-            aria-label={props.labels.searchPlaceholder}
-            value={props.search}
-            onInput={(e) => props.onSearch(e.currentTarget.value)}
-          />
-        </div>
-
         <section class="sc-list" aria-label={props.labels.stockTitle}>
           <Show when={visible().length > 0} fallback={<p class="sc-empty">{props.stock.length ? props.labels.noResults : props.labels.emptyCatalog}</p>}>
             <For each={visible()}>{(item) => renderStockCard(item)}</For>
@@ -163,8 +163,6 @@ export function SunriseCare(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'license'}>
-        {renderNav()}
-
         <header class="sc-hero sc-lic-hero">
           <div class="sc-bubble">{hi() ? 'UPFSDA अनुपालन विवरण' : 'UPFSDA Compliance Details'}</div>
           <h2>{name()}</h2>

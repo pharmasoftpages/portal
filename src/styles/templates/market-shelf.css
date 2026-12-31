@@ -27,10 +27,6 @@
   box-sizing: border-box;
 }
 
-.ms-shell:has(.ms-sticky) {
-  padding-top: 0;
-}
-
 .ms-shell *,
 .ms-shell *::before,
 .ms-shell *::after {

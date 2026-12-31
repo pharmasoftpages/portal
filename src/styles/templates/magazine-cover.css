@@ -1,6 +1,5 @@
 /* #18 Magazine Cover (plum-editorial) */
-.mc-shell { box-sizing: border-box; width: 100%; max-width: 800px; margin: 0 auto; padding: 10px 16px 52px; display: grid; gap: 18px; color: #2e1065; overflow-x: clip; }
-.mc-shell:has(.mc-sticky-bar) { padding-top: 0; }
+.mc-shell { box-sizing: border-box; width: 100%; max-width: 800px; margin: 0 auto; padding: 10px 16px 24px; display: grid; gap: 18px; color: #2e1065; overflow-x: clip; }
 :root[data-theme='dark'] .mc-shell { color: #f3e8ff; }
 
 .mc-masthead { border-top: 3px solid #6b21a8; border-bottom: 1.5px solid #6b21a8; padding: 14px 0 18px; display: grid; gap: 12px; }

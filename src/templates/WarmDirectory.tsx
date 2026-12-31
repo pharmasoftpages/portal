@@ -108,11 +108,23 @@ export function WarmDirectory(props: StorefrontTemplateProps) {
 
   return (
     <div class="wd-shell" data-view={view()}>
+      <header class={view() === 'stock' ? 'wd-sticky-header' : 'wd-nav-bar'}>
+        {renderNav()}
+        <Show when={view() === 'stock'}>
+          <input
+            type="search"
+            class="wd-search"
+            placeholder={props.labels.searchPlaceholder}
+            value={props.search}
+            onInput={(e) => props.onSearch(e.currentTarget.value)}
+            aria-label={props.labels.searchPlaceholder}
+          />
+        </Show>
+      </header>
+
       <Switch>
         {/* HOME VIEW: Identity + concise overview + 5-item stock preview */}
         <Match when={view() === 'home'}>
-          {renderNav()}
-
           <header class="wd-hero">
             <Show
               when={comp().pharmPhoto}
@@ -202,19 +214,6 @@ export function WarmDirectory(props: StorefrontTemplateProps) {
 
         {/* STOCK VIEW: Full-height natural scroll with persistent nav + sticky search */}
         <Match when={view() === 'stock'}>
-          <header class="wd-sticky-header">
-            {renderNav()}
-
-            <input
-              type="search"
-              class="wd-search"
-              placeholder={props.labels.searchPlaceholder}
-              value={props.search}
-              onInput={(e) => props.onSearch(e.currentTarget.value)}
-              aria-label={props.labels.searchPlaceholder}
-            />
-          </header>
-
           <section class="wd-catalog wd-catalog-full" aria-label={props.labels.stockTitle}>
             <Show
               when={props.stock.length > 0}
@@ -237,8 +236,6 @@ export function WarmDirectory(props: StorefrontTemplateProps) {
 
         {/* LICENSE VIEW: Dedicated UPFSDA compliance page */}
         <Match when={view() === 'license'}>
-          {renderNav()}
-
           <header class="wd-hero wd-license-hero">
             <Show
               when={comp().pharmPhoto}

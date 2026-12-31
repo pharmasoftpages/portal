@@ -93,34 +93,55 @@ export function SidebarIndex(props: StorefrontTemplateProps) {
 
   return (
     <div class={`si-shell ${view() === 'stock' ? 'si-shell-stock' : ''}`}>
-      {/* Dedicated HOME View */}
-      <Show when={view() === 'home'}>
+      <header class={view() === 'stock' ? 'si-sticky-bar' : 'si-nav-bar'}>
         <nav class="si-topbar" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Storefront navigation'}>
           <button
             type="button"
-            class="si-nav-btn is-active"
-            aria-current="page"
+            class={`si-nav-btn ${view() === 'home' ? 'is-active' : ''}`}
+            aria-current={view() === 'home' ? 'page' : undefined}
             onClick={() => nav('home')}
           >
             {hi() ? 'होम' : 'Home'}
           </button>
           <button
             type="button"
-            class="si-nav-btn"
+            class={`si-nav-btn ${view() === 'stock' ? 'is-active' : ''}`}
+            aria-current={view() === 'stock' ? 'page' : undefined}
             onClick={() => nav('stock')}
           >
             {hi() ? 'स्टॉक' : 'Stock'}
-            <span class="si-nav-count">{props.stock.length}</span>
+            <span class="si-nav-count">{view() === 'stock' ? visible().length : props.stock.length}</span>
           </button>
           <button
             type="button"
-            class="si-nav-btn"
+            class={`si-nav-btn ${view() === 'license' ? 'is-active' : ''}`}
+            aria-current={view() === 'license' ? 'page' : undefined}
             onClick={() => nav('license')}
           >
             {hi() ? 'लाइसेंस' : 'License'}
           </button>
         </nav>
 
+        <Show when={view() === 'stock'}>
+          <div class="si-search-wrap">
+            <svg class="si-search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="search"
+              class="si-search-input"
+              placeholder={props.labels.searchPlaceholder}
+              value={props.search}
+              onInput={(e) => props.onSearch(e.currentTarget.value)}
+              aria-label={props.labels.searchPlaceholder}
+            />
+          </div>
+        </Show>
+      </header>
+
+      {/* Dedicated HOME View */}
+      <Show when={view() === 'home'}>
         <header class="si-hero">
           <div class="si-hero-copy">
             <div class="si-hero-top">
@@ -251,36 +272,6 @@ export function SidebarIndex(props: StorefrontTemplateProps) {
 
       {/* Dedicated STOCK View */}
       <Show when={view() === 'stock'}>
-        <header class="si-sticky-bar">
-          <nav class="si-topbar" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Storefront navigation'}>
-            <button type="button" class="si-nav-btn" onClick={() => nav('home')}>
-              {hi() ? 'होम' : 'Home'}
-            </button>
-            <button type="button" class="si-nav-btn is-active" aria-current="page" onClick={() => nav('stock')}>
-              {hi() ? 'स्टॉक' : 'Stock'}
-              <span class="si-nav-count">{visible().length}</span>
-            </button>
-            <button type="button" class="si-nav-btn" onClick={() => nav('license')}>
-              {hi() ? 'लाइसेंस' : 'License'}
-            </button>
-          </nav>
-
-          <div class="si-search-wrap">
-            <svg class="si-search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              type="search"
-              class="si-search-input"
-              placeholder={props.labels.searchPlaceholder}
-              value={props.search}
-              onInput={(e) => props.onSearch(e.currentTarget.value)}
-              aria-label={props.labels.searchPlaceholder}
-            />
-          </div>
-        </header>
-
         <section class="si-body">
           <Show
             when={props.stock.length > 0}
@@ -319,27 +310,6 @@ export function SidebarIndex(props: StorefrontTemplateProps) {
 
       {/* Dedicated LICENSE / UPFSDA Compliance View */}
       <Show when={view() === 'license'}>
-        <nav class="si-topbar" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Storefront navigation'}>
-          <button type="button" class="si-nav-btn" onClick={() => nav('home')}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-            <span>{hi() ? 'होम' : 'Home'}</span>
-          </button>
-          <button type="button" class="si-nav-btn" onClick={() => nav('stock')}>
-            {hi() ? 'स्टॉक' : 'Stock'}
-            <span class="si-nav-count">{props.stock.length}</span>
-          </button>
-          <button
-            type="button"
-            class="si-nav-btn is-active"
-            aria-current="page"
-            onClick={() => nav('license')}
-          >
-            {hi() ? 'लाइसेंस' : 'License'}
-          </button>
-        </nav>
-
         <header class="si-license-hero">
           <div class="si-hero-top">
             <span class="pill pill-unverified">{props.labels.unverified}</span>

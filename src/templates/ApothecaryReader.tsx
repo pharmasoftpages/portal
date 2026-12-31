@@ -83,10 +83,29 @@ export function ApothecaryReader(props: StorefrontTemplateProps) {
 
   return (
     <div class={`ar-shell ${view() === 'stock' ? 'ar-shell-stock' : ''}`}>
+      <div class={view() === 'stock' ? 'ar-stock-sticky' : 'ar-nav-bar'}>
+        {renderNav()}
+        <Show when={view() === 'stock'}>
+          <div class="ar-search-wrap">
+            <input
+              type="search"
+              class="ar-search-input"
+              placeholder={props.labels.searchPlaceholder}
+              value={props.search}
+              onInput={(e) => props.onSearch(e.currentTarget.value)}
+              aria-label={props.labels.searchPlaceholder}
+            />
+            <Show when={props.search}>
+              <button type="button" class="ar-clear" onClick={() => props.onSearch('')} aria-label={hi() ? 'साफ़ करें' : 'Clear'}>
+                {hi() ? 'साफ़ करें' : 'Clear'}
+              </button>
+            </Show>
+          </div>
+        </Show>
+      </div>
+
       {/* HOME VIEW */}
       <Show when={view() === 'home'}>
-        {renderNav()}
-
         <header class="ar-header">
           <div class="ar-kicker">
             <span>{props.labels.pharmacySuffix(props.info.pharmacy_type)}</span>
@@ -173,26 +192,6 @@ export function ApothecaryReader(props: StorefrontTemplateProps) {
 
       {/* STOCK VIEW (dedicated full-height route, persistent nav + sticky search) */}
       <Show when={view() === 'stock'}>
-        <div class="ar-stock-sticky">
-          {renderNav()}
-
-          <div class="ar-search-wrap">
-            <input
-              type="search"
-              class="ar-search-input"
-              placeholder={props.labels.searchPlaceholder}
-              value={props.search}
-              onInput={(e) => props.onSearch(e.currentTarget.value)}
-              aria-label={props.labels.searchPlaceholder}
-            />
-            <Show when={props.search}>
-              <button type="button" class="ar-clear" onClick={() => props.onSearch('')} aria-label={hi() ? 'साफ़ करें' : 'Clear'}>
-                {hi() ? 'साफ़ करें' : 'Clear'}
-              </button>
-            </Show>
-          </div>
-        </div>
-
         <section class="ar-catalog ar-catalog-full">
           <Show
             when={props.stock.length > 0}
@@ -212,8 +211,6 @@ export function ApothecaryReader(props: StorefrontTemplateProps) {
 
       {/* LICENSE VIEW (dedicated UPFSDA compliance page) */}
       <Show when={view() === 'license'}>
-        {renderNav()}
-
         <header class="ar-header">
           <div class="ar-kicker">
             <span>{hi() ? 'UPFSDA अनुपालन' : 'UPFSDA Compliance'}</span>

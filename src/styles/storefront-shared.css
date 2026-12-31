@@ -1350,12 +1350,20 @@
 .sf-micro-footer {
   width: 100%;
   max-width: 960px;
+  min-width: 0;
+  box-sizing: border-box;
   margin: 0 auto;
-  padding: 16px 16px calc(108px + env(safe-area-inset-bottom, 0px));
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid rgba(148, 163, 184, 0.2);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   text-align: center;
+  overflow-wrap: anywhere;
+}
+
+:is(.ck-root, .bt-shell) ~ .sf-micro-footer {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
 
 .sf-micro-links {
@@ -1431,7 +1439,8 @@
 }
 
 @media (min-width: 900px) {
-  .sf-micro-footer {
+  .sf-micro-footer,
+  :is(.ck-root, .bt-shell) ~ .sf-micro-footer {
     padding-bottom: 24px;
   }
 }

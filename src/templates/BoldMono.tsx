@@ -89,9 +89,58 @@ export function BoldMono(props: StorefrontTemplateProps) {
 
   return (
     <div class={`bm-shell bm-view-${view()}`}>
-      <Show when={view() === 'home'}>
+      <div class={view() === 'stock' ? 'bm-sticky-bar' : 'bm-nav-bar'}>
         <NavBar />
+        <Show when={view() === 'stock'}>
+          <input
+            type="search"
+            class="bm-search"
+            placeholder={props.labels.searchPlaceholder}
+            value={props.search}
+            onInput={(e) => props.onSearch(e.currentTarget.value)}
+            aria-label={props.labels.searchPlaceholder}
+          />
 
+          <div class="bm-filters" role="group" aria-label={hi() ? 'उपलब्धता फ़िल्टर' : 'Filter by availability'}>
+            <button
+              type="button"
+              class={`bm-chip ${statusFilter() === 'all' ? 'is-active' : ''}`}
+              onClick={() => setStatusFilter('all')}
+            >
+              {hi() ? 'सभी' : 'ALL'} ({counts().all})
+            </button>
+            <button
+              type="button"
+              class={`bm-chip ${statusFilter() === 'in' ? 'is-active' : ''}`}
+              onClick={() => setStatusFilter('in')}
+            >
+              {hi() ? 'उपलब्ध' : 'IN'} ({counts().in})
+            </button>
+            <button
+              type="button"
+              class={`bm-chip ${statusFilter() === 'low' ? 'is-active' : ''}`}
+              onClick={() => setStatusFilter('low')}
+            >
+              {hi() ? 'कम' : 'LOW'} ({counts().low})
+            </button>
+            <button
+              type="button"
+              class={`bm-chip ${statusFilter() === 'out' ? 'is-active' : ''}`}
+              onClick={() => setStatusFilter('out')}
+            >
+              {hi() ? 'समाप्त' : 'OUT'} ({counts().out})
+            </button>
+          </div>
+
+          <div class="bm-count">
+            {hi()
+              ? `${visible().length} / ${props.stock.length} आइटम`
+              : `${visible().length} / ${props.stock.length} items`}
+          </div>
+        </Show>
+      </div>
+
+      <Show when={view() === 'home'}>
         <header class="bm-head">
           <div class="bm-top">
             <span>{props.labels.pharmacySuffix(props.info.pharmacy_type).toUpperCase()}</span>
@@ -191,56 +240,6 @@ export function BoldMono(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'stock'}>
-        <div class="bm-sticky-bar">
-          <NavBar />
-
-          <input
-            type="search"
-            class="bm-search"
-            placeholder={props.labels.searchPlaceholder}
-            value={props.search}
-            onInput={(e) => props.onSearch(e.currentTarget.value)}
-            aria-label={props.labels.searchPlaceholder}
-          />
-
-          <div class="bm-filters" role="group" aria-label={hi() ? 'उपलब्धता फ़िल्टर' : 'Filter by availability'}>
-            <button
-              type="button"
-              class={`bm-chip ${statusFilter() === 'all' ? 'is-active' : ''}`}
-              onClick={() => setStatusFilter('all')}
-            >
-              {hi() ? 'सभी' : 'ALL'} ({counts().all})
-            </button>
-            <button
-              type="button"
-              class={`bm-chip ${statusFilter() === 'in' ? 'is-active' : ''}`}
-              onClick={() => setStatusFilter('in')}
-            >
-              {hi() ? 'उपलब्ध' : 'IN'} ({counts().in})
-            </button>
-            <button
-              type="button"
-              class={`bm-chip ${statusFilter() === 'low' ? 'is-active' : ''}`}
-              onClick={() => setStatusFilter('low')}
-            >
-              {hi() ? 'कम' : 'LOW'} ({counts().low})
-            </button>
-            <button
-              type="button"
-              class={`bm-chip ${statusFilter() === 'out' ? 'is-active' : ''}`}
-              onClick={() => setStatusFilter('out')}
-            >
-              {hi() ? 'समाप्त' : 'OUT'} ({counts().out})
-            </button>
-          </div>
-
-          <div class="bm-count">
-            {hi()
-              ? `${visible().length} / ${props.stock.length} आइटम`
-              : `${visible().length} / ${props.stock.length} items`}
-          </div>
-        </div>
-
         <section class="bm-table" aria-label={props.labels.stockTitle}>
           <Show
             when={visible().length > 0}
@@ -252,8 +251,6 @@ export function BoldMono(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'license'}>
-        <NavBar />
-
         <header class="bm-head">
           <div class="bm-top">
             <span>{hi() ? 'UPFSDA अनुपालन' : 'UPFSDA COMPLIANCE'}</span>

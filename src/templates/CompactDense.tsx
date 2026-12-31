@@ -45,6 +45,49 @@ export function CompactDense(props: StorefrontTemplateProps) {
 
   return (
     <div class="cd-shell">
+      <div class={view() === 'stock' ? 'cd-sticky-bar' : 'cd-nav-bar'}>
+        <nav class="cd-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
+          <button
+            type="button"
+            class={`cd-nav-btn ${view() === 'home' ? 'active' : ''}`}
+            aria-current={view() === 'home' ? 'page' : undefined}
+            onClick={() => nav('home')}
+          >
+            {hi() ? 'होम' : 'Home'}
+          </button>
+          <button
+            type="button"
+            class={`cd-nav-btn ${view() === 'stock' ? 'active' : ''}`}
+            aria-current={view() === 'stock' ? 'page' : undefined}
+            onClick={() => nav('stock')}
+          >
+            {hi()
+              ? `स्टॉक (${view() === 'stock' ? visible().length : props.stock.length})`
+              : `Stock (${view() === 'stock' ? visible().length : props.stock.length})`}
+          </button>
+          <button
+            type="button"
+            class={`cd-nav-btn ${view() === 'license' ? 'active' : ''}`}
+            aria-current={view() === 'license' ? 'page' : undefined}
+            onClick={() => nav('license')}
+          >
+            {hi() ? 'लाइसेंस' : 'License'}
+          </button>
+        </nav>
+        <Show when={view() === 'stock'}>
+          <div class="cd-search-row">
+            <input
+              type="search"
+              class="cd-search"
+              placeholder={props.labels.searchPlaceholder}
+              value={props.search}
+              onInput={(e) => props.onSearch(e.currentTarget.value)}
+            />
+            <span class="cd-count">{visible().length}</span>
+          </div>
+        </Show>
+      </div>
+
       <Show when={view() === 'home'}>
         <header class="cd-head">
           <div class="tpl-pharm-row">
@@ -75,18 +118,6 @@ export function CompactDense(props: StorefrontTemplateProps) {
             </div>
           </Show>
         </header>
-
-        <nav class="cd-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
-          <button type="button" class="cd-nav-btn active" aria-current="page" onClick={() => nav('home')}>
-            {hi() ? 'होम' : 'Home'}
-          </button>
-          <button type="button" class="cd-nav-btn" onClick={() => nav('stock')}>
-            {hi() ? `स्टॉक (${props.stock.length})` : `Stock (${props.stock.length})`}
-          </button>
-          <button type="button" class="cd-nav-btn" onClick={() => nav('license')}>
-            {hi() ? 'लाइसेंस' : 'License'}
-          </button>
-        </nav>
 
         <section class="cd-overview" aria-label={hi() ? 'संक्षिप्त विवरण' : 'Overview'}>
           <div class="cd-stat">
@@ -127,30 +158,6 @@ export function CompactDense(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'stock'}>
-        <div class="cd-sticky-bar">
-          <nav class="cd-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
-            <button type="button" class="cd-nav-btn" onClick={() => nav('home')}>
-              {hi() ? 'होम' : 'Home'}
-            </button>
-            <button type="button" class="cd-nav-btn active" aria-current="page" onClick={() => nav('stock')}>
-              {hi() ? `स्टॉक (${visible().length})` : `Stock (${visible().length})`}
-            </button>
-            <button type="button" class="cd-nav-btn" onClick={() => nav('license')}>
-              {hi() ? 'लाइसेंस' : 'License'}
-            </button>
-          </nav>
-          <div class="cd-search-row">
-            <input
-              type="search"
-              class="cd-search"
-              placeholder={props.labels.searchPlaceholder}
-              value={props.search}
-              onInput={(e) => props.onSearch(e.currentTarget.value)}
-            />
-            <span class="cd-count">{visible().length}</span>
-          </div>
-        </div>
-
         <section class="cd-list" aria-label={props.labels.stockTitle}>
           <Show
             when={visible().length > 0}
@@ -162,18 +169,6 @@ export function CompactDense(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'license'}>
-        <nav class="cd-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
-          <button type="button" class="cd-nav-btn" onClick={() => nav('home')}>
-            {hi() ? '← होम' : '← Home'}
-          </button>
-          <button type="button" class="cd-nav-btn" onClick={() => nav('stock')}>
-            {hi() ? `स्टॉक (${props.stock.length})` : `Stock (${props.stock.length})`}
-          </button>
-          <button type="button" class="cd-nav-btn active" aria-current="page" onClick={() => nav('license')}>
-            {hi() ? 'लाइसेंस' : 'License'}
-          </button>
-        </nav>
-
         <header class="cd-head">
           <div class="tpl-pharm-row">
             <Show when={comp().pharmPhoto}>

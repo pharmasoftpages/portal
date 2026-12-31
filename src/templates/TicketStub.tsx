@@ -105,6 +105,19 @@ export function TicketStub(props: StorefrontTemplateProps) {
   return (
     <div class="ts-shell">
       <article class="ts-ticket">
+        <div class={view() === 'stock' ? 'ts-stock-sticky' : 'ts-subbar-pad'}>
+          {renderNav()}
+          <Show when={view() === 'stock'}>
+            <input
+              type="search"
+              class="ts-search"
+              placeholder={props.labels.searchPlaceholder}
+              value={props.search}
+              onInput={(e) => props.onSearch(e.currentTarget.value)}
+            />
+          </Show>
+        </div>
+
         <Show when={view() === 'home'}>
           <header class="ts-head">
             <div class="ts-stamp">{props.labels.unverified}</div>
@@ -112,7 +125,6 @@ export function TicketStub(props: StorefrontTemplateProps) {
             <p class="ts-sub">{props.labels.pharmacySuffix(props.info.pharmacy_type)}</p>
             <Show when={address()}><p class="ts-addr">{address()}</p></Show>
             <div class="ts-barcode" aria-hidden="true" />
-            {renderNav()}
           </header>
 
           {renderTear()}
@@ -173,17 +185,6 @@ export function TicketStub(props: StorefrontTemplateProps) {
         </Show>
 
         <Show when={view() === 'stock'}>
-          <div class="ts-stock-sticky">
-            {renderNav()}
-            <input
-              type="search"
-              class="ts-search"
-              placeholder={props.labels.searchPlaceholder}
-              value={props.search}
-              onInput={(e) => props.onSearch(e.currentTarget.value)}
-            />
-          </div>
-
           <section class="ts-items ts-stock-list-wrap">
             <Show when={visible().length > 0} fallback={<p class="ts-empty">{props.stock.length ? props.labels.noResults : props.labels.emptyCatalog}</p>}>
               {renderSlipRows(visible())}
@@ -192,10 +193,6 @@ export function TicketStub(props: StorefrontTemplateProps) {
         </Show>
 
         <Show when={view() === 'license'}>
-          <div class="ts-subbar-pad">
-            {renderNav()}
-          </div>
-
           <header class="ts-head ts-head-compact">
             <div class="ts-stamp">{props.labels.unverified}</div>
             <h2>{name()}</h2>

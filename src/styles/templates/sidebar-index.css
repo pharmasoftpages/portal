@@ -20,7 +20,7 @@
   max-width: 1040px;
   min-width: 0;
   margin: 0 auto;
-  padding: 10px 14px 48px;
+  padding: 10px 14px 24px;
   display: grid;
   gap: 14px;
   color: var(--si-ink);
@@ -28,8 +28,7 @@
 }
 
 .si-shell-stock {
-  padding-top: 0;
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
 }
 
 :root[data-theme='dark'] .si-shell {

@@ -47,32 +47,49 @@ export function NightShift(props: StorefrontTemplateProps) {
 
   return (
     <div class={`ns-shell ns-view-${view()}`}>
-      <Show when={view() === 'home'}>
+      <header class={view() === 'stock' ? 'ns-stock-sticky' : 'ns-nav-bar'}>
         <nav class="ns-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
           <button
             type="button"
-            class="ns-nav-btn active"
-            aria-current="page"
+            class={`ns-nav-btn ${view() === 'home' ? 'active' : ''}`}
+            aria-current={view() === 'home' ? 'page' : undefined}
             onClick={() => nav('home')}
           >
             {hi() ? 'होम' : 'Home'}
           </button>
           <button
             type="button"
-            class="ns-nav-btn"
+            class={`ns-nav-btn ${view() === 'stock' ? 'active' : ''}`}
+            aria-current={view() === 'stock' ? 'page' : undefined}
             onClick={() => nav('stock')}
           >
-            {hi() ? `स्टॉक (${props.stock.length})` : `Stock (${props.stock.length})`}
+            {hi()
+              ? `स्टॉक (${view() === 'stock' ? visible().length : props.stock.length})`
+              : `Stock (${view() === 'stock' ? visible().length : props.stock.length})`}
           </button>
           <button
             type="button"
-            class="ns-nav-btn"
+            class={`ns-nav-btn ${view() === 'license' ? 'active' : ''}`}
+            aria-current={view() === 'license' ? 'page' : undefined}
             onClick={() => nav('license')}
           >
             {hi() ? 'लाइसेंस' : 'License'}
           </button>
         </nav>
+        <Show when={view() === 'stock'}>
+          <div class="ns-search-wrap">
+            <input
+              type="search"
+              class="ns-search"
+              placeholder={props.labels.searchPlaceholder}
+              value={props.search}
+              onInput={(e) => props.onSearch(e.currentTarget.value)}
+            />
+          </div>
+        </Show>
+      </header>
 
+      <Show when={view() === 'home'}>
         <header class="ns-hero">
           <div class="ns-live">
             <span class="ns-pulse" />
@@ -159,29 +176,6 @@ export function NightShift(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'stock'}>
-        <header class="ns-stock-sticky">
-          <nav class="ns-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
-            <button type="button" class="ns-nav-btn" onClick={() => nav('home')}>
-              {hi() ? 'होम' : 'Home'}
-            </button>
-            <button type="button" class="ns-nav-btn active" aria-current="page" onClick={() => nav('stock')}>
-              {hi() ? `स्टॉक (${visible().length})` : `Stock (${visible().length})`}
-            </button>
-            <button type="button" class="ns-nav-btn" onClick={() => nav('license')}>
-              {hi() ? 'लाइसेंस' : 'License'}
-            </button>
-          </nav>
-          <div class="ns-search-wrap">
-            <input
-              type="search"
-              class="ns-search"
-              placeholder={props.labels.searchPlaceholder}
-              value={props.search}
-              onInput={(e) => props.onSearch(e.currentTarget.value)}
-            />
-          </div>
-        </header>
-
         <section class="ns-list ns-stock-list" aria-label={props.labels.stockTitle}>
           <Show
             when={visible().length > 0}
@@ -197,31 +191,6 @@ export function NightShift(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'license'}>
-        <nav class="ns-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
-          <button
-            type="button"
-            class="ns-nav-btn"
-            onClick={() => nav('home')}
-          >
-            {hi() ? '← होम' : '← Home'}
-          </button>
-          <button
-            type="button"
-            class="ns-nav-btn"
-            onClick={() => nav('stock')}
-          >
-            {hi() ? `स्टॉक (${props.stock.length})` : `Stock (${props.stock.length})`}
-          </button>
-          <button
-            type="button"
-            class="ns-nav-btn active"
-            aria-current="page"
-            onClick={() => nav('license')}
-          >
-            {hi() ? 'लाइसेंस' : 'License'}
-          </button>
-        </nav>
-
         <section class="ns-license-card" aria-label={hi() ? 'लाइसेंस एवं अनुपालन' : 'License & Compliance'}>
           <div class="ns-live">
             <span class="ns-pulse" />

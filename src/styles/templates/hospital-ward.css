@@ -13,9 +13,6 @@
 :root[data-theme='dark'] .hw-shell {
   color: #e0f2fe;
 }
-.hw-shell-stock {
-  padding-top: 0;
-}
 
 .hw-head,
 .hw-panel {

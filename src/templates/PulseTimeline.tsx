@@ -76,6 +76,83 @@ export function PulseTimeline(props: StorefrontTemplateProps) {
 
   return (
     <div class="pt-shell">
+      <header class={view() === 'stock' ? 'pt-sticky-bar' : 'pt-nav-bar'}>
+        <nav class="pt-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
+          <button
+            type="button"
+            class={`pt-nav-btn ${view() === 'home' ? 'active' : ''}`}
+            aria-current={view() === 'home' ? 'page' : undefined}
+            onClick={() => nav('home')}
+          >
+            {hi() ? 'होम' : 'Home'}
+          </button>
+          <button
+            type="button"
+            class={`pt-nav-btn ${view() === 'stock' ? 'active' : ''}`}
+            aria-current={view() === 'stock' ? 'page' : undefined}
+            onClick={() => nav('stock')}
+          >
+            {hi() ? 'स्टॉक' : 'Stock'} ({counts().all})
+          </button>
+          <button
+            type="button"
+            class={`pt-nav-btn ${view() === 'license' ? 'active' : ''}`}
+            aria-current={view() === 'license' ? 'page' : undefined}
+            onClick={() => nav('license')}
+          >
+            {hi() ? 'लाइसेंस' : 'License'}
+          </button>
+        </nav>
+
+        <Show when={view() === 'stock'}>
+          <div class="pt-search-wrap">
+            <svg class="pt-search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="search"
+              class="pt-search-input"
+              placeholder={props.labels.searchPlaceholder}
+              value={props.search}
+              onInput={(e) => props.onSearch(e.currentTarget.value)}
+              aria-label={props.labels.searchPlaceholder}
+            />
+          </div>
+
+          <div class="pt-filter-strip" role="group" aria-label={hi() ? 'उपलब्धता फ़िल्टर' : 'Filter by availability'}>
+            <button
+              type="button"
+              class={`pt-pill ${filter() === 'all' ? 'active' : ''}`}
+              onClick={() => setFilter('all')}
+            >
+              {hi() ? 'सभी' : 'All'} ({counts().all})
+            </button>
+            <button
+              type="button"
+              class={`pt-pill pt-pill-in ${filter() === 'in' ? 'active' : ''}`}
+              onClick={() => setFilter(filter() === 'in' ? 'all' : 'in')}
+            >
+              {hi() ? 'उपलब्ध' : 'In Stock'} ({counts().in})
+            </button>
+            <button
+              type="button"
+              class={`pt-pill pt-pill-low ${filter() === 'low' ? 'active' : ''}`}
+              onClick={() => setFilter(filter() === 'low' ? 'all' : 'low')}
+            >
+              {hi() ? 'कम' : 'Low'} ({counts().low})
+            </button>
+            <button
+              type="button"
+              class={`pt-pill pt-pill-out ${filter() === 'out' ? 'active' : ''}`}
+              onClick={() => setFilter(filter() === 'out' ? 'all' : 'out')}
+            >
+              {hi() ? 'समाप्त' : 'Out'} ({counts().out})
+            </button>
+          </div>
+        </Show>
+      </header>
+
       <Show when={view() === 'home'}>
         <header class="pt-hero">
           <div class="pt-hero-row">
@@ -112,31 +189,6 @@ export function PulseTimeline(props: StorefrontTemplateProps) {
             </Show>
           </div>
         </header>
-
-        <nav class="pt-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
-          <button
-            type="button"
-            class="pt-nav-btn active"
-            aria-current="page"
-            onClick={() => nav('home')}
-          >
-            {hi() ? 'होम' : 'Home'}
-          </button>
-          <button
-            type="button"
-            class="pt-nav-btn"
-            onClick={() => nav('stock')}
-          >
-            {hi() ? 'स्टॉक' : 'Stock'} ({counts().all})
-          </button>
-          <button
-            type="button"
-            class="pt-nav-btn"
-            onClick={() => nav('license')}
-          >
-            {hi() ? 'लाइसेंस' : 'License'}
-          </button>
-        </nav>
 
         {/* Horizontal Snap-Scroll Overview Rail */}
         <section class="pt-rail" aria-label={hi() ? 'स्टोर विवरण' : 'Store details'}>
@@ -254,66 +306,6 @@ export function PulseTimeline(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'stock'}>
-        <header class="pt-sticky-bar">
-          <nav class="pt-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
-            <button type="button" class="pt-nav-btn" onClick={() => nav('home')}>
-              {hi() ? 'होम' : 'Home'}
-            </button>
-            <button type="button" class="pt-nav-btn active" aria-current="page" onClick={() => nav('stock')}>
-              {hi() ? 'स्टॉक' : 'Stock'} ({counts().all})
-            </button>
-            <button type="button" class="pt-nav-btn" onClick={() => nav('license')}>
-              {hi() ? 'लाइसेंस' : 'License'}
-            </button>
-          </nav>
-
-          <div class="pt-search-wrap">
-            <svg class="pt-search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              type="search"
-              class="pt-search-input"
-              placeholder={props.labels.searchPlaceholder}
-              value={props.search}
-              onInput={(e) => props.onSearch(e.currentTarget.value)}
-              aria-label={props.labels.searchPlaceholder}
-            />
-          </div>
-
-          <div class="pt-filter-strip" role="group" aria-label={hi() ? 'उपलब्धता फ़िल्टर' : 'Filter by availability'}>
-            <button
-              type="button"
-              class={`pt-pill ${filter() === 'all' ? 'active' : ''}`}
-              onClick={() => setFilter('all')}
-            >
-              {hi() ? 'सभी' : 'All'} ({counts().all})
-            </button>
-            <button
-              type="button"
-              class={`pt-pill pt-pill-in ${filter() === 'in' ? 'active' : ''}`}
-              onClick={() => setFilter(filter() === 'in' ? 'all' : 'in')}
-            >
-              {hi() ? 'उपलब्ध' : 'In Stock'} ({counts().in})
-            </button>
-            <button
-              type="button"
-              class={`pt-pill pt-pill-low ${filter() === 'low' ? 'active' : ''}`}
-              onClick={() => setFilter(filter() === 'low' ? 'all' : 'low')}
-            >
-              {hi() ? 'कम' : 'Low'} ({counts().low})
-            </button>
-            <button
-              type="button"
-              class={`pt-pill pt-pill-out ${filter() === 'out' ? 'active' : ''}`}
-              onClick={() => setFilter(filter() === 'out' ? 'all' : 'out')}
-            >
-              {hi() ? 'समाप्त' : 'Out'} ({counts().out})
-            </button>
-          </div>
-        </header>
-
         <section class="pt-list-section pt-stock-page">
           <div class="pt-list-head">
             <span class="pt-count-meta">
@@ -357,18 +349,6 @@ export function PulseTimeline(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'license'}>
-        <nav class="pt-nav" aria-label={hi() ? 'स्टोर नेविगेशन' : 'Store navigation'}>
-          <button type="button" class="pt-nav-btn" onClick={() => nav('home')}>
-            {hi() ? 'होम' : 'Home'}
-          </button>
-          <button type="button" class="pt-nav-btn" onClick={() => nav('stock')}>
-            {hi() ? 'स्टॉक' : 'Stock'} ({counts().all})
-          </button>
-          <button type="button" class="pt-nav-btn active" aria-current="page" onClick={() => nav('license')}>
-            {hi() ? 'लाइसेंस' : 'License'}
-          </button>
-        </nav>
-
         <header class="pt-subhead">
           <div class="pt-subhead-id">
             <span class="pt-pulse-tag">

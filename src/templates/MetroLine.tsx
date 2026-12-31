@@ -77,25 +77,27 @@ export function MetroLine(props: StorefrontTemplateProps) {
 
   return (
     <div class={`ml-shell ml-view-${view()}`}>
-      <Switch>
-        <Match when={view() === 'stock'}>
-          <div class="ml-stock-sticky">
-            <div class="ml-stripe" />
-            {renderNav()}
-            <div class="ml-stock-bar-in">
-              <div class="ml-bar">
-                <input
-                  type="search"
-                  class="ml-search"
-                  placeholder={props.labels.searchPlaceholder}
-                  aria-label={props.labels.searchPlaceholder}
-                  value={props.search}
-                  onInput={(e) => props.onSearch(e.currentTarget.value)}
-                />
-              </div>
+      <div class={view() === 'stock' ? 'ml-stock-sticky' : 'ml-nav-bar'}>
+        <div class="ml-stripe" />
+        {renderNav()}
+        <Show when={view() === 'stock'}>
+          <div class="ml-stock-bar-in">
+            <div class="ml-bar">
+              <input
+                type="search"
+                class="ml-search"
+                placeholder={props.labels.searchPlaceholder}
+                aria-label={props.labels.searchPlaceholder}
+                value={props.search}
+                onInput={(e) => props.onSearch(e.currentTarget.value)}
+              />
             </div>
           </div>
+        </Show>
+      </div>
 
+      <Switch>
+        <Match when={view() === 'stock'}>
           <section class="ml-board" aria-label={props.labels.stockTitle}>
             <Show
               when={visible().length > 0}
@@ -108,8 +110,6 @@ export function MetroLine(props: StorefrontTemplateProps) {
 
         <Match when={view() === 'license'}>
           <header class="ml-header">
-            <div class="ml-stripe" />
-            {renderNav()}
             <div class="ml-head-in">
               <div class="ml-kicker">{hi() ? 'यूपीएफएसडीए अनुपालन विवरण' : 'UPFSDA Compliance Record'}</div>
               <h2>{name()}</h2>
@@ -218,8 +218,6 @@ export function MetroLine(props: StorefrontTemplateProps) {
 
         <Match when={true}>
           <header class="ml-header">
-            <div class="ml-stripe" />
-            {renderNav()}
             <div class="ml-head-in">
               <div class="ml-kicker">{props.labels.pharmacySuffix(props.info.pharmacy_type)} / {props.labels.unverified}</div>
               <h2>{name()}</h2>

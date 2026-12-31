@@ -52,6 +52,45 @@ export function MagazineCover(props: StorefrontTemplateProps) {
 
   return (
     <div class="mc-shell">
+      <div class={view() === 'stock' ? 'mc-sticky-bar' : 'mc-nav-bar'}>
+        <nav class="mc-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
+          <button
+            type="button"
+            class={`mc-nav-btn ${view() === 'home' ? 'is-active' : ''}`}
+            aria-current={view() === 'home' ? 'page' : undefined}
+            onClick={() => nav('home')}
+          >
+            {hi() ? 'होम' : 'Home'}
+          </button>
+          <button
+            type="button"
+            class={`mc-nav-btn ${view() === 'stock' ? 'is-active' : ''}`}
+            aria-current={view() === 'stock' ? 'page' : undefined}
+            onClick={() => nav('stock')}
+          >
+            {hi() ? 'स्टॉक' : 'Stock'} ({view() === 'stock' ? visible().length : props.stock.length})
+          </button>
+          <button
+            type="button"
+            class={`mc-nav-btn ${view() === 'license' ? 'is-active' : ''}`}
+            aria-current={view() === 'license' ? 'page' : undefined}
+            onClick={() => nav('license')}
+          >
+            {hi() ? 'लाइसेंस' : 'License'}
+          </button>
+        </nav>
+        <Show when={view() === 'stock'}>
+          <input
+            type="search"
+            class="mc-search"
+            placeholder={props.labels.searchPlaceholder}
+            value={props.search}
+            onInput={(e) => props.onSearch(e.currentTarget.value)}
+            aria-label={props.labels.searchPlaceholder}
+          />
+        </Show>
+      </div>
+
       <Show when={view() === 'home'}>
         <header class="mc-masthead">
           <div class="mc-rule-top">
@@ -79,17 +118,6 @@ export function MagazineCover(props: StorefrontTemplateProps) {
               </div>
             </Show>
           </div>
-          <nav class="mc-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
-            <button type="button" class="mc-nav-btn is-active" aria-current="page" onClick={() => nav('home')}>
-              {hi() ? 'होम' : 'Home'}
-            </button>
-            <button type="button" class="mc-nav-btn" onClick={() => nav('stock')}>
-              {hi() ? 'स्टॉक' : 'Stock'} ({props.stock.length})
-            </button>
-            <button type="button" class="mc-nav-btn" onClick={() => nav('license')}>
-              {hi() ? 'लाइसेंस' : 'License'}
-            </button>
-          </nav>
           <Show when={!props.perms.maskSensitiveFields && (phone() || mapsUrl())}>
             <div class="mc-acts">
               <Show when={phone()}>
@@ -125,28 +153,6 @@ export function MagazineCover(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'stock'}>
-        <div class="mc-sticky-bar">
-          <nav class="mc-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
-            <button type="button" class="mc-nav-btn" onClick={() => nav('home')}>
-              {hi() ? 'होम' : 'Home'}
-            </button>
-            <button type="button" class="mc-nav-btn is-active" aria-current="page" onClick={() => nav('stock')}>
-              {hi() ? 'स्टॉक' : 'Stock'} ({visible().length})
-            </button>
-            <button type="button" class="mc-nav-btn" onClick={() => nav('license')}>
-              {hi() ? 'लाइसेंस' : 'License'}
-            </button>
-          </nav>
-          <input
-            type="search"
-            class="mc-search"
-            placeholder={props.labels.searchPlaceholder}
-            value={props.search}
-            onInput={(e) => props.onSearch(e.currentTarget.value)}
-            aria-label={props.labels.searchPlaceholder}
-          />
-        </div>
-
         <section class="mc-index" aria-label={props.labels.stockTitle}>
           <Show when={visible().length > 0} fallback={<p class="mc-empty">{props.stock.length ? props.labels.noResults : props.labels.emptyCatalog}</p>}>
             <StockRows items={visible()} />
@@ -155,18 +161,6 @@ export function MagazineCover(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'license'}>
-        <nav class="mc-nav" aria-label={hi() ? 'नेविगेशन' : 'Navigation'}>
-          <button type="button" class="mc-nav-btn" onClick={() => nav('home')}>
-            {hi() ? 'होम' : 'Home'}
-          </button>
-          <button type="button" class="mc-nav-btn" onClick={() => nav('stock')}>
-            {hi() ? 'स्टॉक' : 'Stock'} ({props.stock.length})
-          </button>
-          <button type="button" class="mc-nav-btn is-active" aria-current="page" onClick={() => nav('license')}>
-            {hi() ? 'लाइसेंस' : 'License'}
-          </button>
-        </nav>
-
         <header class="mc-masthead">
           <div class="mc-rule-top">
             <span>{hi() ? 'UPFSDA अनुपालन अभिलेख' : 'UPFSDA Compliance Record'}</span>

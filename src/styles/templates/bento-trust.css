@@ -20,11 +20,14 @@
 
   width: 100%;
   max-width: 1080px;
+  min-width: 0;
   margin: 0 auto;
-  padding: 14px 14px calc(96px + env(safe-area-inset-bottom, 0px));
+  padding: 14px 14px 16px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   color: var(--bt-ink);
+  box-sizing: border-box;
   overflow-x: clip;
 }
 
@@ -47,7 +50,10 @@
 
 .bt-bento {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .bt-tile {
@@ -55,6 +61,9 @@
   border: 1px solid var(--bt-border);
   border-radius: 20px;
   padding: 16px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .bt-tile-hero {
@@ -88,6 +97,7 @@
   font-size: var(--fs-sm);
   color: var(--bt-muted);
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .bt-hero-actions {
@@ -341,7 +351,7 @@
 .bt-stock-view {
   display: grid;
   gap: 12px;
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
 }
 
 .bt-sticky-head {
@@ -406,8 +416,10 @@
 
 .bt-license-view {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  min-width: 0;
+  max-width: 100%;
 }
 
 .bt-tile-map-lg {

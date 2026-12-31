@@ -12,10 +12,6 @@
 }
 :root[data-theme='dark'] .bc-shell { color: #ecfccb; }
 
-.bc-view-stock {
-  padding-top: 0;
-}
-
 .bc-frame {
   border: 1.5px solid #4d7c0f;
   padding: 6px;
@@ -410,8 +406,7 @@
 }
 
 @media (max-width: 420px) {
-  .bc-shell { padding: 10px 10px 40px; }
-  .bc-view-stock { padding-top: 0; }
+  .bc-shell { padding: 10px 10px 24px; }
   .bc-sticky-bar { margin: 0 -10px; padding: 10px 10px; }
   .bc-dl-row { grid-template-columns: 1fr; gap: 2px; }
   .bc-sticky-title { align-items: flex-start; }

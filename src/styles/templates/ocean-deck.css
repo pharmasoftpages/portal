@@ -11,9 +11,6 @@
   box-sizing: border-box;
   overflow-x: clip;
 }
-.od-shell:has(.od-sticky-bar) {
-  padding-top: 0;
-}
 :root[data-theme='dark'] .od-shell {
   color: #e0f2fe;
   background: #061826;

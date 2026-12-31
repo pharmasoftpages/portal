@@ -52,19 +52,46 @@ export function OceanDeck(props: StorefrontTemplateProps) {
 
   return (
     <div class="od-shell">
-      <Show when={view() === 'home'}>
+      <header class={view() === 'stock' ? 'od-sticky-bar' : 'od-nav-bar'}>
         <nav class="od-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
-          <button type="button" class="od-nav-btn is-active" aria-current="page" onClick={() => nav('home')}>
+          <button
+            type="button"
+            class={`od-nav-btn ${view() === 'home' ? 'is-active' : ''}`}
+            aria-current={view() === 'home' ? 'page' : undefined}
+            onClick={() => nav('home')}
+          >
             {labelHome()}
           </button>
-          <button type="button" class="od-nav-btn" onClick={() => nav('stock')}>
+          <button
+            type="button"
+            class={`od-nav-btn ${view() === 'stock' ? 'is-active' : ''}`}
+            aria-current={view() === 'stock' ? 'page' : undefined}
+            onClick={() => nav('stock')}
+          >
             {labelStock()}
           </button>
-          <button type="button" class="od-nav-btn" onClick={() => nav('license')}>
+          <button
+            type="button"
+            class={`od-nav-btn ${view() === 'license' ? 'is-active' : ''}`}
+            aria-current={view() === 'license' ? 'page' : undefined}
+            onClick={() => nav('license')}
+          >
             {labelLicense()}
           </button>
         </nav>
+        <Show when={view() === 'stock'}>
+          <input
+            type="search"
+            class="od-search"
+            placeholder={props.labels.searchPlaceholder}
+            value={props.search}
+            onInput={(e) => props.onSearch(e.currentTarget.value)}
+            aria-label={props.labels.searchPlaceholder}
+          />
+        </Show>
+      </header>
 
+      <Show when={view() === 'home'}>
         <header class="od-wave">
           <div class="od-wave-top">
             <span class="od-pill">{props.labels.unverified}</span>
@@ -155,28 +182,6 @@ export function OceanDeck(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'stock'}>
-        <header class="od-sticky-bar">
-          <nav class="od-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
-            <button type="button" class="od-nav-btn" onClick={() => nav('home')}>
-              {labelHome()}
-            </button>
-            <button type="button" class="od-nav-btn is-active" aria-current="page" onClick={() => nav('stock')}>
-              {labelStock()}
-            </button>
-            <button type="button" class="od-nav-btn" onClick={() => nav('license')}>
-              {labelLicense()}
-            </button>
-          </nav>
-          <input
-            type="search"
-            class="od-search"
-            placeholder={props.labels.searchPlaceholder}
-            value={props.search}
-            onInput={(e) => props.onSearch(e.currentTarget.value)}
-            aria-label={props.labels.searchPlaceholder}
-          />
-        </header>
-
         <section class="od-list od-list-full" aria-label={props.labels.stockTitle}>
           <Show
             when={visible().length > 0}
@@ -188,18 +193,6 @@ export function OceanDeck(props: StorefrontTemplateProps) {
       </Show>
 
       <Show when={view() === 'license'}>
-        <nav class="od-nav" aria-label={hi() ? 'पेज नेविगेशन' : 'Page navigation'}>
-          <button type="button" class="od-nav-btn" onClick={() => nav('home')}>
-            {labelHome()}
-          </button>
-          <button type="button" class="od-nav-btn" onClick={() => nav('stock')}>
-            {labelStock()}
-          </button>
-          <button type="button" class="od-nav-btn is-active" aria-current="page" onClick={() => nav('license')}>
-            {labelLicense()}
-          </button>
-        </nav>
-
         <header class="od-wave">
           <span class="od-pill">{hi() ? 'UPFSDA अनुपालन विवरण' : 'UPFSDA Compliance'}</span>
           <h2>{name()}</h2>
