@@ -707,6 +707,16 @@ export default function App() {
     });
   });
 
+  // Auto-dismiss success/info notices after 5 seconds so they never stick around forever
+  createEffect(() => {
+    const msg = notice();
+    if (!msg) return;
+    const timer = window.setTimeout(() => {
+      if (notice() === msg) setNotice('');
+    }, 5000);
+    onCleanup(() => window.clearTimeout(timer));
+  });
+
   // Auto-save unsaved edits locally so page reloads never wipe form entries
   let draftSaveTimer: ReturnType<typeof setTimeout> | undefined;
   createEffect(() => {
@@ -2115,10 +2125,30 @@ export default function App() {
       {/* ==================== OWNER PORTAL ==================== */}
       <Show when={mode() === 'owner' && isSignedIn() && showDashboard() && !showDispute() && !showDelist() && !activePolicy()}>
         <Show when={errorMsg()}>
-          <div class="banner error no-print">{localizeServerMessage(errorMsg(), lang())}</div>
+          <div class="banner error no-print" role="alert">
+            <span>{localizeServerMessage(errorMsg(), lang())}</span>
+            <button
+              type="button"
+              class="banner-close"
+              aria-label={lang() === 'hi' ? 'बंद करें' : 'Dismiss'}
+              onClick={() => setErrorMsg('')}
+            >
+              ×
+            </button>
+          </div>
         </Show>
         <Show when={notice()}>
-          <div class="banner ok no-print">{localizeServerMessage(notice(), lang())}</div>
+          <div class="banner ok no-print" role="status">
+            <span>{localizeServerMessage(notice(), lang())}</span>
+            <button
+              type="button"
+              class="banner-close"
+              aria-label={lang() === 'hi' ? 'बंद करें' : 'Dismiss'}
+              onClick={() => setNotice('')}
+            >
+              ×
+            </button>
+          </div>
         </Show>
 
         <Show when={!isSignedIn()}>

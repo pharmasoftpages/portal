@@ -1091,6 +1091,17 @@ const SERVER_MSG_HI: Array<[RegExp, string | ((m: RegExpMatchArray) => string)]>
   [/^Your organization account restricts public sharing\./i, 'आपका संगठन खाता सार्वजनिक शेयरिंग को रोकता है। कृपया व्यक्तिगत Gmail खाते से साइन इन करें।'],
   [/^Permission was denied\./i, 'अनुमति अस्वीकृत हुई। कृपया साइन आउट करके फिर से साइन इन करें और अनुमति दें।'],
   [/^Your saved listing could not be found\./i, 'आपकी सहेजी गई लिस्टिंग नहीं मिली। कृपया साइन आउट करके फिर से साइन इन करें।'],
+  [/^Restored your unsaved draft\.$/i, 'आपका बिना सहेजा ड्राफ़्ट पुनर्स्थापित किया गया।'],
+  [/^Restored your unsaved draft/i, 'आपका बिना सहेजा ड्राफ़्ट पुनर्स्थापित किया गया (कृपया फ़ोटो फिर से अपलोड करें)।'],
+  [/^Draft saved in this browser \(photo skipped/i, 'ड्राफ़्ट इस ब्राउज़र में सहेजा गया (स्टोरेज सीमा के कारण फ़ोटो छोड़ी गई)।'],
+  [/^Draft saved in this browser\./i, 'ड्राफ़्ट इस ब्राउज़र में सहेजा गया। तैयार होने पर साइन इन कर सहेजें और प्रकाशित करें।'],
+  [/^Draft saved/i, 'ड्राफ़्ट सहेजा गया।'],
+  [/^Your custom link is locked after setup/i, 'आपका कस्टम लिंक QR पोस्टर की सुरक्षा के लिए सेटअप के बाद लॉक है। बदलाव के लिए WhatsApp या ईमेल से संपर्क करें।'],
+  [/^Use 3–40 letters, numbers, or hyphens/i, '3–40 अक्षर, अंक या हाइफ़न का उपयोग करें (जैसे: sharma-medical)।'],
+  [/^Failed to save template\.$/i, 'टेम्पलेट सहेजा नहीं जा सका।'],
+  [/^The service is busy right now\./i, 'सेवा अभी व्यस्त है। कृपया थोड़ी देर में फिर प्रयास करें।'],
+  [/^Welcome back/i, 'वापसी पर स्वागत है।'],
+  [/^Link copied/i, 'लिंक कॉपी किया गया।'],
 ];
 
 export function localizeServerMessage(msg: string, lang: Lang): string {
