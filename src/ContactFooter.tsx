@@ -77,8 +77,10 @@ export function ContactFooter(props: Props) {
         </div>
       </div>
 
-      <div class="lp-wrap lp-footer-bottom">
-        <span>&copy; {new Date().getFullYear()} pharmasoft.pages</span>
+      <div class="lp-footer-bottom">
+        <div class="lp-wrap">
+          <span>&copy; {new Date().getFullYear()} pharmasoft.pages</span>
+        </div>
       </div>
     </footer>
   );

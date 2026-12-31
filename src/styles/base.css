@@ -98,8 +98,19 @@ body {
   padding: 20px 24px 56px;
 }
 
-.app:has(.lp-footer) {
-  padding-bottom: 0;
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell > .app {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.app-shell:has(> .lp-footer) > .app {
+  padding-bottom: 12px;
 }
 
 .topbar {

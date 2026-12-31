@@ -1972,6 +1972,7 @@ export default function App() {
         </div>
       }
     >
+    <div class="app-shell">
     <div class="app">
       <header class="topbar no-print">
         <div
@@ -3206,6 +3207,8 @@ export default function App() {
           />
         )}
       </Show>
+
+    </div>
 
       <Show when={!(mode() === 'public' && !showDispute() && !showDelist() && !activePolicy())}>
         <ContactFooter
