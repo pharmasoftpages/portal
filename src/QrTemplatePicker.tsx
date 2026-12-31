@@ -1,6 +1,5 @@
 import { createEffect, createSignal, For, onCleanup, Show } from 'solid-js';
 import './styles/picker.css';
-import { CornerRibbon } from './CornerRibbon';
 import { type Lang } from './i18n';
 import {
   DEFAULT_QR_TEMPLATE_ID,
@@ -52,7 +51,7 @@ function QrTemplateCard(props: {
       scanPrompt: prompt,
       lang: pLang,
       templateId: tplId,
-      scale: 0.25,
+      scale: 0.38,
     })
       .then((src) => {
         if (!cancelled) setThumb(src);
@@ -67,7 +66,6 @@ function QrTemplateCard(props: {
 
   return (
     <article class={`tpl-card qr-tpl-card ${props.isSelected ? 'selected' : ''}`}>
-      <CornerRibbon label="FREE" ariaLabel="Free QR template" variant="free" />
       <div
         class="qr-tpl-thumb-wrap"
         onClick={() => props.onSelect(props.tpl)}
@@ -99,9 +97,6 @@ function QrTemplateCard(props: {
       <div class="tpl-card-body">
         <div class="tpl-card-head">
           <h4>{hi() ? props.tpl.nameHi : props.tpl.name}</h4>
-          <Show when={props.isSelected}>
-            <span class="tpl-active-chip">{hi() ? 'सक्रिय' : 'Active'}</span>
-          </Show>
         </div>
         <div class="tpl-card-actions">
           <button

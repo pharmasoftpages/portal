@@ -645,12 +645,15 @@ export async function renderA4PosterDataUrl(opts: A4PosterOptions): Promise<stri
   ctx.textBaseline = 'middle';
   ctx.fillStyle = tpl.frame === 'header-band' ? (tpl.headerBandText || '#ffffff') : tpl.text;
   ctx.font = `800 66px ${font}`;
-  const titleLines = wrapText(
-    ctx,
-    opts.pharmacyName || (hi ? 'आपकी फ़ार्मेसी' : 'Your Pharmacy'),
-    cardW - 140,
-    2,
-  );
+  const rawName = (opts.pharmacyName || '').trim();
+  const displayName = rawName
+    ? hi
+      ? rawName
+      : rawName.replace(/\b([a-z])/g, (c) => c.toUpperCase())
+    : hi
+      ? 'आपकी फ़ार्मेसी'
+      : 'Your Pharmacy';
+  const titleLines = wrapText(ctx, displayName, cardW - 140, 2);
   const titleStartY = titleLines.length > 1 ? titleStartBase - 28 : titleStartBase;
   titleLines.forEach((line, idx) => {
     ctx.fillText(line, cx, titleStartY + idx * 80);
