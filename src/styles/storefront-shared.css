@@ -1445,12 +1445,12 @@
   }
 }
 
-/* Shared mobile-first grid & box containment across all 20 storefront templates */
+/* Shared mobile-first grid & box containment across all storefront templates */
 :is(
   .ar-shell, .bt-shell, .bm-shell, .bc-shell, .cl-shell,
-  .cd-shell, .ck-root, .gf-shell, .hw-shell, .mc-shell,
-  .ms-shell, .ml-shell, .ns-shell, .od-shell, .pt-shell,
-  .si-shell, .sd-shell, .sc-shell, .ts-shell, .wd-shell
+  .cd-shell, .ck-root, .eh-shell, .gf-shell, .hw-shell, .mc-shell,
+  .md-shell, .ms-shell, .ml-shell, .ns-shell, .od-shell, .og-shell,
+  .pt-shell, .si-shell, .sd-shell, .sc-shell, .tg-shell, .ts-shell, .wd-shell
 ) {
   min-width: 0;
   max-width: 100%;
@@ -1460,9 +1460,9 @@
 
 :is(
   .ar-shell, .bt-shell, .bm-shell, .bc-shell, .cl-shell,
-  .cd-shell, .ck-root, .gf-shell, .hw-shell, .mc-shell,
-  .ms-shell, .ml-shell, .ns-shell, .od-shell, .pt-shell,
-  .si-shell, .sd-shell, .sc-shell, .ts-shell, .wd-shell
+  .cd-shell, .ck-root, .eh-shell, .gf-shell, .hw-shell, .mc-shell,
+  .md-shell, .ms-shell, .ml-shell, .ns-shell, .od-shell, .og-shell,
+  .pt-shell, .si-shell, .sd-shell, .sc-shell, .tg-shell, .ts-shell, .wd-shell
 ) > * {
   min-width: 0;
   box-sizing: border-box;
@@ -1470,27 +1470,27 @@
 
 :is(
   .ar-shell, .bt-shell, .bm-shell, .bc-shell, .cl-shell,
-  .cd-shell, .gf-shell, .hw-shell, .mc-shell,
-  .ms-shell, .ml-shell, .ns-shell, .od-shell, .pt-shell,
-  .si-shell, .sc-shell, .wd-shell
+  .cd-shell, .eh-shell, .gf-shell, .hw-shell, .mc-shell,
+  .md-shell, .ms-shell, .ml-shell, .ns-shell, .od-shell, .og-shell,
+  .pt-shell, .si-shell, .sc-shell, .tg-shell, .wd-shell
 ) {
   grid-template-columns: minmax(0, 1fr);
 }
 
 :is(
   .ar-shell, .bt-shell, .bm-shell, .bc-shell, .cl-shell,
-  .cd-shell, .ck-root, .gf-shell, .hw-shell, .mc-shell,
-  .ms-shell, .ml-shell, .ns-shell, .od-shell, .pt-shell,
-  .si-shell, .sd-shell, .sc-shell, .ts-shell, .wd-shell
+  .cd-shell, .ck-root, .eh-shell, .gf-shell, .hw-shell, .mc-shell,
+  .md-shell, .ms-shell, .ml-shell, .ns-shell, .od-shell, .og-shell,
+  .pt-shell, .si-shell, .sd-shell, .sc-shell, .tg-shell, .ts-shell, .wd-shell
 ) :is(p, dd, strong, span, a, small, h2, h3, h4) {
   overflow-wrap: anywhere;
 }
 
 :is(
   .ar-shell, .bt-shell, .bm-shell, .bc-shell, .cl-shell,
-  .cd-shell, .ck-root, .gf-shell, .hw-shell, .mc-shell,
-  .ms-shell, .ml-shell, .ns-shell, .od-shell, .pt-shell,
-  .si-shell, .sd-shell, .sc-shell, .ts-shell, .wd-shell
+  .cd-shell, .ck-root, .eh-shell, .gf-shell, .hw-shell, .mc-shell,
+  .md-shell, .ms-shell, .ml-shell, .ns-shell, .od-shell, .og-shell,
+  .pt-shell, .si-shell, .sd-shell, .sc-shell, .tg-shell, .ts-shell, .wd-shell
 ) iframe {
   max-width: 100%;
 }

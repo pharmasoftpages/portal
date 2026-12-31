@@ -1,0 +1,566 @@
+/* ============================================================================
+ * #23 MEDLY CARE (medly-care)
+ * Inspired by Medly healthcare layout + curved profile header with 3 circular
+ * quick-action icons (Call, Map, License) & chevron detail rows.
+ * Prefix: md- (mc- is used by MagazineCover).
+ * Persistent nav outside sticky stock bar (0px shift, no negative margins).
+ * ============================================================================ */
+.md-shell {
+  --md-primary: #0f766e;
+  --md-primary-2: #14b8a6;
+  --md-soft: #ecfdf5;
+  --md-surface: #ffffff;
+  --md-page: #f3f7f6;
+  --md-ink: #0f2421;
+  --md-muted: #4b635e;
+  --md-border: #d1e3de;
+  --md-in-bg: #dcfce7;
+  --md-in-fg: #14532d;
+  --md-low-bg: #fef3c7;
+  --md-low-fg: #92400e;
+  --md-out-bg: #fee2e2;
+  --md-out-fg: #991b1b;
+
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 12px 12px 48px;
+  display: grid;
+  gap: 12px;
+  color: var(--md-ink);
+  box-sizing: border-box;
+}
+
+.md-shell *,
+.md-shell *::before,
+.md-shell *::after {
+  box-sizing: border-box;
+}
+
+:root[data-theme='dark'] .md-shell {
+  --md-primary: #2dd4bf;
+  --md-primary-2: #0d9488;
+  --md-soft: #102a26;
+  --md-surface: #121c1a;
+  --md-page: #0a1110;
+  --md-ink: #ecfdf8;
+  --md-muted: #93b3ab;
+  --md-border: #233c36;
+  --md-in-bg: rgba(34, 197, 94, 0.2);
+  --md-in-fg: #86efac;
+  --md-low-bg: rgba(245, 158, 11, 0.2);
+  --md-low-fg: #fcd34d;
+  --md-out-bg: rgba(239, 68, 68, 0.2);
+  --md-out-fg: #fca5a5;
+}
+
+/* ---------- Persistent Nav ---------- */
+.md-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--md-surface);
+  border: 1px solid var(--md-border);
+  border-radius: 999px;
+  padding: 5px;
+}
+
+.md-nav-btn {
+  min-height: 40px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--md-ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.md-nav-btn.active {
+  background: var(--md-primary);
+  color: #ffffff;
+}
+
+:root[data-theme='dark'] .md-nav-btn.active {
+  color: #06211e;
+}
+
+/* ---------- Medly Curved Profile Card ---------- */
+.md-profile-card {
+  background: var(--md-surface);
+  border: 1px solid var(--md-border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.md-profile-band {
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+  color: #ffffff;
+  padding: 18px 16px 38px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  border-radius: 0 0 50% 50% / 0 0 22px 22px;
+}
+
+.md-type {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.92;
+}
+
+.md-profile-band h2 {
+  margin: 0;
+  font-size: var(--fs-h3);
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.md-profile-addr {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 460px;
+  overflow-wrap: anywhere;
+}
+
+.md-avatar-wrap {
+  margin-top: -28px;
+  display: flex;
+  justify-content: center;
+}
+
+.md-avatar,
+.md-avatar-ph {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 3px solid var(--md-surface);
+  background: var(--md-soft);
+  box-shadow: 0 4px 12px rgba(15, 36, 33, 0.14);
+}
+
+.md-avatar {
+  object-fit: cover;
+  display: block;
+}
+
+.md-avatar.blurred {
+  filter: blur(7px);
+}
+
+.md-avatar-ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--md-primary);
+}
+
+.md-profile-body {
+  padding: 8px 16px 16px;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.md-pharm-caption {
+  text-align: center;
+  display: grid;
+  gap: 2px;
+}
+
+.md-pharm-caption strong {
+  font-size: var(--fs-sm);
+}
+
+.md-pharm-caption span {
+  font-size: var(--fs-xs);
+  color: var(--md-muted);
+}
+
+/* 3 Circular Action Icons (Call, Directions, License) */
+.md-circle-acts {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.md-circle-act {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  color: var(--md-ink);
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+
+.md-circle-ico {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--md-soft);
+  border: 1px solid var(--md-border);
+  color: var(--md-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.md-circle-act span {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+/* Chevron Detail Rows */
+.md-chev-list {
+  width: 100%;
+  background: var(--md-surface);
+  border: 1px solid var(--md-border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.md-chev-row {
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--md-border);
+  background: transparent;
+  color: var(--md-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  font: inherit;
+  min-width: 0;
+}
+
+.md-chev-row:last-child {
+  border-bottom: 0;
+}
+
+button.md-chev-row {
+  cursor: pointer;
+}
+
+button.md-chev-row:hover {
+  background: var(--md-soft);
+}
+
+.md-chev-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: grid;
+  gap: 2px;
+}
+
+.md-chev-text small {
+  font-size: var(--fs-xs);
+  color: var(--md-muted);
+  font-weight: 600;
+}
+
+.md-chev-text strong {
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.md-chev-ico {
+  color: var(--md-muted);
+  flex: 0 0 auto;
+}
+
+/* ---------- Stock Summary Strip ---------- */
+.md-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.md-mini-stat {
+  background: var(--md-surface);
+  border: 1px solid var(--md-border);
+  border-radius: 14px;
+  padding: 10px;
+  text-align: center;
+  display: grid;
+  gap: 2px;
+}
+
+.md-mini-stat b {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-mini-stat small {
+  font-size: var(--fs-xs);
+  color: var(--md-muted);
+  font-weight: 600;
+}
+
+.md-mini-in b { color: var(--md-in-fg); }
+.md-mini-low b { color: var(--md-low-fg); }
+
+/* ---------- Sticky Stock Bar ---------- */
+.md-stock-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  background: var(--md-surface);
+  border: 1px solid var(--md-border);
+  border-radius: 16px;
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+  box-shadow: 0 4px 14px rgba(15, 36, 33, 0.08);
+}
+
+:root[data-theme='dark'] .md-stock-sticky {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.md-search-wrap {
+  position: relative;
+}
+
+.md-search-ico {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--md-muted);
+  pointer-events: none;
+}
+
+.md-search-wrap .md-search {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--md-border);
+  background: var(--md-page);
+  color: var(--md-ink);
+  font-size: var(--fs-sm);
+  padding: 0 14px 0 38px !important;
+}
+
+.md-pills {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.md-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.md-pill {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--md-border);
+  background: var(--md-page);
+  color: var(--md-ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.md-pill.active {
+  background: var(--md-primary);
+  border-color: var(--md-primary);
+  color: #ffffff;
+}
+
+:root[data-theme='dark'] .md-pill.active {
+  color: #06211e;
+}
+
+/* ---------- Crisp White Medicine List Cards ---------- */
+.md-section {
+  display: grid;
+  gap: 10px;
+}
+
+.md-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.md-sec-head h3 {
+  margin: 0;
+  font-size: var(--fs-md, 1rem);
+}
+
+.md-link-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--md-border);
+  background: var(--md-soft);
+  color: var(--md-primary);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.md-cards {
+  display: grid;
+  gap: 8px;
+}
+
+.md-med-card {
+  background: var(--md-surface);
+  border: 1px solid var(--md-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.md-med-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--md-soft);
+  color: var(--md-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.md-med-info {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: grid;
+  gap: 2px;
+}
+
+.md-med-info strong {
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.md-med-info span,
+.md-med-info small {
+  font-size: var(--fs-xs);
+  color: var(--md-muted);
+  overflow-wrap: anywhere;
+}
+
+.md-med-side {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.md-price {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-ptr {
+  font-size: var(--fs-xs);
+  color: var(--md-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.md-badge {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.md-tone-in { background: var(--md-in-bg); color: var(--md-in-fg); }
+.md-tone-low { background: var(--md-low-bg); color: var(--md-low-fg); }
+.md-tone-out { background: var(--md-out-bg); color: var(--md-out-fg); }
+
+.md-empty {
+  background: var(--md-surface);
+  border: 1px dashed var(--md-border);
+  border-radius: 16px;
+  padding: 28px 14px;
+  text-align: center;
+  color: var(--md-muted);
+}
+
+/* ---------- Map Card ---------- */
+.md-map-card {
+  background: var(--md-surface);
+  border: 1px solid var(--md-border);
+  border-radius: 16px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.md-map-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.md-map-head h3 {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--md-primary);
+}
+
+.md-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--md-primary);
+  color: #ffffff;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+:root[data-theme='dark'] .md-btn {
+  color: #06211e;
+}
+
+.md-map-box {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--md-border);
+}
+
+.md-map-box iframe {
+  width: 100%;
+  height: 240px;
+  border: 0;
+  display: block;
+}

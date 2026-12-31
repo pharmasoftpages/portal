@@ -14,18 +14,22 @@ const BotanicalCard = lazy(() => import('./templates/BotanicalCard').then((m) =>
 const ClinicalLedger = lazy(() => import('./templates/ClinicalLedger').then((m) => ({ default: m.ClinicalLedger })));
 const CompactDense = lazy(() => import('./templates/CompactDense').then((m) => ({ default: m.CompactDense })));
 const CounterKiosk = lazy(() => import('./templates/CounterKiosk').then((m) => ({ default: m.CounterKiosk })));
+const EspressoHerb = lazy(() => import('./templates/EspressoHerb').then((m) => ({ default: m.EspressoHerb })));
 const GlassFloat = lazy(() => import('./templates/GlassFloat').then((m) => ({ default: m.GlassFloat })));
 const HospitalWard = lazy(() => import('./templates/HospitalWard').then((m) => ({ default: m.HospitalWard })));
 const MagazineCover = lazy(() => import('./templates/MagazineCover').then((m) => ({ default: m.MagazineCover })));
 const MarketShelf = lazy(() => import('./templates/MarketShelf').then((m) => ({ default: m.MarketShelf })));
+const MedlyCare = lazy(() => import('./templates/MedlyCare').then((m) => ({ default: m.MedlyCare })));
 const MetroLine = lazy(() => import('./templates/MetroLine').then((m) => ({ default: m.MetroLine })));
 const NightShift = lazy(() => import('./templates/NightShift').then((m) => ({ default: m.NightShift })));
+const ObsidianGold = lazy(() => import('./templates/ObsidianGold').then((m) => ({ default: m.ObsidianGold })));
 const OceanDeck = lazy(() => import('./templates/OceanDeck').then((m) => ({ default: m.OceanDeck })));
 const PulseTimeline = lazy(() => import('./templates/PulseTimeline').then((m) => ({ default: m.PulseTimeline })));
 const SidebarIndex = lazy(() => import('./templates/SidebarIndex').then((m) => ({ default: m.SidebarIndex })));
 const SplitDrawer = lazy(() => import('./templates/SplitDrawer').then((m) => ({ default: m.SplitDrawer })));
 const SunriseCare = lazy(() => import('./templates/SunriseCare').then((m) => ({ default: m.SunriseCare })));
 const TicketStub = lazy(() => import('./templates/TicketStub').then((m) => ({ default: m.TicketStub })));
+const TileGrid = lazy(() => import('./templates/TileGrid').then((m) => ({ default: m.TileGrid })));
 const WarmDirectory = lazy(() => import('./templates/WarmDirectory').then((m) => ({ default: m.WarmDirectory })));
 
 interface Props {
@@ -667,6 +671,18 @@ export function StorefrontView(props: Props) {
       </Match>
       <Match when={tpl().id === 'carbon-mono'}>
         <BoldMono {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'obsidian-gold'}>
+        <ObsidianGold {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'tile-grid'}>
+        <TileGrid {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'medly-care'}>
+        <MedlyCare {...sharedTemplateProps()} />
+      </Match>
+      <Match when={tpl().id === 'espresso-herb'}>
+        <EspressoHerb {...sharedTemplateProps()} />
       </Match>
     </Switch>
     </Suspense>
