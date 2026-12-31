@@ -12,6 +12,7 @@ interface Props {
   stock: StockItem[];
   slug: string;
   shareUrl: string;
+  isLive: boolean;
   theme: 'light' | 'dark';
   formatDate: (iso: string) => string;
   mapEmbedUrl: string;
@@ -66,14 +67,7 @@ export function PageOverviewTab(props: Props) {
           <button type="button" class="btn primary" onClick={props.onBrowseDesigns}>
             {hi() ? 'डिज़ाइन मार्केटप्लेस देखें' : 'Browse Designs'}
           </button>
-          <button
-            type="button"
-            class="btn"
-            onClick={() => props.onFullPreview(activeTpl().id)}
-          >
-            {hi() ? 'पूरा प्रीव्यू' : 'Full Preview'}
-          </button>
-          <Show when={props.shareUrl}>
+          <Show when={props.shareUrl && props.isLive}>
             <a class="btn" href={props.shareUrl} target="_blank" rel="noreferrer">
               {hi() ? 'लाइव साइट खोलें' : 'Open Live Site'}
             </a>

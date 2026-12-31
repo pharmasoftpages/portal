@@ -2948,6 +2948,7 @@ export default function App() {
               stock={stock()}
               slug={claimedUsername() || 'your-pharmacy'}
               shareUrl={shareUrl()}
+              isLive={isListingPublished() && linkPublishState() !== 'publishing' && linkPublishState() !== 'timeout'}
               theme={theme()}
               formatDate={formatDate}
               mapEmbedUrl={buildMapEmbedUrl(info())}
