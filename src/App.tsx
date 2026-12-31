@@ -31,7 +31,9 @@ import {
   type StorefrontViewMode,
 } from './router';
 import { StorefrontView } from './StorefrontView';
-import { renderA4PosterDataUrl } from './qrPoster';
+import { PageOverviewTab } from './PageOverviewTab';
+import { DEFAULT_QR_TEMPLATE_ID, renderA4PosterDataUrl } from './qrPoster';
+import { QrTemplatePicker } from './QrTemplatePicker';
 import { classifyStockStatus } from './templates/shared';
 import { TemplatePicker } from './TemplatePicker';
 import { TemplatePreviewPage } from './TemplatePreviewPage';
@@ -71,10 +73,11 @@ import {
 } from './types';
 import { autoMapHeaders, mapCsvRows } from './utils';
 
-type OwnerTab = 'profile' | 'stock' | 'qr' | 'templates';
+type OwnerTab = 'profile' | 'stock' | 'qr' | 'qr-templates' | 'page' | 'designs-marketplace';
 
 const MAPPING_STORAGE_KEY = 'upfsda_csv_mapping_v1';
 const THEME_STORAGE_KEY = 'upfsda_theme';
+const QR_TEMPLATE_STORAGE_KEY = 'upfsda_qr_template_v1';
 const USERNAME_STORAGE_KEY = 'upfsda_username_v1';
 const SESSION_STORAGE_KEY = 'upfsda_auth_session_v1';
 const GOOGLE_CLIENT_ID = ((import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) ?? '').trim();
@@ -180,7 +183,7 @@ function formatDate(iso: string): string {
 function readOwnerTabFromUrl(): OwnerTab {
   const parsed = parseOwnerHash();
   if (!parsed) return 'profile';
-  return parsed.route === 'template-preview' ? 'templates' : parsed.route;
+  return parsed.route === 'template-preview' ? 'designs-marketplace' : parsed.route;
 }
 
 function isOwnerTabHash(): boolean {
@@ -291,7 +294,7 @@ export default function App() {
       {
         route: tab,
         step: tab === 'profile' ? profileStep() : undefined,
-        tier: tab === 'templates' ? templateTier() : undefined,
+        tier: tab === 'designs-marketplace' ? templateTier() : undefined,
       },
       options?.replace ? 'replace' : 'push',
     );
@@ -319,8 +322,8 @@ export default function App() {
 
   function changeTemplateTier(tier: 'all' | 'free' | 'paid') {
     setTemplateTier(tier);
-    if (mode() === 'owner' && showDashboard() && !showTemplatePreview() && ownerTab() === 'templates') {
-      syncOwnerHash({ route: 'templates', tier }, 'replace');
+    if (mode() === 'owner' && showDashboard() && !showTemplatePreview() && ownerTab() === 'designs-marketplace') {
+      syncOwnerHash({ route: 'designs-marketplace', tier }, 'replace');
     }
   }
 
@@ -600,6 +603,23 @@ export default function App() {
   // Dynamic QR poster
   const [qrDataUrl, setQrDataUrl] = createSignal('');
   const [qrPosterUrl, setQrPosterUrl] = createSignal('');
+  const [qrTemplateId, setQrTemplateId] = createSignal<string>((() => {
+    try {
+      return localStorage.getItem(QR_TEMPLATE_STORAGE_KEY) || DEFAULT_QR_TEMPLATE_ID;
+    } catch {
+      return DEFAULT_QR_TEMPLATE_ID;
+    }
+  })());
+  const [qrPosterLang, setQrPosterLang] = createSignal<Lang>(getInitialLang());
+  const selectQrTemplate = (tplId: string) => {
+    setQrTemplateId(tplId);
+    try {
+      localStorage.setItem(QR_TEMPLATE_STORAGE_KEY, tplId);
+    } catch {
+      // ignore
+    }
+    navigateOwnerTab('qr');
+  };
   const isSignedIn = createMemo(() => Boolean(accessToken()) && Date.now() < tokenExpiresAt());
   const registryEnabled = Boolean(REGISTRY_SHEET_ID && REGISTRY_WEBAPP_URL);
 
@@ -658,15 +678,24 @@ export default function App() {
   createEffect(() => {
     const qr = qrDataUrl();
     const url = shareUrl();
-    const currentLang = lang();
-    const pharmacyName = info().pharmacy_name || t().qr.defaultPharmacy;
-    const scanPrompt = t().qr.scanPrompt;
+    const posterLang = qrPosterLang();
+    const tplId = qrTemplateId();
+    const copy = getAppCopy(posterLang);
+    const pharmacyName = info().pharmacy_name || copy.qr.defaultPharmacy;
+    const scanPrompt = copy.qr.scanPrompt;
     if (!qr || !url) {
       setQrPosterUrl('');
       return;
     }
     let cancelled = false;
-    void renderA4PosterDataUrl({ pharmacyName, shareUrl: url, qrDataUrl: qr, scanPrompt, lang: currentLang })
+    void renderA4PosterDataUrl({
+      pharmacyName,
+      shareUrl: url,
+      qrDataUrl: qr,
+      scanPrompt,
+      lang: posterLang,
+      templateId: tplId,
+    })
       .then((poster) => {
         if (!cancelled) setQrPosterUrl(poster);
       })
@@ -807,7 +836,7 @@ export default function App() {
         if (parsedRoute.route === 'profile' && parsedRoute.step) {
           setProfileStep(parsedRoute.step as 1 | 2 | 3 | 4);
         }
-        if (parsedRoute.route === 'templates' && parsedRoute.tier) {
+        if (parsedRoute.route === 'designs-marketplace' && parsedRoute.tier) {
           setTemplateTier(parsedRoute.tier);
         }
       } else {
@@ -881,7 +910,7 @@ export default function App() {
         if (parsedRoute.route === 'profile' && parsedRoute.step) {
           setProfileStep(parsedRoute.step as 1 | 2 | 3 | 4);
         }
-        if (parsedRoute.route === 'templates' && parsedRoute.tier) {
+        if (parsedRoute.route === 'designs-marketplace' && parsedRoute.tier) {
           setTemplateTier(parsedRoute.tier);
         }
       }
@@ -1837,16 +1866,16 @@ export default function App() {
                 {t().header.tabStock(stock().length)}
               </button>
               <button
-                class={`tab ${ownerTab() === 'qr' ? 'active' : ''}`}
+                class={`tab ${ownerTab() === 'qr' || ownerTab() === 'qr-templates' ? 'active' : ''}`}
                 onClick={() => navigateOwnerTab('qr')}
               >
                 {t().header.tabQr}
               </button>
               <button
-                class={`tab ${ownerTab() === 'templates' ? 'active' : ''}`}
-                onClick={() => navigateOwnerTab('templates')}
+                class={`tab ${ownerTab() === 'page' || ownerTab() === 'designs-marketplace' ? 'active' : ''}`}
+                onClick={() => navigateOwnerTab('page')}
               >
-                {lang() === 'hi' ? 'डिज़ाइन' : 'Designs'}
+                {lang() === 'hi' ? 'वेबसाइट' : 'Page'}
               </button>
             </nav>
           </Show>
@@ -2822,6 +2851,33 @@ export default function App() {
 
             <Show when={shareUrl() && linkPublishState() !== 'publishing' && linkPublishState() !== 'timeout'}>
               <section class="card">
+                <div class="qr-toolbar no-print">
+                  <div class="tpl-filters" role="group" aria-label={lang() === 'hi' ? 'पोस्टर भाषा' : 'Poster language'}>
+                    <button
+                      type="button"
+                      class={qrPosterLang() === 'en' ? 'tpl-filter active' : 'tpl-filter'}
+                      onClick={() => setQrPosterLang('en')}
+                    >
+                      English
+                    </button>
+                    <button
+                      type="button"
+                      class={qrPosterLang() === 'hi' ? 'tpl-filter active' : 'tpl-filter'}
+                      onClick={() => setQrPosterLang('hi')}
+                    >
+                      हिन्दी
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="btn primary"
+                    onClick={() => navigateOwnerTab('qr-templates')}
+                  >
+                    {lang() === 'hi' ? 'QR टेम्पलेट बदलें (20 मुफ़्त)' : 'Browse QR Templates (20 Free)'}
+                  </button>
+                </div>
+
                 <div class="poster-a4-wrap">
                   <Show when={qrPosterUrl()}>
                     <img
@@ -2871,7 +2927,36 @@ export default function App() {
               </section>
             </Show>
           </Show>
-          <Show when={ownerTab() === 'templates'}>
+          <Show when={ownerTab() === 'qr-templates'}>
+            <QrTemplatePicker
+              lang={lang()}
+              posterLang={qrPosterLang()}
+              selectedId={qrTemplateId()}
+              pharmacyName={info().pharmacy_name}
+              shareUrl={shareUrl()}
+              qrDataUrl={qrDataUrl()}
+              scanPrompt={getAppCopy(qrPosterLang()).qr.scanPrompt}
+              onPosterLangChange={setQrPosterLang}
+              onSelect={(tpl) => selectQrTemplate(tpl.id)}
+              onBack={() => navigateOwnerTab('qr')}
+            />
+          </Show>
+          <Show when={ownerTab() === 'page'}>
+            <PageOverviewTab
+              lang={lang()}
+              info={info()}
+              stock={stock()}
+              slug={claimedUsername() || 'your-pharmacy'}
+              shareUrl={shareUrl()}
+              theme={theme()}
+              formatDate={formatDate}
+              mapEmbedUrl={buildMapEmbedUrl(info())}
+              labels={t().pub}
+              onBrowseDesigns={() => navigateOwnerTab('designs-marketplace')}
+              onFullPreview={(tplId) => openTemplatePreview(tplId)}
+            />
+          </Show>
+          <Show when={ownerTab() === 'designs-marketplace'}>
             <TemplatePicker
               lang={lang()}
               selectedId={info().template_id || ''}
@@ -2880,8 +2965,12 @@ export default function App() {
               busy={busy()}
               tier={templateTier()}
               onTierChange={changeTemplateTier}
-              onSelectFree={(tpl) => void handleSelectTemplate(tpl)}
+              onSelectFree={(tpl) => {
+                void handleSelectTemplate(tpl);
+                navigateOwnerTab('page');
+              }}
               onPreviewTemplate={(tpl) => openTemplatePreview(tpl.id)}
+              onBack={() => navigateOwnerTab('page')}
             />
           </Show>
           <section class="card support-card no-print">

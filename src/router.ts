@@ -1,4 +1,11 @@
-export type OwnerRouteName = 'profile' | 'stock' | 'qr' | 'templates' | 'template-preview';
+export type OwnerRouteName =
+  | 'profile'
+  | 'stock'
+  | 'qr'
+  | 'qr-templates'
+  | 'page'
+  | 'designs-marketplace'
+  | 'template-preview';
 export type StorefrontViewMode = 'home' | 'stock' | 'license';
 
 export interface OwnerRouteState {
@@ -11,7 +18,15 @@ export interface OwnerRouteState {
   q?: string;
 }
 
-const VALID_ROUTES: readonly OwnerRouteName[] = ['profile', 'stock', 'qr', 'templates', 'template-preview'];
+const VALID_ROUTES: readonly OwnerRouteName[] = [
+  'profile',
+  'stock',
+  'qr',
+  'qr-templates',
+  'page',
+  'designs-marketplace',
+  'template-preview',
+];
 const VALID_VIEWS: readonly StorefrontViewMode[] = ['home', 'stock', 'license'];
 
 export function parseOwnerHash(rawHash?: string): OwnerRouteState | null {
@@ -22,7 +37,13 @@ export function parseOwnerHash(rawHash?: string): OwnerRouteState | null {
 
   const qIdx = hash.indexOf('?');
   const rawName = (qIdx >= 0 ? hash.slice(0, qIdx) : hash).toLowerCase();
-  const name = (rawName === 'designs' ? 'templates' : rawName) as OwnerRouteName;
+  const mappedName =
+    rawName === 'designs' || rawName === 'templates'
+      ? 'designs-marketplace'
+      : rawName === 'website'
+        ? 'page'
+        : rawName;
+  const name = mappedName as OwnerRouteName;
   if (!VALID_ROUTES.includes(name)) return null;
 
   const params = new URLSearchParams(qIdx >= 0 ? hash.slice(qIdx + 1) : '');
@@ -66,7 +87,7 @@ export function buildOwnerHash(state: OwnerRouteState): string {
   if (state.route === 'profile' && state.step && state.step >= 1 && state.step <= 4) {
     params.set('step', String(state.step));
   }
-  if (state.route === 'templates' && state.tier && state.tier !== 'all') {
+  if (state.route === 'designs-marketplace' && state.tier && state.tier !== 'all') {
     params.set('tier', state.tier);
   }
   if (state.route === 'template-preview') {

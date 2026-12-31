@@ -1465,7 +1465,6 @@
   .si-shell, .sd-shell, .sc-shell, .ts-shell, .wd-shell
 ) > * {
   min-width: 0;
-  max-width: 100%;
   box-sizing: border-box;
 }
 

@@ -20,6 +20,7 @@ interface Props {
   onTierChange: (tier: 'all' | 'free' | 'paid') => void;
   onSelectFree: (tpl: StoreTemplate) => void;
   onPreviewTemplate: (tpl: StoreTemplate) => void;
+  onBack?: () => void;
 }
 
 export function TemplatePicker(props: Props) {
@@ -57,8 +58,18 @@ export function TemplatePicker(props: Props) {
     <section class="card tpl-picker no-print">
       <div class="tpl-picker-head">
         <div>
+          <Show when={props.onBack}>
+            <button
+              type="button"
+              class="btn"
+              style={{ 'margin-bottom': '10px' }}
+              onClick={props.onBack}
+            >
+              {hi() ? '← वेबसाइट पर वापस जाएँ' : '← Back to Website'}
+            </button>
+          </Show>
           <h3 class="section-title" style={{ margin: '0 0 4px' }}>
-            {hi() ? 'अपनी वेबसाइट का डिज़ाइन चुनें' : 'Choose Your Website Design'}
+            {hi() ? 'वेबसाइट डिज़ाइन मार्केटप्लेस' : 'Designs Marketplace'}
           </h3>
           <p class="muted" style={{ margin: 0 }}>
             {hi()
