@@ -632,47 +632,23 @@ th {
   padding: 8px 4px;
 }
 
-.poster {
-  max-width: 420px;
-  margin: 0 auto;
-  border: 3px solid #101828;
-  border-radius: 14px;
-  padding: 26px 20px;
-  text-align: center;
-  background: #fff;
-  color: #101828;
+.poster-a4-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
 }
 
-.poster h2 {
-  margin: 6px 0;
-  font-size: var(--fs-xl);
-}
-
-.poster .muted {
-  color: #5d6b82;
-}
-
-.poster .pill {
-  background: #e6f4ef;
-  color: #08503e;
-}
-
-.poster img {
+.poster-a4-preview {
   display: block;
-  margin: 16px auto;
-  width: 240px;
-  height: 240px;
-  border: 1px solid #e2e8f0;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  aspect-ratio: 1240 / 1754;
   border-radius: 10px;
-}
-
-.poster-url {
-  word-break: break-all;
-  font-size: var(--fs-xs);
-  color: #5d6b82;
-  background: #f5f7fa;
-  padding: 7px 9px;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  background: #fff;
 }
 
 @media (max-width: 600px) {
@@ -713,9 +689,15 @@ th {
   100% { transform: translateX(300%); }
 }
 
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
 @media print {
   body {
     background: #fff;
+    margin: 0;
   }
   .no-print {
     display: none !important;
@@ -723,10 +705,17 @@ th {
   .card {
     border: 0;
     padding: 0;
+    box-shadow: none;
+    background: transparent;
   }
-  .poster {
-    margin-top: 32px;
-    max-width: 480px;
+  .poster-a4-preview {
+    width: 100%;
+    max-width: 210mm;
+    max-height: 297mm;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0 auto;
   }
 }
 

@@ -31,6 +31,7 @@ import {
   type StorefrontViewMode,
 } from './router';
 import { StorefrontView } from './StorefrontView';
+import { renderA4PosterDataUrl } from './qrPoster';
 import { classifyStockStatus } from './templates/shared';
 import { TemplatePicker } from './TemplatePicker';
 import { TemplatePreviewPage } from './TemplatePreviewPage';
@@ -598,6 +599,7 @@ export default function App() {
 
   // Dynamic QR poster
   const [qrDataUrl, setQrDataUrl] = createSignal('');
+  const [qrPosterUrl, setQrPosterUrl] = createSignal('');
   const isSignedIn = createMemo(() => Boolean(accessToken()) && Date.now() < tokenExpiresAt());
   const registryEnabled = Boolean(REGISTRY_SHEET_ID && REGISTRY_WEBAPP_URL);
 
@@ -647,9 +649,33 @@ export default function App() {
     const url = shareUrl();
     if (!url) {
       setQrDataUrl('');
+      setQrPosterUrl('');
       return;
     }
-    void QRCode.toDataURL(url, { width: 520, margin: 2, errorCorrectionLevel: 'M' }).then(setQrDataUrl);
+    void QRCode.toDataURL(url, { width: 840, margin: 2, errorCorrectionLevel: 'M' }).then(setQrDataUrl);
+  });
+
+  createEffect(() => {
+    const qr = qrDataUrl();
+    const url = shareUrl();
+    const currentLang = lang();
+    const pharmacyName = info().pharmacy_name || t().qr.defaultPharmacy;
+    const scanPrompt = t().qr.scanPrompt;
+    if (!qr || !url) {
+      setQrPosterUrl('');
+      return;
+    }
+    let cancelled = false;
+    void renderA4PosterDataUrl({ pharmacyName, shareUrl: url, qrDataUrl: qr, scanPrompt, lang: currentLang })
+      .then((poster) => {
+        if (!cancelled) setQrPosterUrl(poster);
+      })
+      .catch(() => {
+        if (!cancelled) setQrPosterUrl('');
+      });
+    onCleanup(() => {
+      cancelled = true;
+    });
   });
 
   // Auto-save unsaved edits locally so page reloads never wipe form entries
@@ -2796,25 +2822,30 @@ export default function App() {
 
             <Show when={shareUrl() && linkPublishState() !== 'publishing' && linkPublishState() !== 'timeout'}>
               <section class="card">
-                <div class="poster">
-                  <div class="pill" style={{ 'margin-bottom': '8px' }}>{t().qr.posterBadge}</div>
-                  <h2>{info().pharmacy_name || t().qr.defaultPharmacy}</h2>
-                  <p class="muted" style={{ margin: '0 0 4px' }}>
-                    {t().qr.license} <strong>{info().license_number || '—'}</strong>
-                  </p>
-                  <p class="muted" style={{ margin: 0 }}>
-                    {formatFullAddress(info())}
-                  </p>
-                  <Show when={qrDataUrl()}>
-                    <img src={qrDataUrl()} alt={t().qr.qrAlt} />
+                <div class="poster-a4-wrap">
+                  <Show when={qrPosterUrl()}>
+                    <img
+                      class="poster-a4-preview"
+                      src={qrPosterUrl()}
+                      alt={`${info().pharmacy_name || t().qr.defaultPharmacy} — ${t().qr.qrAlt}`}
+                    />
                   </Show>
-                  <p style={{ margin: '0 0 8px', 'font-weight': 600, 'font-size': '14px' }}>
-                    {t().qr.scanPrompt}
-                  </p>
-                  <div class="poster-url">{shareUrl()}</div>
                 </div>
 
                 <div class="row-inline no-print" style={{ 'justify-content': 'center', 'margin-top': '18px' }}>
+                  <Show when={qrPosterUrl()}>
+                    <a class="btn primary" href={qrPosterUrl()} download="pharmacy-a4-poster.png">
+                      {t().qr.downloadA4}
+                    </a>
+                  </Show>
+                  <Show when={qrDataUrl()}>
+                    <a class="btn" href={qrDataUrl()} download="pharmacy-qr-only.png">
+                      {t().qr.downloadQrOnly}
+                    </a>
+                  </Show>
+                  <button type="button" class="btn" onClick={() => window.print()}>
+                    {t().qr.printPoster}
+                  </button>
                   <button
                     type="button"
                     class="btn"
@@ -2828,14 +2859,6 @@ export default function App() {
                   <a class="btn" href={shareUrl()} target="_blank" rel="noreferrer">
                     {t().qr.openLive}
                   </a>
-                  <button type="button" class="btn primary" onClick={() => window.print()}>
-                    {t().qr.printPoster}
-                  </button>
-                  <Show when={qrDataUrl()}>
-                    <a class="btn" href={qrDataUrl()} download="pharmacy-qr-poster.png">
-                      {t().qr.downloadPng}
-                    </a>
-                  </Show>
                 </div>
               </section>
             </Show>

@@ -240,6 +240,8 @@ export interface AppCopy {
     openLive: string;
     printPoster: string;
     downloadPng: string;
+    downloadA4: string;
+    downloadQrOnly: string;
     emptyPrompt: string;
   };
   support: {
@@ -579,8 +581,10 @@ const EN: AppCopy = {
     copyLink: 'Copy Link',
     copiedNotice: 'Copied public link.',
     openLive: 'Open Live Page',
-    printPoster: 'Print Poster',
+    printPoster: 'Print A4',
     downloadPng: 'Download PNG',
+    downloadA4: 'Download A4 Poster',
+    downloadQrOnly: 'Download QR Only',
     emptyPrompt: 'Claim a custom pharmacy link above to generate your public URL and printable counter QR code.',
   },
   support: {
@@ -920,8 +924,10 @@ const HI: AppCopy = {
     copyLink: 'लिंक कॉपी करें',
     copiedNotice: 'पब्लिक लिंक कॉपी किया गया।',
     openLive: 'लाइव पेज खोलें',
-    printPoster: 'पोस्टर प्रिंट करें',
+    printPoster: 'A4 प्रिंट करें',
     downloadPng: 'PNG डाउनलोड करें',
+    downloadA4: 'A4 पोस्टर डाउनलोड करें',
+    downloadQrOnly: 'सिर्फ़ QR डाउनलोड करें',
     emptyPrompt: 'अपना सार्वजनिक URL और प्रिंट करने योग्य काउंटर QR कोड बनाने के लिए ऊपर कस्टम लिंक चुनें।',
   },
   support: {
