@@ -110,8 +110,26 @@ export function normalizeUsername(raw: string): string {
     .slice(0, 40);
 }
 
+export const RESERVED_SLUGS = new Set([
+  'profile',
+  'stock',
+  'qr',
+  'page',
+  'website',
+  'designs',
+  'templates',
+  'template-preview',
+  'privacy',
+  'terms',
+  'dispute',
+  'delist',
+  'assets',
+  'api',
+]);
+
 export function isValidUsername(username: string): boolean {
-  return /^[a-z0-9][a-z0-9-]{2,39}$/.test(username);
+  if (!/^[a-z0-9][a-z0-9-]{2,39}$/.test(username)) return false;
+  return !RESERVED_SLUGS.has(username);
 }
 
 export function maskValue(raw: string): string {

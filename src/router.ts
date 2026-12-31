@@ -18,36 +18,17 @@ export interface OwnerRouteState {
   q?: string;
 }
 
-const VALID_ROUTES: readonly OwnerRouteName[] = [
-  'profile',
-  'stock',
-  'qr',
-  'qr-templates',
-  'page',
-  'designs-marketplace',
-  'template-preview',
-];
 const VALID_VIEWS: readonly StorefrontViewMode[] = ['home', 'stock', 'license'];
 
-export function parseOwnerHash(rawHash?: string): OwnerRouteState | null {
-  const hash = (rawHash ?? (typeof window !== 'undefined' ? window.location.hash : ''))
-    .replace(/^#/, '')
-    .trim();
-  if (!hash) return null;
+function getAppBase(): string {
+  if (typeof window === 'undefined') return '/';
+  return window.location.pathname.startsWith('/upfsda-pharmacy-portal/')
+    ? '/upfsda-pharmacy-portal/'
+    : '/';
+}
 
-  const qIdx = hash.indexOf('?');
-  const rawName = (qIdx >= 0 ? hash.slice(0, qIdx) : hash).toLowerCase();
-  const mappedName =
-    rawName === 'designs' || rawName === 'templates'
-      ? 'designs-marketplace'
-      : rawName === 'website'
-        ? 'page'
-        : rawName;
-  const name = mappedName as OwnerRouteName;
-  if (!VALID_ROUTES.includes(name)) return null;
-
-  const params = new URLSearchParams(qIdx >= 0 ? hash.slice(qIdx + 1) : '');
-  const state: OwnerRouteState = { route: name };
+function parseParamsIntoState(route: OwnerRouteName, params: URLSearchParams): OwnerRouteState {
+  const state: OwnerRouteState = { route };
 
   const stepRaw = Number(params.get('step'));
   if (Number.isInteger(stepRaw) && stepRaw >= 1 && stepRaw <= 4) {
@@ -82,25 +63,101 @@ export function parseOwnerHash(rawHash?: string): OwnerRouteState | null {
   return state;
 }
 
-export function buildOwnerHash(state: OwnerRouteState): string {
+function mapLegacyRouteName(rawName: string): OwnerRouteName | null {
+  switch (rawName) {
+    case 'profile':
+    case 'stock':
+    case 'qr':
+    case 'page':
+    case 'template-preview':
+      return rawName;
+    case 'qr-templates':
+    case 'qr/templates':
+      return 'qr-templates';
+    case 'website':
+      return 'page';
+    case 'designs':
+    case 'templates':
+    case 'designs-marketplace':
+    case 'page/website-designs-marketplace':
+      return 'designs-marketplace';
+    default:
+      return null;
+  }
+}
+
+export function parseOwnerHash(rawHash?: string): OwnerRouteState | null {
+  const hash = (rawHash ?? (typeof window !== 'undefined' ? window.location.hash : ''))
+    .replace(/^#/, '')
+    .trim();
+  if (hash) {
+    const qIdx = hash.indexOf('?');
+    const rawName = (qIdx >= 0 ? hash.slice(0, qIdx) : hash).toLowerCase().replace(/^\/+|\/+$/g, '');
+    const mapped = mapLegacyRouteName(rawName);
+    if (mapped) {
+      const params = new URLSearchParams(qIdx >= 0 ? hash.slice(qIdx + 1) : '');
+      return parseParamsIntoState(mapped, params);
+    }
+    return null;
+  }
+
+  if (typeof window === 'undefined' || rawHash !== undefined) return null;
+  const base = getAppBase();
+  const pathname = window.location.pathname;
+  const rel = pathname.startsWith(base)
+    ? pathname.slice(base.length).replace(/^\/+|\/+$/g, '').toLowerCase()
+    : pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (!rel) return null;
+
+  const mapped = mapLegacyRouteName(rel);
+  if (!mapped) return null;
+
+  const params = new URLSearchParams(window.location.search);
+  return parseParamsIntoState(mapped, params);
+}
+
+export function buildOwnerPath(state: OwnerRouteState): string {
+  const base = getAppBase();
   const params = new URLSearchParams();
-  if (state.route === 'profile' && state.step && state.step >= 1 && state.step <= 4) {
-    params.set('step', String(state.step));
+  let slug = '';
+
+  switch (state.route) {
+    case 'profile':
+      slug = 'profile';
+      if (state.step && state.step > 1 && state.step <= 4) params.set('step', String(state.step));
+      break;
+    case 'stock':
+      slug = 'stock';
+      if (state.q) params.set('q', state.q);
+      break;
+    case 'qr':
+      slug = 'qr';
+      break;
+    case 'qr-templates':
+      slug = 'qr/templates';
+      break;
+    case 'page':
+      slug = 'page';
+      break;
+    case 'designs-marketplace':
+      slug = 'page/website-designs-marketplace';
+      if (state.tier && state.tier !== 'all') params.set('tier', state.tier);
+      break;
+    case 'template-preview':
+      slug = 'template-preview';
+      if (state.tpl) params.set('tpl', state.tpl);
+      if (state.device && state.device !== 'desktop') params.set('device', state.device);
+      if (state.view && state.view !== 'home') params.set('view', state.view);
+      if (state.q) params.set('q', state.q);
+      break;
   }
-  if (state.route === 'designs-marketplace' && state.tier && state.tier !== 'all') {
-    params.set('tier', state.tier);
-  }
-  if (state.route === 'template-preview') {
-    if (state.tpl) params.set('tpl', state.tpl);
-    if (state.device && state.device !== 'desktop') params.set('device', state.device);
-    if (state.view && state.view !== 'home') params.set('view', state.view);
-    if (state.q) params.set('q', state.q);
-  }
-  if (state.route === 'stock' && state.q) {
-    params.set('q', state.q);
-  }
+
   const qs = params.toString();
-  return `#${state.route}${qs ? `?${qs}` : ''}`;
+  return `${base}${slug}${qs ? `?${qs}` : ''}`;
+}
+
+export function buildOwnerHash(state: OwnerRouteState): string {
+  return buildOwnerPath(state);
 }
 
 export function parsePublicStorefrontHash(rawHash?: string): { view: StorefrontViewMode; q: string } {
@@ -143,12 +200,12 @@ export function syncPublicStorefrontHash(
 
 export function syncOwnerHash(state: OwnerRouteState, mode: 'push' | 'replace' = 'replace'): void {
   if (typeof window === 'undefined') return;
-  const target = buildOwnerHash(state);
-  if (window.location.hash === target) return;
-  const url = `${window.location.pathname}${window.location.search}${target}`;
+  const target = buildOwnerPath(state);
+  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (current === target) return;
   if (mode === 'push') {
-    window.history.pushState({}, '', url);
+    window.history.pushState({}, '', target);
   } else {
-    window.history.replaceState({}, '', url);
+    window.history.replaceState({}, '', target);
   }
 }

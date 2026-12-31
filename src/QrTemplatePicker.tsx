@@ -127,16 +127,8 @@ export function QrTemplatePicker(props: Props) {
     <section class="card tpl-picker no-print">
       <div class="tpl-picker-head">
         <div>
-          <button
-            type="button"
-            class="btn"
-            style={{ 'margin-bottom': '10px' }}
-            onClick={props.onBack}
-          >
-            {hi() ? '← QR पर वापस जाएँ' : '← Back to QR'}
-          </button>
           <h3 class="section-title" style={{ margin: '0 0 4px' }}>
-            {hi() ? 'QR पोस्टर टेम्पलेट (सभी 20 मुफ़्त)' : 'QR Poster Templates (All 20 Free)'}
+            {hi() ? 'सभी 20 मुफ़्त A4 पोस्टर' : 'All 20 Free A4 Posters'}
           </h3>
           <p class="muted" style={{ margin: 0 }}>
             {hi()

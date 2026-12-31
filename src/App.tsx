@@ -1824,6 +1824,144 @@ export default function App() {
         />
       }
     >
+    <Show
+      when={!(mode() === 'owner' && showDashboard() && !showTemplatePreview() && ownerTab() === 'designs-marketplace' && !activePolicy() && !showDispute() && !showDelist())}
+      fallback={
+        <div class="marketplace-shell">
+          <header class="marketplace-topbar no-print">
+            <div class="marketplace-topbar-left">
+              <button type="button" class="btn" style={{ 'white-space': 'nowrap', 'flex-shrink': '0' }} onClick={() => navigateOwnerTab('page')}>
+                {lang() === 'hi' ? '← वापस' : '← Back'}
+              </button>
+              <h1 class="marketplace-title">
+                {lang() === 'hi' ? 'डिज़ाइन मार्केटप्लेस' : 'Designs Marketplace'}
+              </h1>
+            </div>
+            <div class="marketplace-topbar-actions">
+              <button type="button" class="btn lang-toggle" aria-label={t().header.langAria} onClick={toggleLang}>
+                {t().header.langLabel}
+              </button>
+              <button
+                type="button"
+                class="btn theme-toggle theme-icon-btn"
+                aria-label={theme() === 'dark' ? t().header.themeAriaLight : t().header.themeAriaDark}
+                title={theme() === 'dark' ? t().header.themeAriaLight : t().header.themeAriaDark}
+                onClick={toggleTheme}
+              >
+                <Show
+                  when={theme() === 'dark'}
+                  fallback={
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                  }
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" />
+                    <line x1="12" y1="2" x2="12" y2="4" />
+                    <line x1="12" y1="20" x2="12" y2="22" />
+                    <line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
+                    <line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
+                    <line x1="2" y1="12" x2="4" y2="12" />
+                    <line x1="20" y1="12" x2="22" y2="12" />
+                    <line x1="4.93" y1="19.07" x2="6.34" y2="17.66" />
+                    <line x1="17.66" y1="6.34" x2="19.07" y2="4.93" />
+                  </svg>
+                </Show>
+              </button>
+            </div>
+          </header>
+          <main class="marketplace-main">
+            <TemplatePicker
+              lang={lang()}
+              selectedId={info().template_id || ''}
+              pharmacyName={info().pharmacy_name}
+              shareUrl={shareUrl()}
+              busy={busy()}
+              tier={templateTier()}
+              onTierChange={changeTemplateTier}
+              onSelectFree={(tpl) => {
+                void handleSelectTemplate(tpl);
+                navigateOwnerTab('page');
+              }}
+              onPreviewTemplate={(tpl) => openTemplatePreview(tpl.id)}
+              onBack={() => navigateOwnerTab('page')}
+              info={info()}
+              stock={stock()}
+              slug={claimedUsername() || 'your-pharmacy'}
+              theme={theme()}
+              formatDate={formatDate}
+              mapEmbedUrl={buildMapEmbedUrl(info())}
+              labels={t().pub}
+            />
+          </main>
+        </div>
+      }
+    >
+    <Show
+      when={!(mode() === 'owner' && showDashboard() && !showTemplatePreview() && ownerTab() === 'qr-templates' && !activePolicy() && !showDispute() && !showDelist())}
+      fallback={
+        <div class="marketplace-shell">
+          <header class="marketplace-topbar no-print">
+            <div class="marketplace-topbar-left">
+              <button type="button" class="btn" style={{ 'white-space': 'nowrap', 'flex-shrink': '0' }} onClick={() => navigateOwnerTab('qr')}>
+                {lang() === 'hi' ? '← वापस' : '← Back'}
+              </button>
+              <h1 class="marketplace-title">
+                {lang() === 'hi' ? 'QR पोस्टर टेम्पलेट' : 'QR Poster Templates'}
+              </h1>
+            </div>
+            <div class="marketplace-topbar-actions">
+              <button type="button" class="btn lang-toggle" aria-label={t().header.langAria} onClick={toggleLang}>
+                {t().header.langLabel}
+              </button>
+              <button
+                type="button"
+                class="btn theme-toggle theme-icon-btn"
+                aria-label={theme() === 'dark' ? t().header.themeAriaLight : t().header.themeAriaDark}
+                title={theme() === 'dark' ? t().header.themeAriaLight : t().header.themeAriaDark}
+                onClick={toggleTheme}
+              >
+                <Show
+                  when={theme() === 'dark'}
+                  fallback={
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                  }
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" />
+                    <line x1="12" y1="2" x2="12" y2="4" />
+                    <line x1="12" y1="20" x2="12" y2="22" />
+                    <line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
+                    <line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
+                    <line x1="2" y1="12" x2="4" y2="12" />
+                    <line x1="20" y1="12" x2="22" y2="12" />
+                    <line x1="4.93" y1="19.07" x2="6.34" y2="17.66" />
+                    <line x1="17.66" y1="6.34" x2="19.07" y2="4.93" />
+                  </svg>
+                </Show>
+              </button>
+            </div>
+          </header>
+          <main class="marketplace-main">
+            <QrTemplatePicker
+              lang={lang()}
+              posterLang={qrPosterLang()}
+              selectedId={qrTemplateId()}
+              pharmacyName={info().pharmacy_name}
+              shareUrl={shareUrl()}
+              qrDataUrl={qrDataUrl()}
+              scanPrompt={getAppCopy(qrPosterLang()).qr.scanPrompt}
+              onPosterLangChange={setQrPosterLang}
+              onSelect={(tpl) => selectQrTemplate(tpl.id)}
+              onBack={() => navigateOwnerTab('qr')}
+            />
+          </main>
+        </div>
+      }
+    >
     <div class="app">
       <header class="topbar no-print">
         <div
@@ -3076,6 +3214,8 @@ export default function App() {
         />
       </Show>
     </div>
+    </Show>
+    </Show>
     </Show>
     </Show>
   );

@@ -603,6 +603,128 @@
 }
 
 /* ==================== PAGE / WEBSITE OVERVIEW TAB ==================== */
+.tpl-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tpl-meta-row strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tpl-cat {
+  flex-shrink: 0;
+}
+
+/* ==================== STANDALONE MARKETPLACE PAGE ==================== */
+.marketplace-shell {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+}
+
+.marketplace-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.marketplace-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.marketplace-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.marketplace-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.marketplace-main {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  box-sizing: border-box;
+}
+
+/* Real lazy-mounted live preview thumbnails in Designs Marketplace */
+.tpl-live-thumb {
+  position: relative;
+  height: 240px;
+  overflow: hidden;
+  contain: layout paint;
+  transform: translateZ(0);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.tpl-live-thumb-inner {
+  pointer-events: none;
+  user-select: none;
+  width: 390px;
+  transform-origin: top left;
+  transform: scale(0.76);
+}
+
+.tpl-live-thumb :is(.ck-dock, .bt-dock) {
+  display: none !important;
+}
+
+.tpl-live-thumb-fade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 54px;
+  background: linear-gradient(to bottom, transparent 0%, var(--surface) 100%);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .marketplace-topbar {
+    padding: 10px 12px;
+  }
+
+  .marketplace-main {
+    padding: 14px 10px 32px;
+  }
+
+  .tpl-live-thumb {
+    height: 220px;
+  }
+
+  .tpl-live-thumb-inner {
+    width: 360px;
+    transform: scale(0.88);
+  }
+}
+
 .page-overview {
   padding: 24px;
 }

@@ -1,14 +1,37 @@
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import './styles/picker.css';
 import { CornerRibbon } from './CornerRibbon';
 import { buildContactLinks } from './compliance';
 import { type Lang } from './i18n';
-import { CONTACT_EMAIL, CONTACT_WHATSAPP } from './registry';
+import { CONTACT_EMAIL, CONTACT_WHATSAPP, getStatusPermissions } from './registry';
+import { StorefrontView } from './StorefrontView';
 import {
   DEFAULT_TEMPLATE_ID,
   STORE_TEMPLATES,
   type StoreTemplate,
 } from './templates';
+import { type PharmacyInfo, type StockItem } from './types';
+
+interface PreviewLabels {
+  unverified: string;
+  defaultPharmacy: string;
+  pharmacySuffix: (t: 'Hospital' | 'Retail') => string;
+  getDirections: string;
+  drugLicense: string;
+  pharmacist: string;
+  licensee: string;
+  licenseValidUpto: string;
+  openingHours: string;
+  updated: string;
+  stockTitle: string;
+  searchPlaceholder: string;
+  emptyCatalog: string;
+  colMedicine: string;
+  colPtr: string;
+  colPrice: string;
+  colAvailability: string;
+  noResults: string;
+}
 
 interface Props {
   lang: Lang;
@@ -21,6 +44,90 @@ interface Props {
   onSelectFree: (tpl: StoreTemplate) => void;
   onPreviewTemplate: (tpl: StoreTemplate) => void;
   onBack?: () => void;
+  info?: PharmacyInfo;
+  stock?: StockItem[];
+  slug?: string;
+  theme?: 'light' | 'dark';
+  formatDate?: (iso: string) => string;
+  mapEmbedUrl?: string;
+  labels?: PreviewLabels;
+}
+
+function LiveTemplateThumb(props: {
+  tpl: StoreTemplate;
+  lang: Lang;
+  info: PharmacyInfo;
+  stock: StockItem[];
+  slug: string;
+  theme: 'light' | 'dark';
+  formatDate: (iso: string) => string;
+  mapEmbedUrl: string;
+  labels: PreviewLabels;
+  onPreview: () => void;
+}) {
+  let hostRef: HTMLDivElement | undefined;
+  const [visible, setVisible] = createSignal(false);
+  const perms = () => getStatusPermissions('active');
+
+  onMount(() => {
+    if (!hostRef) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '220px 0px' },
+    );
+    io.observe(hostRef);
+    onCleanup(() => io.disconnect());
+  });
+
+  return (
+    <div
+      ref={hostRef}
+      class="tpl-live-thumb"
+      role="button"
+      tabIndex={0}
+      aria-label={`Preview ${props.tpl.name}`}
+      onClick={props.onPreview}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          props.onPreview();
+        }
+      }}
+    >
+      <Show
+        when={visible()}
+        fallback={<div class={`tpl-mock tpl-mock-${props.tpl.style}`} />}
+      >
+        <div class="tpl-live-thumb-inner">
+          <StorefrontView
+            info={{ ...props.info, template_id: props.tpl.id }}
+            stock={props.stock.slice(0, 4)}
+            filteredStock={props.stock.slice(0, 4)}
+            search=""
+            onSearch={() => undefined}
+            perms={perms()}
+            slug={props.slug || 'your-pharmacy'}
+            lang={props.lang}
+            labels={props.labels}
+            formatDate={props.formatDate}
+            mapEmbedUrl={props.mapEmbedUrl}
+            theme={props.theme}
+            view="home"
+          />
+        </div>
+        <div class="tpl-live-thumb-fade" />
+      </Show>
+    </div>
+  );
 }
 
 export function TemplatePicker(props: Props) {
@@ -58,23 +165,13 @@ export function TemplatePicker(props: Props) {
     <section class="card tpl-picker no-print">
       <div class="tpl-picker-head">
         <div>
-          <Show when={props.onBack}>
-            <button
-              type="button"
-              class="btn"
-              style={{ 'margin-bottom': '10px' }}
-              onClick={props.onBack}
-            >
-              {hi() ? '← वेबसाइट पर वापस जाएँ' : '← Back to Website'}
-            </button>
-          </Show>
           <h3 class="section-title" style={{ margin: '0 0 4px' }}>
             {hi() ? 'वेबसाइट डिज़ाइन मार्केटप्लेस' : 'Designs Marketplace'}
           </h3>
           <p class="muted" style={{ margin: 0 }}>
             {hi()
-              ? 'किसी भी टेम्पलेट को पूरे पेज में आज़माएँ। FREE डिज़ाइन तुरंत लागू करें, या प्रीमियम के लिए अनुरोध भेजें।'
-              : 'Open any template as a full page with your real store data. Apply FREE designs instantly or request a paid one.'}
+              ? 'हर डिज़ाइन का असली लाइव प्रीव्यू देखें। FREE डिज़ाइन तुरंत लागू करें, या प्रीमियम के लिए अनुरोध भेजें।'
+              : 'Browse real live previews of every design with your pharmacy data. Apply FREE designs instantly or request a paid one.'}
           </p>
         </div>
 
@@ -127,174 +224,89 @@ export function TemplatePicker(props: Props) {
                   </div>
                 </Show>
 
-                <div
-                  class={`tpl-mock tpl-mock-${tpl.style}`}
-                  style={{ background: tpl.colors.pageBg, 'border-color': tpl.colors.border, cursor: 'pointer' }}
-                  role="button"
-                  tabIndex={0}
-                  title={hi() ? 'पूरे पेज में प्रीव्यू देखें' : 'Open full-page preview'}
-                  onClick={() => props.onPreviewTemplate(tpl)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      props.onPreviewTemplate(tpl);
-                    }
-                  }}
+                <Show
+                  when={props.info && props.labels && props.formatDate}
+                  fallback={
+                    <div
+                      class={`tpl-mock tpl-mock-${tpl.style}`}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => props.onPreviewTemplate(tpl)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          props.onPreviewTemplate(tpl);
+                        }
+                      }}
+                    />
+                  }
                 >
-                  <Show when={tpl.style === 'banner'}>
-                    <div class="tpl-mock-hero" style={{ background: tpl.colors.heroBg }}>
-                      <div class="tpl-mock-hero-lines">
-                        <span class="tpl-mock-line lg" />
-                        <span class="tpl-mock-line sm" />
-                      </div>
-                      <div class="tpl-mock-art-box" />
-                    </div>
-                    <div class="tpl-mock-subnav" style={{ background: tpl.colors.surface, 'border-color': tpl.colors.border }}>
-                      <span /><span /><span />
-                    </div>
-                    <div class="tpl-mock-body">
-                      <div class="tpl-mock-split-row">
-                        <div class="tpl-mock-card" style={{ background: tpl.colors.surface, 'border-color': tpl.colors.border }} />
-                        <div class="tpl-mock-card" style={{ background: tpl.colors.accentSoft, 'border-color': tpl.colors.border }} />
-                      </div>
-                      <div class="tpl-mock-table" style={{ 'border-color': tpl.colors.border }}>
-                        <div class="tpl-mock-th" style={{ background: tpl.colors.tableHead }} />
-                        <div class="tpl-mock-tr" style={{ background: tpl.colors.surface }} />
-                        <div class="tpl-mock-tr" style={{ background: tpl.colors.stripe }} />
-                      </div>
-                    </div>
-                  </Show>
+                  <LiveTemplateThumb
+                    tpl={tpl}
+                    lang={props.lang}
+                    info={props.info!}
+                    stock={props.stock ?? []}
+                    slug={props.slug ?? 'your-pharmacy'}
+                    theme={props.theme ?? 'light'}
+                    formatDate={props.formatDate!}
+                    mapEmbedUrl={props.mapEmbedUrl ?? ''}
+                    labels={props.labels!}
+                    onPreview={() => props.onPreviewTemplate(tpl)}
+                  />
+                </Show>
 
-                  <Show when={tpl.style === 'split'}>
-                    <div class="tpl-mock-split-hero">
-                      <div class="tpl-mock-split-l" style={{ background: tpl.colors.surface }}>
-                        <span class="tpl-mock-line lg" style={{ background: tpl.colors.primary }} />
-                        <span class="tpl-mock-line sm" style={{ background: tpl.colors.primaryDark, opacity: '0.35' }} />
-                        <span class="tpl-mock-pill" style={{ background: tpl.colors.primary }} />
-                      </div>
-                      <div class="tpl-mock-split-r" style={{ background: tpl.colors.heroBg }} />
-                    </div>
-                    <div class="tpl-mock-body">
-                      <div class="tpl-mock-table" style={{ 'border-color': tpl.colors.border }}>
-                        <div class="tpl-mock-th" style={{ background: tpl.colors.tableHead }} />
-                        <div class="tpl-mock-tr" style={{ background: tpl.colors.surface }} />
-                        <div class="tpl-mock-tr" style={{ background: tpl.colors.stripe }} />
-                      </div>
-                    </div>
-                  </Show>
-
-                  <Show when={tpl.style === 'compact'}>
-                    <div class="tpl-mock-compact-bar" style={{ background: tpl.colors.heroBg }}>
-                      <div class="tpl-mock-hero-dot" />
-                      <span class="tpl-mock-line lg" />
-                    </div>
-                    <div class="tpl-mock-body">
-                      <div class="tpl-mock-search" style={{ background: tpl.colors.surface, 'border-color': tpl.colors.border }} />
-                      <div class="tpl-mock-table" style={{ 'border-color': tpl.colors.border }}>
-                        <div class="tpl-mock-th" style={{ background: tpl.colors.tableHead }} />
-                        <div class="tpl-mock-tr" style={{ background: tpl.colors.surface }} />
-                        <div class="tpl-mock-tr" style={{ background: tpl.colors.stripe }} />
-                        <div class="tpl-mock-tr" style={{ background: tpl.colors.surface }} />
-                      </div>
-                    </div>
-                  </Show>
-
-                  <Show when={tpl.style === 'editorial'}>
-                    <div class="tpl-mock-editorial-hero" style={{ background: tpl.colors.heroBg }}>
-                      <div class="tpl-mock-crest" />
-                      <span class="tpl-mock-line lg" />
-                      <span class="tpl-mock-line sm" />
-                    </div>
-                    <div class="tpl-mock-body">
-                      <div class="tpl-mock-split-row">
-                        <div class="tpl-mock-card" style={{ background: tpl.colors.accentSoft, 'border-color': tpl.colors.border }} />
-                        <div class="tpl-mock-card" style={{ background: tpl.colors.surface, 'border-color': tpl.colors.border }} />
-                      </div>
-                      <div class="tpl-mock-table" style={{ 'border-color': tpl.colors.border }}>
-                        <div class="tpl-mock-th" style={{ background: tpl.colors.tableHead }} />
-                        <div class="tpl-mock-tr" style={{ background: tpl.colors.surface }} />
-                      </div>
-                    </div>
-                  </Show>
-
-                  <Show when={tpl.style === 'modern'}>
-                    <div class="tpl-mock-modern-hero" style={{ background: tpl.colors.heroBg }}>
-                      <span class="tpl-mock-line lg" />
-                      <span class="tpl-mock-line sm" />
-                    </div>
-                    <div class="tpl-mock-float-bar" style={{ background: tpl.colors.surface, 'border-color': tpl.colors.border }} />
-                    <div class="tpl-mock-body">
-                      <div class="tpl-mock-table" style={{ 'border-color': tpl.colors.border }}>
-                        <div class="tpl-mock-th" style={{ background: tpl.colors.tableHead }} />
-                        <div class="tpl-mock-tr" style={{ background: tpl.colors.surface }} />
-                        <div class="tpl-mock-tr" style={{ background: tpl.colors.stripe }} />
-                      </div>
-                    </div>
-                  </Show>
-                </div>
-
-                <div class="tpl-info">
-                  <div class="tpl-title-row">
+                <div class="tpl-body">
+                  <div class="tpl-meta-row">
                     <strong>{hi() ? tpl.nameHi : tpl.name}</strong>
-                    <span class="tpl-tag">{hi() ? tpl.tagHi : tpl.tag}</span>
+                    <span class="tpl-cat">{hi() ? tpl.tagHi : tpl.tag}</span>
                   </div>
                   <p class="tpl-desc">{hi() ? tpl.descHi : tpl.desc}</p>
-                </div>
 
-                <div class="tpl-actions">
-                  <button
-                    type="button"
-                    class="btn tpl-btn tpl-btn-preview"
-                    onClick={() => props.onPreviewTemplate(tpl)}
-                  >
-                    {hi() ? 'पूरे पेज में आज़माएँ' : 'Open Full Preview'}
-                  </button>
-
-                  <Show
-                    when={tpl.tier === 'free'}
-                    fallback={
-                      <div class="tpl-paid-actions">
-                        <Show when={links().whatsappUrl}>
-                          <a
-                            class="btn primary tpl-btn"
-                            href={links().whatsappUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {hi() ? 'खरीद अनुरोध भेजें' : 'Request Purchase'}
-                          </a>
-                        </Show>
-                        <Show when={links().emailUrl}>
-                          <a
-                            class="btn tpl-btn-icon"
-                            href={links().emailUrl}
-                            title={hi() ? 'ईमेल से अनुरोध करें' : 'Request via Email'}
-                            aria-label={hi() ? 'ईमेल से अनुरोध करें' : 'Request via Email'}
-                          >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                              <rect x="3" y="5" width="18" height="14" rx="2" />
-                              <path d="m3 7 9 6 9-6" />
-                            </svg>
-                          </a>
-                        </Show>
-                      </div>
-                    }
-                  >
+                  <div class="tpl-actions">
                     <button
                       type="button"
-                      class={isSelected() ? 'btn tpl-btn tpl-btn-active' : 'btn primary tpl-btn'}
-                      disabled={props.busy || isSelected()}
-                      onClick={() => props.onSelectFree(tpl)}
+                      class="tpl-btn"
+                      onClick={() => props.onPreviewTemplate(tpl)}
                     >
-                      {isSelected()
-                        ? hi()
-                          ? 'सक्रिय टेम्पलेट'
-                          : 'Active Design'
-                        : hi()
-                          ? 'यह डिज़ाइन लागू करें'
-                          : 'Use This Design'}
+                      {hi() ? 'पूरा प्रीव्यू' : 'Full Preview'}
                     </button>
-                  </Show>
+
+                    <Show when={tpl.tier === 'free'}>
+                      <button
+                        type="button"
+                        class={`tpl-btn ${isSelected() ? 'applied' : 'primary'}`}
+                        disabled={props.busy || isSelected()}
+                        onClick={() => props.onSelectFree(tpl)}
+                      >
+                        {isSelected()
+                          ? hi()
+                            ? 'सक्रिय डिज़ाइन'
+                            : 'Active Design'
+                          : hi()
+                            ? 'लागू करें'
+                            : 'Apply Free'}
+                      </button>
+                    </Show>
+
+                    <Show when={tpl.tier === 'paid'}>
+                      <div class="tpl-paid-actions">
+                        <a
+                          class="tpl-btn wa"
+                          href={links().whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {hi() ? 'WhatsApp' : 'Buy · WhatsApp'}
+                        </a>
+                        <a
+                          class="tpl-btn mail"
+                          href={links().emailUrl}
+                        >
+                          {hi() ? 'ईमेल' : 'Email'}
+                        </a>
+                      </div>
+                    </Show>
+                  </div>
                 </div>
               </article>
             );
