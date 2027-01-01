@@ -591,7 +591,12 @@ export function buildPublicPharmacyUrl(options: { username?: string; origin?: st
 export async function checkStaticRegistryLive(
   username: string,
   expectedSheetId: string,
-  options?: { basePath?: string; registryCdnUrl?: string; fetchFn?: typeof fetch },
+  options?: {
+    basePath?: string;
+    registryCdnUrl?: string;
+    tempRegistrySheetId?: string;
+    fetchFn?: typeof fetch;
+  },
 ): Promise<boolean> {
   const clean = normalizeUsername(username);
   const cleanId = expectedSheetId.trim();
@@ -600,17 +605,36 @@ export async function checkStaticRegistryLive(
   const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`;
   const cdnUrl = (options?.registryCdnUrl ?? REGISTRY_CDN_URL).trim().replace(/\/+$/, '');
   const shardBase = cdnUrl ? `${cdnUrl}/` : normalizedBase;
+  const tempSheetId = (options?.tempRegistrySheetId ?? TEMP_REGISTRY_SHEET_ID).trim();
   const doFetch = options?.fetchFn ?? fetch;
+
+  // Step 1: Check static r/*.json shard on Cloudflare Pages (0 Worker/D1 hits).
   try {
     const shardKey = getRegistryShardKey(clean);
     const res = await doFetch(`${shardBase}r/${encodeURIComponent(shardKey)}.json?t=${Date.now()}`, {
       cache: 'no-store',
     });
     const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
-    if (!res.ok || !contentType.includes('application/json')) return false;
-    const shardData = (await res.json()) as RegistryShardMap;
-    const entry = resolveEntryFromShard(shardData, clean);
-    return Boolean(entry && entry.sheetId === cleanId);
+    if (res.ok && contentType.includes('application/json')) {
+      const shardData = (await res.json()) as RegistryShardMap;
+      const entry = resolveEntryFromShard(shardData, clean);
+      if (entry && entry.sheetId === cleanId) return true;
+    }
+  } catch {
+    // Fall through to TempIndex check below.
+  }
+
+  // Step 2: On static miss/mismatch, check TempIndex gviz (<1h old signups, 0 Worker/D1 hits).
+  if (!tempSheetId) return false;
+  try {
+    const tempUrl =
+      `https://docs.google.com/spreadsheets/d/${encodeURIComponent(tempSheetId)}/gviz/tq` +
+      `?tqx=out:json&sheet=${encodeURIComponent(TEMP_REGISTRY_TAB)}&t=${Date.now()}`;
+    const tempRes = await doFetch(tempUrl, { cache: 'no-store' });
+    if (!tempRes.ok) return false;
+    const tempEntries = parseTempRegistryEntriesFromGviz(stripGvizJsonp(await tempRes.text()));
+    const match = tempEntries.find((e) => e.username === clean) ?? null;
+    return Boolean(match && match.status !== 'delisted' && match.sheetId === cleanId);
   } catch {
     return false;
   }

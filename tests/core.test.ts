@@ -328,6 +328,119 @@ assert.equal(
   false,
 );
 
+// 15b. checkStaticRegistryLive falls back to TempIndex on static miss/mismatch and respects delisted
+const liveTempCalls: string[] = [];
+const mockLiveTempFetch = (async (input: RequestInfo | URL) => {
+  const url = String(input);
+  liveTempCalls.push(url);
+  if (url.includes('/r/vi.json')) {
+    return new Response(JSON.stringify({ 'stale-user': { s: 'OLD_ID' } }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  }
+  if (url.includes('/r/st.json')) {
+    return new Response(JSON.stringify({ 'stale-user': { s: 'OLD_ID' } }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  }
+  if (url.includes('/r/ok.json')) {
+    return new Response(JSON.stringify({ 'ok-user': { s: 'STATIC_ID' } }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  }
+  if (url.includes('TEMP_SHEET_ID') && url.includes('sheet=TempIndex')) {
+    return new Response(
+      `google.visualization.Query.setResponse({"table":{"rows":[
+        {"c":[{"v":"vinod-pharmacy"},{"v":"NEW_VINOD_ID"},{"v":"active"},{"v":"2027-01-01T20:27:58Z"},{"v":1}]},
+        {"c":[{"v":"stale-user"},{"v":"NEW_STALE_ID"},{"v":"active"},{"v":"2027-01-01T20:30:00Z"},{"v":2}]},
+        {"c":[{"v":"del-user"},{"v":"DEL_ID"},{"v":"active"},{"v":"2027-01-01T20:31:00Z"},{"v":3}]},
+        {"c":[{"v":"del-user"},{"v":""},{"v":"delisted"},{"v":"2027-01-01T20:32:00Z"},{"v":4}]}
+      ]}});`,
+      { status: 200, headers: { 'content-type': 'text/plain' } },
+    );
+  }
+  return new Response('<!doctype html><html></html>', {
+    status: 200,
+    headers: { 'content-type': 'text/html' },
+  });
+}) as typeof fetch;
+
+// Static hit returns true without touching TempIndex
+assert.equal(
+  await checkStaticRegistryLive('ok-user', 'STATIC_ID', {
+    basePath: '/',
+    tempRegistrySheetId: 'TEMP_SHEET_ID',
+    fetchFn: mockLiveTempFetch,
+  }),
+  true,
+);
+assert.equal(liveTempCalls.some((u) => u.includes('TEMP_SHEET_ID')), false);
+
+// Static miss falls back to TempIndex and matches active sheetId
+assert.equal(
+  await checkStaticRegistryLive('vinod-pharmacy', 'NEW_VINOD_ID', {
+    basePath: '/',
+    tempRegistrySheetId: 'TEMP_SHEET_ID',
+    fetchFn: mockLiveTempFetch,
+  }),
+  true,
+);
+assert.equal(
+  await checkStaticRegistryLive('vinod-pharmacy', 'WRONG_ID', {
+    basePath: '/',
+    tempRegistrySheetId: 'TEMP_SHEET_ID',
+    fetchFn: mockLiveTempFetch,
+  }),
+  false,
+);
+
+// Static sheetId mismatch falls back to TempIndex
+assert.equal(
+  await checkStaticRegistryLive('stale-user', 'NEW_STALE_ID', {
+    basePath: '/',
+    tempRegistrySheetId: 'TEMP_SHEET_ID',
+    fetchFn: mockLiveTempFetch,
+  }),
+  true,
+);
+
+// Delisted override in TempIndex returns false
+assert.equal(
+  await checkStaticRegistryLive('del-user', 'DEL_ID', {
+    basePath: '/',
+    tempRegistrySheetId: 'TEMP_SHEET_ID',
+    fetchFn: mockLiveTempFetch,
+  }),
+  false,
+);
+
+// Static fetch throwing network error still falls back to TempIndex
+assert.equal(
+  await checkStaticRegistryLive('vinod-pharmacy', 'NEW_VINOD_ID', {
+    basePath: '/',
+    tempRegistrySheetId: 'TEMP_SHEET_ID',
+    fetchFn: (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/r/vi.json')) throw new Error('network error');
+      return mockLiveTempFetch(input);
+    }) as typeof fetch,
+  }),
+  true,
+);
+
+// Missing/error TempIndex returns false cleanly
+assert.equal(
+  await checkStaticRegistryLive('vinod-pharmacy', 'NEW_VINOD_ID', {
+    basePath: '/',
+    tempRegistrySheetId: 'TEMP_SHEET_ID',
+    fetchFn: (async () => new Response('boom', { status: 500 })) as typeof fetch,
+  }),
+  false,
+);
+
 // Test 16: Local draft persistence, quota fallback, sheet isolation, and timestamp gating
 const makeMemoryStorage = (maxBytes = Infinity): StorageLike => {
   const map = new Map<string, string>();

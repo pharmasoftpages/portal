@@ -495,7 +495,7 @@ export default function App() {
 
   onCleanup(stopPublishPoll);
 
-  // Checks ONLY static r/*.json on Cloudflare Pages (0 Worker/D1 hits).
+  // Checks static r/*.json first, then TempIndex gviz on miss (0 Worker/D1 hits).
   function startPublishPoll(username: string, currentSheetId: string) {
     stopPublishPoll();
     const seq = publishPollSeq;
@@ -1153,6 +1153,8 @@ export default function App() {
           }
         });
       } else {
+        stopPublishPoll();
+        setLinkPublishState('idle');
         setClaimedUsername('');
         setOwnerStatus('active');
         setLockedIdentity(null);
@@ -1185,8 +1187,18 @@ export default function App() {
         }
       }
     } else {
+      stopPublishPoll();
+      setLinkPublishState('idle');
       setSheetId('');
       setIsListingPublished(false);
+      setClaimedUsername('');
+      setOwnerStatus('active');
+      setLockedIdentity(null);
+      try {
+        localStorage.removeItem(USERNAME_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
       const restore = shouldRestoreDraft(localDraft, '');
       if (restore && localDraft) {
         setInfo(localDraft.info);
@@ -1282,6 +1294,15 @@ export default function App() {
     setTokenExpiresAt(0);
     setSheetId('');
     setIsListingPublished(false);
+    setLinkPublishState('idle');
+    setClaimedUsername('');
+    setOwnerStatus('active');
+    setLockedIdentity(null);
+    try {
+      localStorage.removeItem(USERNAME_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
     setShowDashboard(false);
     setDirty(false);
     setSharingWarning(false);
