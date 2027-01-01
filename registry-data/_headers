@@ -1,0 +1,6 @@
+/r/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=60
+/h/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=60
