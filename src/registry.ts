@@ -1,3 +1,4 @@
+import { isAuthExpiredError } from './authSession.ts';
 import { stripGvizJsonp } from './utils.ts';
 
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
@@ -272,26 +273,40 @@ export async function lookupRegistryBySheetId(
   if (!cleanId) return null;
 
   if (apiUrl && accessToken) {
+    let res: Response | null = null;
     try {
-      const res = await fetch(`${apiUrl}/api/registry/me?sheetId=${encodeURIComponent(cleanId)}`, {
+      res = await fetch(`${apiUrl}/api/registry/me?sheetId=${encodeURIComponent(cleanId)}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
-      if (res.ok) {
-        const data = (await res.json()) as {
-          ok?: boolean;
-          entry?: { username?: string; sheetId?: string; status?: string } | null;
-        };
-        if (data.ok) {
-          if (!data.entry?.username || !data.entry?.sheetId) return null;
-          return {
-            username: normalizeUsername(data.entry.username),
-            sheetId: data.entry.sheetId.trim(),
-            status: normalizeStatus(data.entry.status ?? 'active'),
-          };
-        }
-      }
     } catch {
       // fall through to gviz fallback below
+    }
+    if (res) {
+      if (res.status === 401) {
+        const err = new Error('Invalid or expired Google access token') as Error & { status?: number };
+        err.status = 401;
+        throw err;
+      }
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        unauthorized?: boolean;
+        entry?: { username?: string; sheetId?: string; status?: string } | null;
+      } | null;
+      if (data?.unauthorized === true || (data?.error && isAuthExpiredError(new Error(data.error)))) {
+        const err = new Error(data?.error || 'Invalid or expired Google access token') as Error & { status?: number; unauthorized?: boolean };
+        err.status = 401;
+        err.unauthorized = true;
+        throw err;
+      }
+      if (res.ok && data?.ok) {
+        if (!data.entry?.username || !data.entry?.sheetId) return null;
+        return {
+          username: normalizeUsername(data.entry.username),
+          sheetId: data.entry.sheetId.trim(),
+          status: normalizeStatus(data.entry.status ?? 'active'),
+        };
+      }
     }
   }
 
@@ -322,14 +337,19 @@ export async function registerUsername(
   apiUrl = REGISTRY_API_URL,
 ): Promise<
   | { ok: true; username: string; verificationState?: VerificationState }
-  | { ok: false; message: string; duplicateCollision?: boolean }
+  | { ok: false; message: string; duplicateCollision?: boolean; unauthorized?: boolean; status?: number }
 > {
   const clean = normalizeUsername(username);
   if (!isValidUsername(clean)) {
     return { ok: false, message: 'Use 3–40 letters, numbers, or hyphens (e.g. sharma-medical).' };
   }
   if (!accessToken) {
-    return { ok: false, message: 'Please sign in with Google again before claiming a link.' };
+    return {
+      ok: false,
+      unauthorized: true,
+      status: 401,
+      message: 'Please sign in with Google again before claiming a link.',
+    };
   }
   const targetUrl = apiUrl ? `${apiUrl}/api/registry/register` : webAppUrl;
   if (!targetUrl) {
@@ -353,20 +373,32 @@ export async function registerUsername(
       }),
     });
     if (res.status === 429) {
-      return { ok: false, message: 'Registration is busy right now. Please try again in a minute.' };
+      return { ok: false, status: 429, message: 'Registration is busy right now. Please try again in a minute.' };
     }
-    const data = (await res.json()) as {
+    const data = (await res.json().catch(() => null)) as {
       ok?: boolean;
       error?: string;
+      unauthorized?: boolean;
       username?: string;
       duplicateCollision?: boolean;
       verificationState?: VerificationState;
-    };
-    if (!data.ok) {
+    } | null;
+    const unauthorized =
+      res.status === 401 || data?.unauthorized === true || isAuthExpiredError(new Error(data?.error || ''));
+    if (unauthorized) {
       return {
         ok: false,
-        duplicateCollision: Boolean(data.duplicateCollision),
-        message: data.error || 'Could not claim this name. Please try again shortly.',
+        unauthorized: true,
+        status: res.status === 401 ? 401 : res.status,
+        message: data?.error || 'Your session expired. Please sign in again.',
+      };
+    }
+    if (!data?.ok) {
+      return {
+        ok: false,
+        status: res.status,
+        duplicateCollision: Boolean(data?.duplicateCollision),
+        message: data?.error || 'Could not claim this name. Please try again shortly.',
       };
     }
     return {
@@ -406,9 +438,9 @@ export async function submitDispute(
         : { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(apiUrl ? payload : { action: 'dispute', ...payload }),
     });
-    const data = (await res.json()) as { ok?: boolean; error?: string };
-    if (!data.ok) {
-      return { ok: false, message: data.error || 'Could not submit dispute right now.' };
+    const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+    if (!data?.ok) {
+      return { ok: false, message: data?.error || 'Could not submit dispute right now.' };
     }
     return { ok: true };
   } catch {
@@ -421,9 +453,17 @@ export async function delistListing(
   accessToken: string,
   webAppUrl = REGISTRY_WEBAPP_URL,
   apiUrl = REGISTRY_API_URL,
-): Promise<{ ok: true; username: string; sheetDeleted?: boolean } | { ok: false; message: string }> {
+): Promise<
+  | { ok: true; username: string; sheetDeleted?: boolean }
+  | { ok: false; message: string; unauthorized?: boolean; status?: number }
+> {
   if (!accessToken) {
-    return { ok: false, message: 'Please sign in with Google again before delisting.' };
+    return {
+      ok: false,
+      unauthorized: true,
+      status: 401,
+      message: 'Please sign in with Google again before delisting.',
+    };
   }
   const targetUrl = apiUrl ? `${apiUrl}/api/registry/delist` : webAppUrl;
   if (!targetUrl) {
@@ -438,16 +478,31 @@ export async function delistListing(
       body: JSON.stringify(apiUrl ? { sheetId, accessToken } : { action: 'delist', sheetId, accessToken }),
     });
     if (res.status === 429) {
-      return { ok: false, message: 'Service is busy right now. Please try again in a minute.' };
+      return { ok: false, status: 429, message: 'Service is busy right now. Please try again in a minute.' };
     }
-    const data = (await res.json()) as {
+    const data = (await res.json().catch(() => null)) as {
       ok?: boolean;
       error?: string;
+      unauthorized?: boolean;
       username?: string;
       sheetDeleted?: boolean;
-    };
-    if (!data.ok) {
-      return { ok: false, message: data.error || 'Could not delist your listing right now.' };
+    } | null;
+    const unauthorized =
+      res.status === 401 || data?.unauthorized === true || isAuthExpiredError(new Error(data?.error || ''));
+    if (unauthorized) {
+      return {
+        ok: false,
+        unauthorized: true,
+        status: res.status === 401 ? 401 : res.status,
+        message: data?.error || 'Your session expired. Please sign in again.',
+      };
+    }
+    if (!data?.ok) {
+      return {
+        ok: false,
+        status: res.status,
+        message: data?.error || 'Could not delist your listing right now.',
+      };
     }
     return { ok: true, username: data.username ?? '', sheetDeleted: data.sheetDeleted };
   } catch {

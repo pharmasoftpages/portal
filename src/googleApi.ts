@@ -213,8 +213,8 @@ async function googleFetch(
   if (!res.ok) {
     let detail = '';
     try {
-      const body = (await res.json()) as { error?: { message?: string } };
-      detail = body.error?.message ?? '';
+      const body = (await res.json()) as { error?: { message?: string } } | null;
+      detail = body?.error?.message ?? '';
     } catch {
       detail = await res.text().catch(() => '');
     }
@@ -232,8 +232,8 @@ export async function findPortalSpreadsheet(token: string): Promise<{ id: string
   );
   const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&pageSize=5&orderBy=modifiedTime desc`;
   const res = await googleFetch(url, token);
-  const data = (await res.json()) as { files?: { id: string; name: string }[] };
-  return data.files?.[0] ?? null;
+  const data = (await res.json().catch(() => null)) as { files?: { id: string; name: string }[] } | null;
+  return data?.files?.[0] ?? null;
 }
 
 export async function setPublicReaderPermission(token: string, fileId: string): Promise<void> {
@@ -264,8 +264,11 @@ export async function createPortalSpreadsheet(
     method: 'POST',
     body: JSON.stringify(buildCreateSpreadsheetPayload()),
   });
-  const created = (await createRes.json()) as { spreadsheetId: string };
-  const sheetId = created.spreadsheetId;
+  const created = (await createRes.json().catch(() => null)) as { spreadsheetId?: string } | null;
+  const sheetId = created?.spreadsheetId;
+  if (!sheetId) {
+    throw new Error('Could not create spreadsheet. Please try again.');
+  }
 
   await setPublicReaderPermission(token, sheetId);
   await savePortalData(token, sheetId, initialInfo, initialStock);
@@ -282,9 +285,9 @@ export async function loadPortalDataAuthenticated(
   ];
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}/values:batchGet?ranges=${ranges.join('&ranges=')}`;
   const res = await googleFetch(url, token);
-  const data = (await res.json()) as { valueRanges?: { values?: string[][] }[] };
-  const infoValues = data.valueRanges?.[0]?.values;
-  const stockValues = data.valueRanges?.[1]?.values;
+  const data = (await res.json().catch(() => null)) as { valueRanges?: { values?: string[][] }[] } | null;
+  const infoValues = data?.valueRanges?.[0]?.values;
+  const stockValues = data?.valueRanges?.[1]?.values;
   return {
     info: deserializePharmacyInfoRows(infoValues),
     stock: deserializeStockRows(stockValues),
@@ -326,6 +329,6 @@ export async function savePortalData(
 export async function checkPublicSharingStatus(token: string, fileId: string): Promise<boolean> {
   const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/permissions?fields=permissions(type,role)`;
   const res = await googleFetch(url, token);
-  const data = (await res.json()) as { permissions?: { type?: string; role?: string }[] };
-  return Boolean(data.permissions?.some((p) => p.type === 'anyone' && p.role === 'reader'));
+  const data = (await res.json().catch(() => null)) as { permissions?: { type?: string; role?: string }[] } | null;
+  return Boolean(data?.permissions?.some((p) => p.type === 'anyone' && p.role === 'reader'));
 }

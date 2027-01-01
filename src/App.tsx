@@ -24,10 +24,20 @@ import { buildDisputeHash, DisputePage, parseDisputeHash, type DisputeTarget } f
 import { LandingPage } from './LandingPage';
 import { buildPolicyHash, parsePolicyHash, PolicyPage, type PolicyType } from './PolicyPage';
 import {
+  clearAuthSession,
+  clearReturnRoute,
+  isAuthExpiredError,
+  peekReturnRoute,
+  readAuthSessionStatus,
+  saveAuthSession,
+  saveReturnRoute,
+} from './authSession';
+import {
   parseOwnerHash,
   parsePublicStorefrontHash,
   syncOwnerHash,
   syncPublicStorefrontHash,
+  type OwnerRouteState,
   type StorefrontViewMode,
 } from './router';
 import { StorefrontView } from './StorefrontView';
@@ -79,44 +89,7 @@ const MAPPING_STORAGE_KEY = 'upfsda_csv_mapping_v1';
 const THEME_STORAGE_KEY = 'upfsda_theme';
 const QR_TEMPLATE_STORAGE_KEY = 'upfsda_qr_template_v1';
 const USERNAME_STORAGE_KEY = 'upfsda_username_v1';
-const SESSION_STORAGE_KEY = 'upfsda_auth_session_v1';
 const GOOGLE_CLIENT_ID = ((import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) ?? '').trim();
-
-function saveAuthSession(token: string, expiresAt: number) {
-  try {
-    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ accessToken: token, expiresAt }));
-  } catch {
-    // ignore
-  }
-}
-
-function readAuthSession(): { accessToken: string; expiresAt: number } | null {
-  try {
-    const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as { accessToken?: unknown; expiresAt?: unknown };
-    if (
-      typeof parsed.accessToken === 'string' &&
-      parsed.accessToken &&
-      typeof parsed.expiresAt === 'number' &&
-      parsed.expiresAt > Date.now() + 60_000
-    ) {
-      return { accessToken: parsed.accessToken, expiresAt: parsed.expiresAt };
-    }
-    sessionStorage.removeItem(SESSION_STORAGE_KEY);
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-function clearAuthSession() {
-  try {
-    sessionStorage.removeItem(SESSION_STORAGE_KEY);
-  } catch {
-    // ignore
-  }
-}
 
 function getSavedTheme(): 'light' | 'dark' | null {
   try {
@@ -187,21 +160,15 @@ function readOwnerTabFromUrl(): OwnerTab {
 }
 
 function isOwnerTabHash(): boolean {
-  return parseOwnerHash() !== null;
-}
-
-function isAuthExpiredError(err: unknown): boolean {
-  const status = (err as { status?: number } | null)?.status;
-  if (status === 401) return true;
-  const msg = (err instanceof Error ? err.message : '').toLowerCase();
-  return msg.includes('http 401') || msg.includes('invalid authentication credentials') || msg.includes('unauthenticated');
+  const parsed = parseOwnerHash();
+  return parsed !== null && parsed.route !== 'template-preview';
 }
 
 function toUserErrorMessage(err: unknown, fallback: string): string {
   const status = (err as { status?: number } | null)?.status;
   const raw = err instanceof Error ? err.message : '';
   const lower = raw.toLowerCase();
-  if (status === 401 || lower.includes('http 401') || lower.includes('invalid authentication credentials') || lower.includes('unauthenticated')) {
+  if (isAuthExpiredError(err)) {
     return 'Your session expired. Please sign in again to continue — your draft is saved on this device.';
   }
   if (lower.includes('public link sharing') || lower.includes('domainpolicy') || lower.includes('cannotshare')) {
@@ -267,7 +234,7 @@ export default function App() {
     saveLang(next);
   };
 
-  function navigateLanding() {
+  function navigateLanding(historyMode: 'push' | 'replace' = 'push') {
     setMode('owner');
     setShowDashboard(false);
     setShowTemplatePreview(false);
@@ -277,7 +244,11 @@ export default function App() {
     if (typeof window === 'undefined') return;
     const base = getAppBasePath();
     if (window.location.pathname !== base || window.location.search || window.location.hash) {
-      window.history.pushState({}, '', base);
+      if (historyMode === 'replace') {
+        window.history.replaceState({}, '', base);
+      } else {
+        window.history.pushState({}, '', base);
+      }
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -452,9 +423,7 @@ export default function App() {
   const [disputeTarget, setDisputeTarget] = createSignal<DisputeTarget>(
     parseDisputeHash(window.location.hash) ?? {},
   );
-  const [showDelist, setShowDelist] = createSignal(
-    window.location.hash.replace(/^#/, '').toLowerCase() === 'delist',
-  );
+  const [showDelist, setShowDelist] = createSignal(false);
   const [activePolicy, setActivePolicy] = createSignal<PolicyType | null>(
     parsePolicyHash(window.location.hash),
   );
@@ -514,8 +483,10 @@ export default function App() {
     }
   }
   let publishTimer: ReturnType<typeof setInterval> | undefined;
+  let publishPollSeq = 0;
 
   function stopPublishPoll() {
+    publishPollSeq += 1;
     if (publishTimer !== undefined) {
       clearInterval(publishTimer);
       publishTimer = undefined;
@@ -524,8 +495,10 @@ export default function App() {
 
   onCleanup(stopPublishPoll);
 
+  // Checks ONLY static r/*.json on Cloudflare Pages (0 Worker/D1 hits).
   function startPublishPoll(username: string, currentSheetId: string) {
     stopPublishPoll();
+    const seq = publishPollSeq;
     setLinkPublishState('publishing');
     let attempts = 0;
     const maxAttempts = 24; // 24 * 10s = 4 minutes max
@@ -533,6 +506,7 @@ export default function App() {
     const check = async () => {
       attempts += 1;
       const live = await checkStaticRegistryLive(username, currentSheetId);
+      if (seq !== publishPollSeq) return;
       if (live) {
         stopPublishPoll();
         setLinkPublishState('live');
@@ -707,6 +681,75 @@ export default function App() {
     });
   });
 
+  function handleAuthExpired(message?: string) {
+    if (draftSaveTimer !== undefined) {
+      clearTimeout(draftSaveTimer);
+      draftSaveTimer = undefined;
+    }
+    if (mode() === 'owner' && (dirty() || (!isListingPublished() && verifyState() !== null))) {
+      saveLocalDraft(localStorage, {
+        info: info(),
+        stock: stock(),
+        profileStep: profileStep(),
+        verifyState: verifyState(),
+        sheetId: sheetId(),
+        updatedAt: Date.now(),
+      });
+    }
+    const currentRoute = parseOwnerHash();
+    if (currentRoute && currentRoute.route !== 'template-preview') {
+      saveReturnRoute(currentRoute);
+    } else if (showDashboard() && !showTemplatePreview()) {
+      saveReturnRoute({
+        route: ownerTab(),
+        step: ownerTab() === 'profile' ? profileStep() : undefined,
+        tier: ownerTab() === 'designs-marketplace' ? templateTier() : undefined,
+      });
+    }
+    stopPublishPoll();
+    setDraftReady(false);
+    clearAuthSession();
+    setAccessToken('');
+    setTokenExpiresAt(0);
+    setBusy(false);
+    setSaving(false);
+    setSavingDraft(false);
+    setClaimingLink(false);
+    setShowDelist(false);
+    if (mode() === 'owner' && !(currentRoute?.route === 'template-preview')) {
+      navigateLanding('replace');
+      setErrorMsg(message ?? t().msg.sessionExpired);
+    }
+  }
+
+  // Proactively expire OAuth sessions in open tabs (timer + wake from sleep / tab focus)
+  createEffect(() => {
+    const token = accessToken();
+    const expiresAt = tokenExpiresAt();
+    if (!token || !expiresAt) return;
+    const checkExpiry = () => {
+      if (Date.now() >= expiresAt) {
+        handleAuthExpired();
+      }
+    };
+    const remaining = expiresAt - Date.now();
+    if (remaining <= 0) {
+      handleAuthExpired();
+      return;
+    }
+    const timer = window.setTimeout(checkExpiry, Math.min(remaining, 2_147_483_647));
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') checkExpiry();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', checkExpiry);
+    onCleanup(() => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', checkExpiry);
+    });
+  });
+
   // Auto-dismiss success/info notices after 5 seconds so they never stick around forever
   createEffect(() => {
     const msg = notice();
@@ -720,7 +763,13 @@ export default function App() {
   // Auto-save unsaved edits locally so page reloads never wipe form entries
   let draftSaveTimer: ReturnType<typeof setTimeout> | undefined;
   createEffect(() => {
-    if (!draftReady() || mode() !== 'owner') return;
+    if (!draftReady() || mode() !== 'owner' || !isSignedIn()) {
+      if (draftSaveTimer !== undefined) {
+        clearTimeout(draftSaveTimer);
+        draftSaveTimer = undefined;
+      }
+      return;
+    }
     const currentInfo = info();
     const currentStock = stock();
     const currentStep = profileStep();
@@ -728,7 +777,13 @@ export default function App() {
     const currentSheetId = sheetId();
     const isDirty = dirty();
     const hasPendingVerify = !isListingPublished() && currentVerify !== null;
-    if (!isDirty && !hasPendingVerify) return;
+    if (!isDirty && !hasPendingVerify) {
+      if (draftSaveTimer !== undefined) {
+        clearTimeout(draftSaveTimer);
+        draftSaveTimer = undefined;
+      }
+      return;
+    }
 
     if (draftSaveTimer !== undefined) clearTimeout(draftSaveTimer);
     draftSaveTimer = setTimeout(() => {
@@ -814,8 +869,14 @@ export default function App() {
       }
       setShowDispute(false);
 
-      if (window.location.hash.replace(/^#/, '').toLowerCase() === 'delist' && accessToken()) {
-        setShowDelist(true);
+      if (window.location.hash.replace(/^#/, '').toLowerCase() === 'delist') {
+        if (isSignedIn()) {
+          setShowDelist(true);
+        } else {
+          setShowDelist(false);
+          navigateLanding('replace');
+          if (!errorMsg()) setErrorMsg(t().msg.signInRequired);
+        }
         return;
       }
       setShowDelist(false);
@@ -839,7 +900,7 @@ export default function App() {
         if (parsedRoute.device) setPreviewDevice(parsedRoute.device);
         setPreviewView(parsedRoute.view ?? 'home');
         setPreviewSearch(parsedRoute.q ?? '');
-      } else if (parsedRoute && parsedRoute.route !== 'template-preview' && accessToken()) {
+      } else if (parsedRoute && parsedRoute.route !== 'template-preview' && isSignedIn()) {
         setShowDashboard(true);
         setShowTemplatePreview(false);
         setOwnerTab(parsedRoute.route);
@@ -849,6 +910,10 @@ export default function App() {
         if (parsedRoute.route === 'designs-marketplace' && parsedRoute.tier) {
           setTemplateTier(parsedRoute.tier);
         }
+      } else if (parsedRoute && parsedRoute.route !== 'template-preview') {
+        saveReturnRoute(parsedRoute);
+        navigateLanding('replace');
+        if (!errorMsg()) setErrorMsg(t().msg.signInRequired);
       } else {
         setShowTemplatePreview(false);
         setShowDashboard(false);
@@ -928,47 +993,89 @@ export default function App() {
     }
 
     // Restore valid owner session across page reloads (no re-login popup within token lifetime)
-    const savedSession = readAuthSession();
-    if (savedSession) {
+    const isDelistHash = window.location.hash.replace(/^#/, '').toLowerCase() === 'delist';
+    const sessionStatus = readAuthSessionStatus();
+    if (sessionStatus.status === 'valid') {
+      const savedSession = sessionStatus.session;
       setBusy(true);
       try {
         setAccessToken(savedSession.accessToken);
         setTokenExpiresAt(savedSession.expiresAt);
         await loadOwnerWorkspace(savedSession.accessToken, false, isOwnerTabHash());
-      } catch {
-        clearAuthSession();
-        setAccessToken('');
-        setTokenExpiresAt(0);
-        setSheetId('');
-        setIsListingPublished(false);
-        setShowDashboard(false);
-        if (isOwnerTabHash()) {
-          window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
-          setNotice(t().msg.sessionExpired);
+        if (accessToken() === savedSession.accessToken && isDelistHash) {
+          setShowDelist(true);
+        }
+      } catch (err) {
+        if (accessToken() !== savedSession.accessToken) return;
+        if (isAuthExpiredError(err)) {
+          handleAuthExpired(t().msg.sessionExpired);
+        } else {
+          const currentRoute = parseOwnerHash();
+          if (currentRoute && currentRoute.route !== 'template-preview') {
+            saveReturnRoute(currentRoute);
+            navigateLanding('replace');
+          } else if (isDelistHash) {
+            navigateLanding('replace');
+          }
+          setAccessToken('');
+          setTokenExpiresAt(0);
+          setShowDashboard(false);
+          setBusy(false);
+          setErrorMsg(
+            toUserErrorMessage(
+              err,
+              lang() === 'hi'
+                ? 'आपका फ़ार्मेसी डैशबोर्ड लोड नहीं हो सका। कृपया फिर से प्रयास करें।'
+                : 'Could not load your pharmacy workspace. Please try again.',
+            ),
+          );
         }
       } finally {
-        setBusy(false);
+        if (accessToken() === savedSession.accessToken) setBusy(false);
       }
-    } else if (isOwnerTabHash()) {
-      setShowDashboard(false);
-      window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
-      setNotice(t().msg.signInRequired);
+    } else if (isOwnerTabHash() || isDelistHash) {
+      if (sessionStatus.status === 'expired') {
+        handleAuthExpired(t().msg.sessionExpired);
+      } else {
+        const currentRoute = parseOwnerHash();
+        if (currentRoute && currentRoute.route !== 'template-preview') {
+          saveReturnRoute(currentRoute);
+        }
+        navigateLanding('replace');
+        setErrorMsg(t().msg.signInRequired);
+      }
     }
   });
 
-  async function loadOwnerWorkspace(token: string, showWelcome = true, openDashboard = true) {
+  async function loadOwnerWorkspace(
+    token: string,
+    showWelcome = true,
+    openDashboard = true,
+    returnRoute: OwnerRouteState | null = null,
+  ) {
+    const isStaleSession = () => accessToken() !== token;
     setDraftReady(false);
     const localDraft = loadLocalDraft(localStorage, EMPTY_PHARMACY);
     const existing = await findPortalSpreadsheet(token);
+    if (isStaleSession()) return;
+    const parsedRoute = parseOwnerHash();
+    const requestedRoute = parsedRoute ?? returnRoute;
+    const requestedTab = requestedRoute && requestedRoute.route !== 'template-preview' ? requestedRoute.route : null;
+    if (requestedRoute?.route === 'profile' && requestedRoute.step) {
+      setProfileStep(requestedRoute.step as 1 | 2 | 3 | 4);
+    }
+    if (requestedRoute?.route === 'designs-marketplace' && requestedRoute.tier) {
+      setTemplateTier(requestedRoute.tier);
+    }
     if (existing) {
       setSheetId(existing.id);
       const data = await loadPortalDataAuthenticated(token, existing.id);
+      if (isStaleSession()) return;
       const restore = shouldRestoreDraft(localDraft, existing.id, data.info.last_updated);
       if (restore && localDraft) {
         setInfo(localDraft.info);
         setStock(localDraft.stock);
-        const hashRoute = parseOwnerHash();
-        if (!(hashRoute?.route === 'profile' && hashRoute.step)) {
+        if (!(requestedRoute?.route === 'profile' && requestedRoute.step)) {
           setProfileStep(localDraft.profileStep);
         }
         setVerifyState(localDraft.verifyState);
@@ -980,7 +1087,11 @@ export default function App() {
         setDirty(false);
         setDraftSavedAt(null);
       }
-      const entry = await lookupRegistryBySheetId(existing.id, undefined, token).catch(() => null);
+      const entry = await lookupRegistryBySheetId(existing.id, undefined, token).catch((err) => {
+        if (isAuthExpiredError(err)) throw err;
+        return null;
+      });
+      if (isStaleSession()) return;
       if (entry) {
         setClaimedUsername(entry.username);
         setOwnerStatus(entry.status);
@@ -994,6 +1105,7 @@ export default function App() {
           // ignore
         }
         void checkStaticRegistryLive(entry.username, existing.id).then((live) => {
+          if (isStaleSession()) return;
           if (live) {
             setLinkPublishState('live');
           } else {
@@ -1011,8 +1123,6 @@ export default function App() {
         }
       }
       const isPublished = Boolean(entry);
-      const requestedRoute = parseOwnerHash();
-      const requestedTab = requestedRoute && requestedRoute.route !== 'template-preview' ? requestedRoute.route : null;
       setIsListingPublished(isPublished);
       if (restore) {
         if (openDashboard && requestedRoute?.route !== 'template-preview') {
@@ -1037,14 +1147,11 @@ export default function App() {
     } else {
       setSheetId('');
       setIsListingPublished(false);
-      const requestedRoute = parseOwnerHash();
-      const requestedTab = requestedRoute && requestedRoute.route !== 'template-preview' ? requestedRoute.route : null;
       const restore = shouldRestoreDraft(localDraft, '');
       if (restore && localDraft) {
         setInfo(localDraft.info);
         setStock(localDraft.stock);
-        const hashRoute = parseOwnerHash();
-        if (!(hashRoute?.route === 'profile' && hashRoute.step)) {
+        if (!(requestedRoute?.route === 'profile' && requestedRoute.step)) {
           setProfileStep(localDraft.profileStep);
         }
         setVerifyState(localDraft.verifyState);
@@ -1069,6 +1176,9 @@ export default function App() {
         }
       }
     }
+    if (openDashboard && returnRoute) {
+      clearReturnRoute();
+    }
     setDraftReady(true);
   }
 
@@ -1079,13 +1189,28 @@ export default function App() {
       return;
     }
     setBusy(true);
+    const returnRoute = peekReturnRoute();
+    let requestedToken = '';
     try {
       const { accessToken: token, expiresAt } = await requestGoogleAccessToken(GOOGLE_CLIENT_ID, 'select_account');
+      requestedToken = token;
       setAccessToken(token);
       setTokenExpiresAt(expiresAt);
       saveAuthSession(token, expiresAt);
-      await loadOwnerWorkspace(token, true);
+      await loadOwnerWorkspace(token, true, true, returnRoute);
     } catch (err) {
+      if (requestedToken && accessToken() !== requestedToken) {
+        return;
+      }
+      if (isAuthExpiredError(err)) {
+        handleAuthExpired();
+        return;
+      }
+      clearAuthSession();
+      setAccessToken('');
+      setTokenExpiresAt(0);
+      setShowDashboard(false);
+      setBusy(false);
       const msg = err instanceof Error ? err.message : '';
       const lower = msg.toLowerCase();
       if (lower.includes('public link sharing') || lower.includes('domainpolicy') || lower.includes('cannotshare')) {
@@ -1093,16 +1218,26 @@ export default function App() {
       }
       setErrorMsg(toUserErrorMessage(err, t().msg.signInErr));
     } finally {
-      setBusy(false);
+      if (!requestedToken || accessToken() === requestedToken) {
+        setBusy(false);
+      }
     }
   }
 
   function handleSignOut() {
+    if (draftSaveTimer !== undefined) {
+      clearTimeout(draftSaveTimer);
+      draftSaveTimer = undefined;
+    }
     const token = accessToken();
     if (token && window.google?.accounts?.oauth2?.revoke) {
       window.google.accounts.oauth2.revoke(token, () => {});
     }
+    stopPublishPoll();
+    setDraftReady(false);
+    setVerifyState(null);
     clearAuthSession();
+    clearReturnRoute();
     setAccessToken('');
     setTokenExpiresAt(0);
     setSheetId('');
@@ -1111,9 +1246,7 @@ export default function App() {
     setDirty(false);
     setSharingWarning(false);
     clearAlerts();
-    if (window.location.hash) {
-      window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
-    }
+    navigateLanding('replace');
   }
 
   const [verifyState, setVerifyState] = createSignal<PharmacistVerifyState | null>(null);
@@ -1172,14 +1305,17 @@ export default function App() {
 
     setBusy(true);
     setSavingDraft(true);
+    const isStale = () => accessToken() !== token;
     try {
       const updatedInfo: PharmacyInfo = { ...currentInfo, last_updated: new Date(now).toISOString() };
       let activeSheetId = sheetId();
       if (!activeSheetId) {
         activeSheetId = await createPortalSpreadsheet(token, updatedInfo, currentStock);
+        if (isStale()) return;
         setSheetId(activeSheetId);
       } else {
         await savePortalData(token, activeSheetId, updatedInfo, currentStock);
+        if (isStale()) return;
       }
       setInfo(updatedInfo);
       saveLocalDraft(localStorage, {
@@ -1192,11 +1328,18 @@ export default function App() {
       });
       setDirty(false);
       setNotice(t().msg.draftSaved);
-    } catch {
+    } catch (err) {
+      if (isStale()) return;
+      if (isAuthExpiredError(err)) {
+        handleAuthExpired();
+        return;
+      }
       setNotice(localRes.saved ? t().msg.draftSavedLocalOnly : t().msg.draftSaveFailed);
     } finally {
-      setSavingDraft(false);
-      setBusy(false);
+      if (!isStale()) {
+        setSavingDraft(false);
+        setBusy(false);
+      }
     }
   }
 
@@ -1253,6 +1396,7 @@ export default function App() {
     }
     const token = accessToken();
     if (!token) return;
+    const isStale = () => accessToken() !== token;
 
     const currentInfo = info();
     if (csvHeaders().length > 0 || ocrReviewItems().length > 0) {
@@ -1291,6 +1435,7 @@ export default function App() {
       if (currentVerify?.code) {
         try {
           const check = await checkRemoteVerificationStatus(waWebhookUrl, currentVerify.code);
+          if (isStale()) return;
           const nextState: PharmacistVerifyState = {
             code: currentVerify.code,
             status: check.status,
@@ -1304,6 +1449,7 @@ export default function App() {
             return;
           }
         } catch {
+          if (isStale()) return;
           navigateOwnerTab('profile');
           setProfileStep(4);
           setErrorMsg(t().msg.verifyCheckErr);
@@ -1330,9 +1476,11 @@ export default function App() {
       };
       if (!sheetId()) {
         const createdId = await createPortalSpreadsheet(token, updatedInfo, stock());
+        if (isStale()) return;
         setSheetId(createdId);
       } else {
         await savePortalData(token, sheetId(), updatedInfo, stock());
+        if (isStale()) return;
       }
       setInfo(updatedInfo);
 
@@ -1353,6 +1501,7 @@ export default function App() {
           hashComplianceId(updatedInfo.pharmacist_reg_no),
           hashComplianceId(verifyState()?.phone || ''),
         ]);
+        if (isStale()) return;
         const claimResult = await registerUsername(
           candidate,
           activeSheetId,
@@ -1360,8 +1509,13 @@ export default function App() {
           REGISTRY_WEBAPP_URL,
           { licenseHash, pharmacistRegHash, phoneHash, verifyCode: verifyState()?.code },
         );
+        if (isStale()) return;
         setClaimingLink(false);
         if (!claimResult.ok) {
+          if (claimResult.unauthorized) {
+            handleAuthExpired();
+            return;
+          }
           setErrorMsg(claimResult.message);
           window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
@@ -1396,17 +1550,17 @@ export default function App() {
       setNotice(isNew ? t().msg.publishedNewLive : t().msg.publishedLive);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
+      if (isStale()) return;
       if (isAuthExpiredError(err)) {
-        clearAuthSession();
-        setAccessToken('');
-        setTokenExpiresAt(0);
-        setShowDashboard(false);
-        navigateLanding();
+        handleAuthExpired();
+        return;
       }
       setErrorMsg(toUserErrorMessage(err, t().msg.saveErr));
     } finally {
-      setSaving(false);
-      setBusy(false);
+      if (!isStale()) {
+        setSaving(false);
+        setBusy(false);
+      }
     }
   }
 
@@ -1414,10 +1568,12 @@ export default function App() {
     clearAlerts();
     const token = accessToken();
     if (!token) return;
+    const isStale = () => accessToken() !== token;
     setBusy(true);
     try {
       const initial: PharmacyInfo = { ...EMPTY_PHARMACY, last_updated: new Date().toISOString() };
       const newSheetId = await createPortalSpreadsheet(token, initial, []);
+      if (isStale()) return;
       setSheetId(newSheetId);
       setIsListingPublished(false);
       setInfo(initial);
@@ -1435,25 +1591,39 @@ export default function App() {
         // ignore
       }
       setNotice(t().msg.resetOk);
-    } catch {
-      setErrorMsg(t().msg.resetErr);
+    } catch (err) {
+      if (isStale()) return;
+      if (isAuthExpiredError(err)) {
+        handleAuthExpired();
+        return;
+      }
+      setErrorMsg(toUserErrorMessage(err, t().msg.resetErr));
     } finally {
-      setBusy(false);
+      if (!isStale()) setBusy(false);
     }
   }
 
   async function handleRetrySharing() {
     clearAlerts();
-    if (!accessToken() || !sheetId()) return;
+    const token = accessToken();
+    const activeSheetId = sheetId();
+    if (!token || !activeSheetId) return;
+    const isStale = () => accessToken() !== token;
     setBusy(true);
     try {
-      await setPublicReaderPermission(accessToken(), sheetId());
+      await setPublicReaderPermission(token, activeSheetId);
+      if (isStale()) return;
       setSharingWarning(false);
       setNotice(t().msg.publicVisible);
-    } catch {
-      setErrorMsg(t().msg.publicBlocked);
+    } catch (err) {
+      if (isStale()) return;
+      if (isAuthExpiredError(err)) {
+        handleAuthExpired();
+        return;
+      }
+      setErrorMsg(toUserErrorMessage(err, t().msg.publicBlocked));
     } finally {
-      setBusy(false);
+      if (!isStale()) setBusy(false);
     }
   }
 
@@ -1472,6 +1642,9 @@ export default function App() {
       setErrorMsg('Use 3–40 letters, numbers, or hyphens (for example: sharma-medical).');
       return;
     }
+    const token = accessToken();
+    const activeSheetId = sheetId();
+    const isStale = () => accessToken() !== token;
     setBusy(true);
     setClaimingLink(true);
     const [licenseHash, pharmacistRegHash, phoneHash] = await Promise.all([
@@ -1479,16 +1652,22 @@ export default function App() {
       hashComplianceId(info().pharmacist_reg_no),
       hashComplianceId(verifyState()?.phone || ''),
     ]);
+    if (isStale()) return;
     const result = await registerUsername(
       candidate,
-      sheetId(),
-      accessToken(),
+      activeSheetId,
+      token,
       REGISTRY_WEBAPP_URL,
       { licenseHash, pharmacistRegHash, phoneHash, verifyCode: verifyState()?.code },
     );
+    if (isStale()) return;
     setClaimingLink(false);
     setBusy(false);
     if (!result.ok) {
+      if (result.unauthorized) {
+        handleAuthExpired();
+        return;
+      }
       setErrorMsg(result.message);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -1505,17 +1684,24 @@ export default function App() {
       // ignore
     }
     setNotice(t().msg.linkSaved);
-    startPublishPoll(result.username, sheetId());
+    startPublishPoll(result.username, activeSheetId);
   }
 
   async function handleDelistConfirm() {
     clearAlerts();
     const current = claimedUsername();
     if (!current) return;
+    const token = accessToken();
+    const isStale = () => accessToken() !== token;
     setBusy(true);
-    const result = await delistListing(sheetId(), accessToken());
+    const result = await delistListing(sheetId(), token);
+    if (isStale()) return;
     setBusy(false);
     if (!result.ok) {
+      if (result.unauthorized) {
+        handleAuthExpired();
+        return;
+      }
       setErrorMsg(result.message);
       return;
     }
@@ -1534,8 +1720,10 @@ export default function App() {
     setDraftSavedAt(null);
     setSharingWarning(false);
     clearAuthSession();
+    clearReturnRoute();
     setAccessToken('');
     setTokenExpiresAt(0);
+    navigateLanding('replace');
     try {
       localStorage.removeItem(USERNAME_STORAGE_KEY);
     } catch {
@@ -1754,27 +1942,39 @@ export default function App() {
     }
   });
 
-  async function handleSelectTemplate(tpl: StoreTemplate) {
-    if (tpl.tier !== 'free') return;
+  async function handleSelectTemplate(tpl: StoreTemplate): Promise<boolean> {
+    if (tpl.tier !== 'free') return false;
     const token = accessToken();
     const activeSheetId = sheetId();
+    const isStale = () => accessToken() !== token;
+    const wasDirty = dirty();
     const updatedInfo: PharmacyInfo = { ...info(), template_id: tpl.id };
     setInfo(updatedInfo);
+    setDirty(true);
     setBusy(true);
     setErrorMsg('');
     try {
       if (token && activeSheetId) {
         await savePortalData(token, activeSheetId, updatedInfo, stock());
+        if (isStale()) return false;
+        if (!wasDirty) setDirty(false);
       }
       setNotice(
         lang() === 'hi'
           ? `टेम्पलेट "${tpl.nameHi}" लागू कर दिया गया।`
           : `Template "${tpl.name}" applied to your live website.`,
       );
-    } catch (e) {
-      setErrorMsg(e instanceof Error ? e.message : 'Failed to save template.');
+      return true;
+    } catch (err) {
+      if (isStale()) return false;
+      if (isAuthExpiredError(err)) {
+        handleAuthExpired();
+        return false;
+      }
+      setErrorMsg(toUserErrorMessage(err, 'Failed to save template.'));
+      return false;
     } finally {
-      setBusy(false);
+      if (!isStale()) setBusy(false);
     }
   }
 
@@ -1882,6 +2082,19 @@ export default function App() {
             </div>
           </header>
           <main class="marketplace-main">
+            <Show when={errorMsg()}>
+              <div class="banner error no-print" role="alert">
+                <span>{localizeServerMessage(errorMsg(), lang())}</span>
+                <button
+                  type="button"
+                  class="banner-close"
+                  aria-label={lang() === 'hi' ? 'बंद करें' : 'Dismiss'}
+                  onClick={() => setErrorMsg('')}
+                >
+                  ×
+                </button>
+              </div>
+            </Show>
             <TemplatePicker
               lang={lang()}
               selectedId={info().template_id || ''}
@@ -1891,8 +2104,9 @@ export default function App() {
               tier={templateTier()}
               onTierChange={changeTemplateTier}
               onSelectFree={(tpl) => {
-                void handleSelectTemplate(tpl);
-                navigateOwnerTab('page');
+                void handleSelectTemplate(tpl).then((ok) => {
+                  if (ok) navigateOwnerTab('page');
+                });
               }}
               onPreviewTemplate={(tpl) => openTemplatePreview(tpl.id)}
               onBack={() => navigateOwnerTab('page')}
@@ -1974,6 +2188,7 @@ export default function App() {
     >
     <div class="app-shell">
     <div class="app">
+      <Show when={!(mode() === 'public' && !showDispute() && !showDelist() && !activePolicy())}>
       <header class="topbar no-print">
         <div
           class="brand"
@@ -2066,6 +2281,7 @@ export default function App() {
           </button>
         </div>
       </header>
+      </Show>
 
       {/* ==================== PUBLIC STOREFRONT ==================== */}
       <Show when={mode() === 'public' && !showDispute() && !showDelist() && !activePolicy()}>
@@ -3136,8 +3352,9 @@ export default function App() {
               tier={templateTier()}
               onTierChange={changeTemplateTier}
               onSelectFree={(tpl) => {
-                void handleSelectTemplate(tpl);
-                navigateOwnerTab('page');
+                void handleSelectTemplate(tpl).then((ok) => {
+                  if (ok) navigateOwnerTab('page');
+                });
               }}
               onPreviewTemplate={(tpl) => openTemplatePreview(tpl.id)}
               onBack={() => navigateOwnerTab('page')}
