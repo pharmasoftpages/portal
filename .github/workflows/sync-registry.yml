@@ -1,0 +1,80 @@
+name: Sync Pending Registry Shards
+
+# Triggered ONLY by the Worker's hourly cron when D1 `pending_changes` has >= 1 row
+# (or manually via workflow_dispatch). Never runs empty pushes, never rebuilds the app UI,
+# and calls POST /api/registry/ack ONLY after git push AND Direct Upload both succeed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: registry-data-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      REGISTRY_PAGES_PROJECT: ${{ vars.REGISTRY_PAGES_PROJECT }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Merge pending_changes into registry-data shards
+        env:
+          VITE_WA_WEBHOOK_URL: ${{ vars.VITE_WA_WEBHOOK_URL }}
+          EXPORT_TOKEN: ${{ secrets.EXPORT_TOKEN }}
+          REGISTRY_DATA_DIR: registry-data
+          LAST_ID_FILE: /tmp/last_synced_id.txt
+        run: |
+          node --experimental-strip-types scripts/sync-registry.ts
+          LAST_ID=$(cat /tmp/last_synced_id.txt 2>/dev/null || echo "0")
+          echo "LAST_ID=$LAST_ID" >> "$GITHUB_ENV"
+      - name: Verify Pages target before committing
+        if: env.LAST_ID != '0' && env.LAST_ID != ''
+        run: |
+          if [ "$HAS_CF_TOKEN" != "true" ] || [ -z "$REGISTRY_PAGES_PROJECT" ]; then
+            echo "ERROR: CLOUDFLARE_API_TOKEN and REGISTRY_PAGES_PROJECT are required before pushing and ACKing."
+            exit 1
+          fi
+      - name: Commit and push registry-data (only if changed)
+        if: env.LAST_ID != '0' && env.LAST_ID != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add registry-data
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(registry): sync pending changes up to #${LAST_ID}"
+            git push
+          else
+            echo "No shard file changes to commit."
+          fi
+      - name: Direct Upload shards to Cloudflare Pages
+        if: env.LAST_ID != '0' && env.LAST_ID != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          for attempt in 1 2 3; do
+            if npx --yes wrangler pages deploy registry-data --project-name="$REGISTRY_PAGES_PROJECT" --branch=main; then
+              exit 0
+            fi
+            echo "wrangler pages deploy attempt $attempt failed; retrying..."
+            sleep $((attempt * 5))
+          done
+          exit 1
+      - name: ACK synced rows (deletes D1 id <= LAST_ID & clears TempIndex sheet)
+        if: env.LAST_ID != '0' && env.LAST_ID != ''
+        env:
+          VITE_WA_WEBHOOK_URL: ${{ vars.VITE_WA_WEBHOOK_URL }}
+          EXPORT_TOKEN: ${{ secrets.EXPORT_TOKEN }}
+        run: |
+          curl -sfS -X POST "${VITE_WA_WEBHOOK_URL%/}/api/registry/ack" \
+            -H "Content-Type: application/json" \
+            -H "X-Export-Token: ${EXPORT_TOKEN}" \
+            -d "{\"lastId\": ${LAST_ID}}"

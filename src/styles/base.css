@@ -109,6 +109,11 @@ body {
   width: 100%;
 }
 
+.app-shell > .app.app-public-storefront {
+  max-width: none;
+  padding: 0;
+}
+
 .app-shell:has(> .lp-footer) > .app {
   padding-bottom: 12px;
 }

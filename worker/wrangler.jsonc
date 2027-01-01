@@ -3,6 +3,9 @@
   "name": "upfsda-whatsapp-webhook",
   "main": "whatsapp-webhook.ts",
   "compatibility_date": "2026-12-01",
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
   "d1_databases": [
     {
       "binding": "VERIFY_DB",
@@ -13,6 +16,11 @@
   "vars": {
     "WA_BUSINESS_NUMBER": "916307184510",
     "META_VERIFY_TOKEN": "SET_VIA_WRANGLER_SECRET",
-    "ALLOWED_ORIGIN": "https://pharmasoft.pages.dev"
+    "ALLOWED_ORIGIN": "https://pharmasoft.pages.dev",
+    // Point to the dedicated REGISTRY_PAGES_PROJECT domain (e.g. https://pharmasoft-registry.pages.dev),
+    // never overwrite the main app UI project with registry-data/.
+    "REGISTRY_CDN_URL": "https://pharmasoft-registry.pages.dev",
+    "GITHUB_REPO": "pharmasoftpages/portal",
+    "GITHUB_SYNC_WORKFLOW": "sync-registry.yml"
   }
 }

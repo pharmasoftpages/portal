@@ -286,7 +286,7 @@ export function SidebarIndex(props: StorefrontTemplateProps) {
               when={visible().length > 0}
               fallback={<div class="si-empty"><p>{props.labels.noResults}</p></div>}
             >
-              <div class="si-index-layout">
+              <div class={`si-index-layout ${letters().length > 1 ? 'has-az-rail' : ''}`}>
                 <div class="si-list">
                   <For each={visible()}>
                     {(item, idx) => renderStockCard(item, `si-item-${idx()}`)}

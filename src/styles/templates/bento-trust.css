@@ -358,14 +358,18 @@
   position: sticky;
   top: 0;
   z-index: 25;
-  margin: -14px -14px 0;
-  padding: 12px 14px;
+  margin: 0;
+  padding: 10px;
   display: grid;
   gap: 10px;
-  background: var(--bt-bg);
-  background: color-mix(in srgb, var(--bt-bg) 94%, transparent);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--bt-border);
+  background: var(--bt-surface);
+  border: 1px solid var(--bt-border);
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(22, 36, 29, 0.08);
+}
+
+:root[data-theme='dark'] .bt-sticky-head {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
 }
 
 .bt-route-bar {
@@ -674,8 +678,8 @@
   }
 
   .bt-sticky-head {
-    margin: -24px -20px 0;
-    padding: 16px 20px 12px;
+    margin: 0;
+    padding: 12px;
   }
 
   .bt-stock-view,

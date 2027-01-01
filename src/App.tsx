@@ -2187,7 +2187,7 @@ export default function App() {
       }
     >
     <div class="app-shell">
-    <div class="app">
+    <div class={`app ${mode() === 'public' && !showDispute() && !showDelist() && !activePolicy() ? 'app-public-storefront' : ''}`}>
       <Show when={!(mode() === 'public' && !showDispute() && !showDelist() && !activePolicy())}>
       <header class="topbar no-print">
         <div

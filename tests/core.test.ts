@@ -422,4 +422,51 @@ assert.equal(slimLoaded.info.pharmacy_name, 'Quota Safe Medical');
 assert.equal(slimLoaded.info.pharmacist_photo_url, '');
 assert.equal(slimLoaded.photoOmitted, true);
 
-console.log('ALL TESTS PASSED (16/16)');
+// Test 17: parsePharmacyInfoFromGviz preserves live template_id from owner Sheet
+const tplGviz = stripGvizJsonp(
+  `google.visualization.Query.setResponse({"table":{"rows":[{"c":[{"v":"pharmacy_name"},{"v":"Template Test"}]},{"c":[{"v":"template_id"},{"v":"indigo-trust"}]}]}});`,
+);
+assert.equal(parsePharmacyInfoFromGviz(tplGviz).template_id, 'indigo-trust');
+
+// Test 18: lookupRegistryByUsername checks static r/*.json first, then TempIndex Sheet on miss (respecting delisted)
+const tempUrls: string[] = [];
+const mockTempFetch = (async (input: RequestInfo | URL) => {
+  const url = String(input);
+  tempUrls.push(url);
+  if (url.includes('/r/ne.json') || url.includes('/r/de.json')) {
+    return new Response('<!doctype html><html></html>', { status: 200, headers: { 'content-type': 'text/html' } });
+  }
+  if (url.includes('TEMP_SHEET_ID') && url.includes('sheet=TempIndex')) {
+    return new Response(
+      `google.visualization.Query.setResponse({"table":{"rows":[
+        {"c":[{"v":"new-shop"},{"v":"1NewSheetId1234567890"},{"v":"active"},{"v":"2027-01-01T00:00:00Z"},{"v":1}]},
+        {"c":[{"v":"del-shop"},{"v":"1OldSheetId1234567890"},{"v":"active"},{"v":"2027-01-01T00:00:00Z"},{"v":2}]},
+        {"c":[{"v":"del-shop"},{"v":""},{"v":"delisted"},{"v":"2027-01-01T00:05:00Z"},{"v":3}]}
+      ]}});`,
+      { status: 200, headers: { 'content-type': 'text/plain' } },
+    );
+  }
+  return new Response('Not found', { status: 404 });
+}) as typeof fetch;
+
+const tempHit = await lookupRegistryByUsername('new-shop', '', {
+  staticRegistry: true,
+  basePath: '/',
+  tempRegistrySheetId: 'TEMP_SHEET_ID',
+  fetchFn: mockTempFetch,
+});
+assert.deepEqual(tempHit, { username: 'new-shop', sheetId: '1NewSheetId1234567890', status: 'active' });
+const tempDel = await lookupRegistryByUsername('del-shop', '', {
+  staticRegistry: true,
+  basePath: '/',
+  tempRegistrySheetId: 'TEMP_SHEET_ID',
+  fetchFn: mockTempFetch,
+});
+assert.equal(tempDel, null);
+assert.equal(
+  tempUrls.some((u) => u.includes('/api/registry')),
+  false,
+  'Public lookup must never call Worker endpoints',
+);
+
+console.log('ALL TESTS PASSED (18/18)');

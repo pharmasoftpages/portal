@@ -76,6 +76,7 @@ export function parsePharmacyInfoFromGviz(payload: Record<string, unknown>): Pha
     pharmacist_photo_url: map.get('pharmacist_photo_url') ?? '',
     form_doc_checked: map.get('form_doc_checked') ?? '',
     form_doc_note: map.get('form_doc_note') ?? '',
+    template_id: map.get('template_id') ?? '',
     last_updated: map.get('last_updated') ?? '',
   };
 }

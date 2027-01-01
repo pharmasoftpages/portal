@@ -1,3 +1,7 @@
+-- Ephemeral Cloudflare D1 schema (zero long-term directory storage).
+-- Long-term directory (`r/*.json`) and keyed HMAC dedup digests (`h/*.json`)
+-- live on GitHub / Cloudflare Pages via conditional hourly sync.
+
 CREATE TABLE IF NOT EXISTS verified_codes (
   code TEXT PRIMARY KEY,
   verified_at INTEGER NOT NULL,
@@ -8,36 +12,34 @@ CREATE TABLE IF NOT EXISTS verified_codes (
 
 CREATE INDEX IF NOT EXISTS idx_verified_codes_expires ON verified_codes(expires_at);
 
-CREATE TABLE IF NOT EXISTS listings (
-  username TEXT PRIMARY KEY,
-  sheet_id TEXT NOT NULL UNIQUE,
-  owner_hash TEXT NOT NULL,
-  owner_email TEXT NOT NULL DEFAULT '',
-  license_hash TEXT NOT NULL DEFAULT '',
-  pharmacist_reg_hash TEXT NOT NULL DEFAULT '',
-  phone_hash TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL DEFAULT 'active',
-  verification_state TEXT NOT NULL DEFAULT 'unverified',
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
+CREATE TABLE IF NOT EXISTS telegram_pending (
+  chat_id TEXT PRIMARY KEY,
+  code TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS idx_listings_active_owner
-  ON listings(owner_hash)
-  WHERE status != 'delisted' AND owner_hash != '';
+CREATE INDEX IF NOT EXISTS idx_telegram_pending_expires ON telegram_pending(expires_at);
 
-CREATE UNIQUE INDEX IF NOT EXISTS idx_listings_active_license
-  ON listings(license_hash)
-  WHERE status != 'delisted' AND license_hash != '';
+-- Temporary append-only event buffer for changes since the last ACKed Git + Pages sync.
+-- Rows are deleted ONLY after POST /api/registry/ack confirms push + deploy succeeded.
+-- Never stores raw owner email, raw phone, or unkeyed hashes.
+CREATE TABLE IF NOT EXISTS pending_changes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  action TEXT NOT NULL CHECK (action IN ('add', 'delist')),
+  username TEXT NOT NULL,
+  sheet_id TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'active',
+  owner_hmac TEXT NOT NULL DEFAULT '',
+  license_hmac TEXT NOT NULL DEFAULT '',
+  pharmacist_hmac TEXT NOT NULL DEFAULT '',
+  phone_hmac TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
 
-CREATE UNIQUE INDEX IF NOT EXISTS idx_listings_active_pharmacist
-  ON listings(pharmacist_reg_hash)
-  WHERE status != 'delisted' AND pharmacist_reg_hash != '';
+CREATE INDEX IF NOT EXISTS idx_pending_changes_username ON pending_changes(username);
+CREATE INDEX IF NOT EXISTS idx_pending_changes_sheet_id ON pending_changes(sheet_id);
 
-CREATE UNIQUE INDEX IF NOT EXISTS idx_listings_active_phone
-  ON listings(phone_hash)
-  WHERE status != 'delisted' AND phone_hash != '';
-
+-- Dispute reports awaiting admin review.
 CREATE TABLE IF NOT EXISTS disputes (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   created_at TEXT NOT NULL,
@@ -45,7 +47,7 @@ CREATE TABLE IF NOT EXISTS disputes (
   reason TEXT NOT NULL,
   username TEXT NOT NULL DEFAULT '',
   sheet_id TEXT NOT NULL DEFAULT '',
-  license_hash TEXT NOT NULL DEFAULT '',
+  license_hmac TEXT NOT NULL DEFAULT '',
   reporter_contact TEXT NOT NULL DEFAULT '',
   note TEXT NOT NULL DEFAULT ''
 );

@@ -107,7 +107,7 @@ export function PolicyPage(props: Props) {
                   <ul>
                     <li>हम अनधिकृत पहुँच, परिवर्तन या दुरुपयोग से खाता पहुँच, सत्यापन प्रक्रियाओं और डायरेक्टरी रिकॉर्ड की सुरक्षा के लिए उचित तकनीकी और प्रशासनिक उपाय अपनाते हैं।</li>
                     <li>प्रकाशित फ़ार्मेसी रिकॉर्ड आपकी लिस्टिंग सक्रिय रहने तक उपलब्ध रहते हैं। अस्थायी सत्यापन रिकॉर्ड निर्धारित समय सीमा के बाद स्वतः समाप्त हो जाते हैं।</li>
-                    <li>डुप्लिकेट दावों को रोकने और विवादों को सुलझाने के लिए हम न्यूनतम गैर-सार्वजनिक सत्यापन पहचानकर्ता और विवाद रिकॉर्ड उचित समय तक रख सकते हैं।</li>
+                    <li>डुप्लिकेट दावों को रोकने के लिए हम कुंजीबद्ध एकतरफ़ा सत्यापन डाइजेस्ट (keyed HMAC-SHA256 डाइजेस्ट, जिनसे मूल ईमेल या मोबाइल नंबर निकालना संभव नहीं) सार्वजनिक इंडेक्स शार्ड में रखते हैं; विवाद रिपोर्ट अलग से निजी संग्रहण में रखी जाती हैं। कच्चा ईमेल पता या मोबाइल नंबर कभी सार्वजनिक इंडेक्स में प्रकाशित नहीं किया जाता।</li>
                   </ul>
 
                   <h2>6. आपके विकल्प, पहुँच और हटाना</h2>
@@ -179,7 +179,7 @@ export function PolicyPage(props: Props) {
                 <ul>
                   <li>We use reasonable technical and administrative safeguards to protect account access, verification workflows, and directory records from unauthorized access, alteration, or misuse.</li>
                   <li>Published pharmacy records remain available while your listing is active. Temporary verification records expire automatically after a short validity window.</li>
-                  <li>To prevent duplicate claims and resolve disputes, we may retain minimal non-public verification identifiers and dispute records as reasonably necessary for fraud prevention and legal compliance.</li>
+                  <li>To prevent duplicate claims, we store keyed one-way verification digests (HMAC-SHA256 tokens that cannot be reversed to raw emails or mobile numbers) in public index shards; dispute reports are kept separately in private storage. Raw owner email addresses and raw phone numbers are never published in index shards.</li>
                 </ul>
 
                 <h2>6. Your Choices, Access &amp; Deletion</h2>

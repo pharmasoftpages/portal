@@ -166,16 +166,21 @@
   position: sticky;
   top: 0;
   z-index: 25;
-  background: #ecf6f9;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.12);
-  padding: 10px 0;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  padding: 10px;
   margin: 0;
   display: grid;
   gap: 10px;
 }
 :root[data-theme='dark'] .gf-sticky-bar {
-  background: #0c141d;
-  border-bottom-color: rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
 }
 .gf-sticky-top {
   display: flex;

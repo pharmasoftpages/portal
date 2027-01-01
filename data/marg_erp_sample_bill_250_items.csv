@@ -1,0 +1,255 @@
+MARG ERP 9+ - PURCHASE BILL / STOCK EXPORT (SAMPLE),,,,,,,,,,,
+Distributor: UP Pharma Wholesale Distributors,,GSTIN: 09AABCU9603R1ZM,,Invoice No: MARG-2026-04821,Date: 30/12/2026,,,,,,
+Note: Generated from junioralive/Indian-Medicine-Dataset (250 real active Indian SKUs; PTR/Batch/Exp/Qty synthetic),,,,,,,,,,,
+,,,,,,,,,,,
+MFR,ITEM NAME,SALT COMPOSITION,PACK,BATCH,EXP,QTY,FREE,PTR,MRP,GST%,AMOUNT
+Glaxo SmithKline Pharmaceuticals Ltd,Augmentin 625 Duo Tablet,Amoxycillin  (500mg) + Clavulanic Acid (125mg),strip of 10 tablets,MG2600A,06/27,0,0,160.86,223.42,12,0
+Alembic Pharmaceuticals Ltd,Azithral 500 Tablet,Azithromycin (500mg),strip of 5 tablets,MG2601B,09/27,11,0,95.3,132.36,12,1048.3
+Glenmark Pharmaceuticals Ltd,Ascoril LS Syrup,Ambroxol (30mg/5ml) + Levosalbutamol (1mg/5ml),bottle of 100 ml Syrup,MG2602C,12/27,12,0,84.96,118,12,1019.52
+Sanofi India  Ltd,Allegra 120mg Tablet,Fexofenadine (120mg),strip of 10 tablets,MG2603D,03/28,13,0,157.54,218.81,12,2048.02
+Sanofi India  Ltd,Avil 25 Tablet,Pheniramine (25mg),strip of 15 tablets,MG2604E,06/28,14,0,7.89,10.96,12,110.46
+Sanofi India  Ltd,Allegra-M Tablet,Montelukast (10mg) + Fexofenadine (120mg),strip of 10 tablets,MG2605F,10/28,15,0,173.87,241.48,12,2608.05
+Abbott,Amoxyclav 625 Tablet,Amoxycillin  (500mg) + Clavulanic Acid (125mg),strip of 10 tablets,MG2606G,06/27,16,0,160.75,223.27,12,2572
+Cipla Ltd,Azee 500 Tablet,Azithromycin (500mg),strip of 5 tablets,MG2607H,09/27,17,0,95.31,132.38,12,1620.27
+Dr Reddy's Laboratories Ltd,Atarax 25mg Tablet,Hydroxyzine (25mg),strip of 15 tablets,MG2608I,12/27,18,0,61.56,85.5,12,1108.08
+Glenmark Pharmaceuticals Ltd,Ascoril D Plus Syrup Sugar Free,Phenylephrine (5mg) + Chlorpheniramine Maleate (2mg),bottle of 100 ml Syrup,MG2609J,03/28,19,0,92.88,129,12,1764.72
+Cadila Pharmaceuticals Ltd,Aciloc 150 Tablet,Ranitidine (150mg),strip of 30 tablets,MG2610K,06/28,3,0,29.48,40.94,12,88.44
+Glenmark Pharmaceuticals Ltd,Alex Syrup,Phenylephrine (5mg/5ml) + Chlorpheniramine Maleate (2mg/5ml),bottle of 100 ml Syrup,MG2611L,10/28,21,2,92.88,129,12,1950.48
+USV Ltd,Anovate Cream,Phenylephrine (0.10% w/w) + Beclometasone (0.025% w/w),tube of 20 gm Cream,MG2612M,06/27,22,2,96.62,134.2,12,2125.64
+Glaxo SmithKline Pharmaceuticals Ltd,Augmentin Duo Oral Suspension,Amoxycillin  (200mg) + Clavulanic Acid (28.5mg),bottle of 30 ml Oral Suspension,MG2613N,09/27,23,2,48.38,67.2,12,1112.74
+Aristo Pharmaceuticals Pvt Ltd,Ambrodil-S Syrup,Ambroxol (15mg/5ml) + Salbutamol (1mg/5ml),bottle of 100 ml Syrup,MG2614O,12/27,24,2,21.74,30.2,12,521.76
+Torrent Pharmaceuticals Ltd,Arkamin Tablet,Clonidine (100mcg),strip of 30 tablets,MG2615P,03/28,25,2,52.31,72.65,12,1307.75
+Abbott,Avomine Tablet,Promethazine (25mg),strip of 10 tablets,MG2616Q,06/28,26,2,40.31,55.98,12,1048.06
+Mankind Pharma Ltd,Asthakind-DX Syrup Sugar Free,Phenylephrine (5mg/5ml) + Chlorpheniramine Maleate (2mg/5ml),bottle of 60 ml Syrup,MG2617R,10/28,27,2,50.69,70.4,12,1368.63
+Sanofi India  Ltd,Allegra 180mg Tablet,Fexofenadine (180mg),strip of 10 tablets,MG2618S,06/27,28,2,180.86,251.2,12,5064.08
+Cadila Pharmaceuticals Ltd,Albendazole 400mg Tablet,Albendazole (400mg),strip of 1 Tablet,MG2619T,09/27,29,2,6.9,9.58,12,200.1
+Cipla Ltd,Asthalin Syrup,Salbutamol (2mg/5ml),bottle of 100 ml Syrup,MG2620U,12/27,3,0,13.71,19.04,12,41.13
+Torrent Pharmaceuticals Ltd,Alprax 0.25 Tablet,Alprazolam (0.25mg),strip of 15 tablets,MG2621V,03/28,31,2,20.88,29,12,647.28
+Sun Pharmaceutical Industries Ltd,Altraday Capsule SR,Aceclofenac (200mg) + Rabeprazole (20mg),strip of 10 capsule sr,MG2622W,06/28,32,2,92.16,128,12,2949.12
+Pfizer Ltd,Ativan 2mg Tablet,Lorazepam (2mg),strip of 30 tablets,MG2623X,10/28,33,2,66.15,91.87,12,2182.95
+Glenmark Pharmaceuticals Ltd,Ascoril LS Junior Syrup,Ambroxol (15mg/5ml) + Levosalbutamol (0.5mg/5ml),bottle of 60 ml Syrup,MG2624Y,06/27,34,2,69.12,96,12,2350.08
+Cipla Ltd,Asthalin 100mcg Inhaler,Salbutamol (100mcg),packet of 200 MDI Inhaler,MG2625Z,09/27,0,0,113.65,157.85,12,0
+Alkem Laboratories Ltd,Almox 500 Capsule,Amoxycillin (500mg),strip of 10 capsules,MG2626A,12/27,36,2,57.79,80.26,12,2080.44
+Dr Reddy's Laboratories Ltd,Atarax 10mg Tablet,Hydroxyzine (10mg),strip of 15 tablets,MG2627B,03/28,37,2,34.5,47.91,12,1276.5
+Cadila Pharmaceuticals Ltd,Aciloc RD 20 Tablet,Domperidone (10mg) + Omeprazole (20mg),strip of 15 tablets,MG2628C,06/28,38,2,55.44,77,12,2106.72
+RPG Life Sciences Ltd,Aldactone Tablet,Spironolactone (25mg),strip of 15 tablets,MG2629D,10/28,39,2,25.45,35.35,12,992.55
+Sanofi India  Ltd,Allegra Suspension Raspberry & Vanilla,Fexofenadine (30mg/5ml),bottle of 100 ml Oral Suspension,MG2630E,06/27,3,0,135.92,188.78,12,407.76
+Mankind Pharma Ltd,Amlokind-AT Tablet,Amlodipine (5mg) + Atenolol (50mg),strip of 15 tablets,MG2631F,09/27,41,2,32.18,44.7,12,1319.38
+Sun Pharmaceutical Industries Ltd,Axcer  90mg Tablet,Ticagrelor (90mg),strip of 14 tablets,MG2632G,12/27,42,2,302.4,420,12,12700.8
+Pfizer Ltd,Ativan 1mg Tablet,Lorazepam (1mg),strip of 30 tablets,MG2633H,03/28,43,2,54.48,75.67,12,2342.64
+Alkem Laboratories Ltd,Aldigesic P 100mg/325mg Tablet,Aceclofenac (100mg) + Paracetamol (325mg),strip of 15 tablets,MG2634I,06/28,44,2,79.2,110,12,3484.8
+Dr Reddy's Laboratories Ltd,Alfoo 10mg Tablet PR,Alfuzosin (10mg),strip of 30 Tablet pr,MG2635J,10/28,45,2,495.18,687.75,12,22283.1
+Torrent Pharmaceuticals Ltd,Alprax 0.5mg Tablet,Alprazolam (0.5mg),strip of 15 tablets,MG2636K,06/27,46,2,48.17,66.9,12,2215.82
+Abbott,Arachitol 6L Injection,Vitamin D3 (600000IU),packet of 6 injections,MG2637L,09/27,47,2,293.59,407.76,12,13798.73
+Abbott,Anafortan 25 mg/300 mg Tablet,Camylofin (25mg) + Paracetamol (300mg),strip of 15 tablets,MG2638M,12/27,48,2,89.68,124.56,12,4304.64
+Glenmark Pharmaceuticals Ltd,Alex Junior Syrup,Chlorpheniramine Maleate (2mg/5ml) + Dextromethorphan Hydrobromide (5mg/5ml),bottle of 60 ml Syrup,MG2639N,03/28,49,2,68.4,95,12,3351.6
+Alembic Pharmaceuticals Ltd,Azithral 200 Liquid,Azithromycin (200mg/5ml),bottle of 15 ml Oral Suspension,MG2640O,06/28,3,0,41.22,57.25,12,123.66
+Sun Pharmaceutical Industries Ltd,AB Phylline Capsule,Acebrophylline (100mg),strip of 10 capsules,MG2641P,10/28,11,0,116.64,162,12,1283.04
+Alembic Pharmaceuticals Ltd,Althrocin 500 Tablet,Erythromycin (500mg),strip of 10 tablets,MG2642Q,06/27,12,0,79.42,110.3,12,953.04
+Glaxo SmithKline Pharmaceuticals Ltd,Augmentin DDS Suspension,Amoxycillin  (400mg/5ml) + Clavulanic Acid (57mg/5ml),bottle of 30 ml Oral Suspension,MG2643R,09/27,13,0,124.56,173,12,1619.28
+Cipla Ltd,Azicip 500 Tablet,Azithromycin (500mg),strip of 3 tablets,MG2644S,12/27,14,0,57.19,79.43,12,800.66
+Alkem Laboratories Ltd,Aldigesic-SP Tablet,Aceclofenac (100mg) + Paracetamol (325mg),strip of 10 tablets,MG2645T,03/28,15,0,86.4,120,12,1296
+Mankind Pharma Ltd,Asthakind Expectorant Sugar Free,Guaifenesin (50mg) + Terbutaline (1.25mg),bottle of 60 ml Expectorant,MG2646U,06/28,16,0,46.24,64.22,12,739.84
+Lupin Ltd,Acemiz Plus Tablet,Aceclofenac (100mg) + Paracetamol (325mg),strip of 10 tablets,MG2647V,10/28,17,0,71.64,99.5,12,1217.88
+Aristo Pharmaceuticals Pvt Ltd,Aceclo Plus Tablet,Aceclofenac (100mg) + Paracetamol (325mg),strip of 15 tablets,MG2648W,06/27,18,0,65.41,90.85,12,1177.38
+Samarth Life Sciences Pvt Ltd,Anobliss Cream,Lidocaine (1.5% w/w) + Nifedipine (0.3% w/w),tube of 30 gm Rectal Cream,MG2649X,09/27,19,0,98.41,136.68,12,1869.79
+Glenmark Pharmaceuticals Ltd,Alex Cough Lozenges Lemon Ginger,Dextromethorphan Hydrobromide (5mg),strip of 10 lozenges,MG2650Y,12/27,0,0,77.76,108,12,0
+Cipla Ltd,Asthalin Respules,Salbutamol (2.5mg),packet of 2.5 ml Respules,MG2651Z,03/28,21,2,5.09,7.07,12,106.89
+Sanofi India  Ltd,Avil Injection,Pheniramine (22.75mg),vial of 10 ml Injection,MG2652A,06/28,22,2,15.24,21.17,12,335.28
+Cipla Ltd,Azee 200mg Dry Syrup,Azithromycin (200mg/5ml),bottle of 15 ml Oral Suspension,MG2653B,10/28,23,2,37.66,52.31,12,866.18
+Zydus Cadila,Atorva Tablet,Atorvastatin (10mg),strip of 15 tablets,MG2654C,06/27,24,2,73.66,102.31,12,1767.84
+Mankind Pharma Ltd,Asthakind-LS Expectorant Cola Sugar Free,Ambroxol (30mg/5ml) + Levosalbutamol (1mg/5ml),bottle of 100 ml Expectorant,MG2655D,09/27,25,2,67.32,93.5,12,1683
+Glenmark Pharmaceuticals Ltd,Ascoril LS Drops,Ambroxol (7.5mg/ml) + Levosalbutamol (0.25mg/ml),bottle of 15 ml Oral Drops,MG2656E,12/27,26,2,51.84,72,12,1347.84
+J B Chemicals and Pharmaceuticals Ltd,Azmarda 50mg Tablet,Sacubitril (24mg) + Valsartan (26mg),strip of 14 tablets,MG2657F,03/28,27,2,786.26,1092.03,12,21229.02
+Sun Pharmaceutical Industries Ltd,Amixide-H Tablet,Amitriptyline (12.5mg) + Chlordiazepoxide (5mg),strip of 10 tablets,MG2658G,06/28,28,2,36.72,51,12,1028.16
+Lupin Ltd,AB-Flo-N Tablet,Acebrophylline (100mg) + Acetylcysteine (600mg),strip of 10 tablets,MG2659H,10/28,29,2,149.22,207.25,12,4327.38
+Systopic Laboratories Pvt Ltd,AF Kit Tablet,Azithromycin (1000mg) + Ornidazole (750mg),strip of 4 tablets,MG2660I,06/27,3,0,79.2,110,12,237.6
+Mankind Pharma Ltd,Amlokind 5 Tablet,Amlodipine (5mg),strip of 15 tablets,MG2661J,09/27,31,2,15.95,22.15,12,494.45
+Micro Labs Ltd,Amlong Tablet,Amlodipine (5mg),strip of 15 tablets,MG2662K,12/27,32,2,34.96,48.55,12,1118.72
+Lupin Ltd,Akt 4 Kit,Isoniazid (300mg) + Rifampicin (450mg),packet of 1 Kit,MG2663L,03/28,33,2,17.78,24.7,12,586.74
+Glenmark Pharmaceuticals Ltd,Ascoril D Junior Cough Syrup,Phenylephrine (5mg/5ml) + Chlorpheniramine Maleate (2mg/5ml),bottle of 60 ml Syrup,MG2664M,06/28,34,2,70.56,98,12,2399.04
+Intas Pharmaceuticals Ltd,Amitone 10mg Tablet,Amitriptyline (10mg),strip of 10 tablets,MG2665N,10/28,35,2,13.79,19.15,12,482.65
+Elder Pharmaceuticals Ltd,Aulin 100mg Tablet,Nimesulide (100mg),strip of 10 tablets,MG2666O,06/27,36,2,36.4,50.56,12,1310.4
+Aristo Pharmaceuticals Pvt Ltd,Ambrodil-LX Syrup,Ambroxol (30mg/5ml) + Levosalbutamol (1mg/5ml),bottle of 100 ml Syrup,MG2667P,09/27,37,2,65.41,90.85,12,2420.17
+USV Ltd,Aquasol A Capsule,Vitamin A (25000IU),bottle of 30 capsules,MG2668Q,12/27,38,2,21.31,29.6,12,809.78
+Sun Pharmaceutical Industries Ltd,AB Phylline SR 200 Tablet,Acebrophylline (200mg),strip of 10 tablet sr,MG2669R,03/28,39,2,181.44,252,12,7076.16
+Sanofi India  Ltd,Amaryl 1mg Tablet,Glimepiride (1mg),strip of 30 tablets,MG2670S,06/28,3,0,96.34,133.81,12,289.02
+Sun Pharmaceutical Industries Ltd,Aztor 10 Tablet,Atorvastatin (10mg),strip of 15 tablets,MG2671T,10/28,41,2,73.62,102.25,12,3018.42
+Zydus Cadila,Atorva 40 Tablet,Atorvastatin (40mg),strip of 10 tablets,MG2672U,06/27,42,2,172.72,239.89,12,7254.24
+Sun Pharmaceutical Industries Ltd,Azax 500 Tablet,Azithromycin (500mg),strip of 3 tablets,MG2673V,09/27,43,2,57.1,79.3,12,2455.3
+Glenmark Pharmaceuticals Ltd,Alex Syrup Sugar Free,Phenylephrine (5mg/5ml) + Chlorpheniramine Maleate (2mg/5ml),bottle of 100 ml Syrup,MG2674W,12/27,44,2,92.88,129,12,4086.72
+Micro Labs Ltd,Anxit 0.5 Tablet,Alprazolam (0.5mg),strip of 15 tablets,MG2675X,03/28,0,0,33.84,47,12,0
+Micro Labs Ltd,Anxit 0.25mg Tablet,Alprazolam (0.25mg),strip of 15 tablets,MG2676Y,06/28,46,2,14.76,20.5,12,678.96
+Abbott,Acitrom 2 Tablet,Acenocoumarol (2mg),strip of 30 tablets,MG2677Z,10/28,47,2,298.55,414.65,12,14031.85
+USV Ltd,Angispan - TR 2.5mg Capsule,Nitroglycerin (2.5mg),bottle of 25 capsule tr,MG2678A,06/27,48,2,142.56,198,12,6842.88
+Lupin Ltd,Azeflo Nasal Spray,Fluticasone Propionate (50mcg) + Azelastine (140mcg),packet of 7 ml Nasal Spray,MG2679B,09/27,49,2,302.47,420.1,12,14821.03
+Lupin Ltd,Acemiz -MR Tablet,Aceclofenac (100mg) + Paracetamol (325mg),strip of 10 tablets,MG2680C,12/27,3,0,71.64,99.5,12,214.92
+Lupin Ltd,Akurit 4 Tablet,Isoniazid (75mg) + Rifampicin (150mg),strip of 10 tablets,MG2681D,03/28,11,0,59.47,82.6,12,654.17
+Cipla Ltd,Aerocort Inhaler,Levosalbutamol (50mcg) + Beclometasone (50mcg),packet of 200 MDI Inhaler,MG2682E,06/28,12,0,197.11,273.77,12,2365.32
+Galderma India Pvt Ltd,Adaferin Gel,Adapalene (0.1% w/w),tube of 15 gm Gel,MG2683F,10/28,13,0,204.48,284,12,2658.24
+Cipla Ltd,Acivir 400 DT Tablet,Acyclovir (400mg),strip of 5 tablet dt,MG2684G,06/27,14,0,55.12,76.55,12,771.68
+Mankind Pharma Ltd,Aptimust Syrup,Cyproheptadine (2mg/5ml) + Tricholine Citrate (275mg/5ml),bottle of 200 ml Syrup,MG2685H,09/27,15,0,93.53,129.9,12,1402.95
+Glaxo SmithKline Pharmaceuticals Ltd,Augmentin 1000 Duo Tablet,Amoxycillin  (875mg) + Clavulanic Acid (125mg),strip of 10 tablets,MG2686I,12/27,16,0,433.04,601.45,12,6928.64
+Aristo Pharmaceuticals Pvt Ltd,Ambrodil Syrup,Ambroxol (30mg/5ml),bottle of 100 ml Syrup,MG2687J,03/28,17,0,50.22,69.75,12,853.74
+Lupin Ltd,Acogut Tablet,Acotiamide (100mg),strip of 15 tablets,MG2688K,06/28,18,0,172.37,239.4,12,3102.66
+Dr Reddy's Laboratories Ltd,Atarax Drops,Hydroxyzine (6mg),bottle of 15 ml Syrup,MG2689L,10/28,19,0,50.22,69.75,12,954.18
+Cipla Ltd,Amlip 5 Tablet,Amlodipine (5mg),strip of 10 tablets,MG2690M,06/27,3,0,23.3,32.36,12,69.9
+Bharat Serums & Vaccines Ltd,AntiD 300mcg/ml Injection,Anti Rh D Immunoglobulin (300mcg/ml),vial of 1 Injection,MG2691N,09/27,21,2,2188.38,3039.42,12,45955.98
+Cipla Ltd,Alerid Syrup,Cetirizine (5mg/5ml),bottle of 30 ml Syrup,MG2692O,12/27,22,2,15.72,21.84,12,345.84
+RPG Life Sciences Ltd,Aldactone 50 Tablet,Spironolactone (50mg),strip of 15 tablets,MG2693P,03/28,23,2,50.83,70.6,12,1169.09
+Torrent Pharmaceuticals Ltd,Ampoxin 500 Capsule,Ampicillin (250mg) + Cloxacillin (250mg),strip of 15 capsules,MG2694Q,06/28,24,2,64.01,88.9,12,1536.24
+Cipla Ltd,Alerid Tablet,Cetirizine (10mg),strip of 10 tablets,MG2695R,10/28,25,2,14.75,20.48,12,368.75
+Glaxo SmithKline Pharmaceuticals Ltd,Augmentin 375 Tablet,Amoxycillin  (250mg) + Clavulanic Acid (125mg),strip of 10 tablets,MG2696S,06/27,26,2,164.88,229,12,4286.88
+Medley Pharmaceuticals,Acenac-P  Tablet,Aceclofenac (100mg) + Paracetamol (325mg),strip of 10 tablets,MG2697T,09/27,27,2,43.92,61,12,1185.84
+Cipla Ltd,Acivir Cream,Acyclovir (5% w/w),tube of 5 gm Cream,MG2698U,12/27,28,2,52.22,72.53,12,1462.16
+Lupin Ltd,AB-Flo Capsule,Acebrophylline (100mg),strip of 10 capsules,MG2699V,03/28,29,2,112.75,156.6,12,3269.75
+Sun Pharmaceutical Industries Ltd,AB Phylline N Tablet,Acebrophylline (100mg) + Acetylcysteine (600mg),strip of 10 tablets,MG2700W,06/28,0,0,150.48,209,12,0
+Torrent Pharmaceuticals Ltd,Amifru 40 Tablet,Furosemide (40mg) + Amiloride (5mg),strip of 10 tablets,MG2701X,10/28,31,2,8.1,11.25,12,251.1
+Glaxo SmithKline Pharmaceuticals Ltd,Avamys Nasal Spray,Fluticasone Furoate (0.05% w/w),packet of 10 gm Nasal Spray,MG2702Y,06/27,32,2,291.24,404.5,12,9319.68
+Stadmed Pvt Ltd,Alkasol Oral Solution Sugar Free,Disodium Hydrogen Citrate (1.4gm/5ml),bottle of 100 ml Oral Solution,MG2703Z,09/27,33,2,87.88,122.05,12,2900.04
+Cadila Pharmaceuticals Ltd,Aciloc 300 Tablet,Ranitidine (300mg),strip of 20 tablets,MG2704A,12/27,34,2,36,50,12,1224
+Micro Labs Ltd,Aziderm 20% Cream,Azelaic Acid (20% w/w),tube of 15 gm Cream,MG2705B,03/28,35,2,205.2,285,12,7182
+Dr Reddy's Laboratories Ltd,Ace Proxyvon Tablet,Aceclofenac (100mg) + Paracetamol (325mg),strip of 10 tablets,MG2706C,06/28,36,2,52.2,72.5,12,1879.2
+Sanofi India  Ltd,Avil Injection,Pheniramine (22.75mg),vial of 2 ml Injection,MG2707D,10/28,37,2,4.08,5.66,12,150.96
+Lekar Pharma Ltd,Ano Metrogyl Cream,Lidocaine (4% w/w) + Metronidazole (1% w/w),tube of 20 gm Rectal Cream,MG2708E,06/27,38,2,87.42,121.41,12,3321.96
+Sun Pharmaceutical Industries Ltd,Admenta 5 Tablet,Memantine (5mg),strip of 10 tablets,MG2709F,09/27,39,2,85.68,119,12,3341.52
+Aristo Pharmaceuticals Pvt Ltd,Aceclo-MR Tablet,Aceclofenac (100mg) + Paracetamol (325mg),strip of 10 tablets,MG2710G,12/27,3,0,63.83,88.65,12,191.49
+Cipla Ltd,Alerid-D Tablet,Cetirizine (5mg) + Phenylephrine (10mg),strip of 10 tablets,MG2711H,03/28,41,2,41.74,57.97,12,1711.34
+Lupin Ltd,Acemiz-S Tablet,Aceclofenac (100mg) + Paracetamol (325mg),strip of 10 tablets,MG2712I,06/28,42,2,83.12,115.44,12,3491.04
+Micro Labs Ltd,Allercet-DC Tablet,Cetirizine (10mg) + Phenylephrine (10mg),strip of 10 tablets,MG2713J,10/28,43,2,57.6,80,12,2476.8
+Sun Pharmaceutical Industries Ltd,Aztolet  10 Tablet,Atorvastatin (10mg) + Clopidogrel (75mg),strip of 10 tablets,MG2714K,06/27,44,2,122.4,170,12,5385.6
+Sanofi India  Ltd,Amaryl 2mg Tablet,Glimepiride (2mg),strip of 30 tablets,MG2715L,09/27,45,2,153.11,212.65,12,6889.95
+Glaxo SmithKline Pharmaceuticals Ltd,Augmentin 1.2gm Injection,Amoxycillin  (1000mg) + Clavulanic Acid (200mg),vial of 1 Powder for Injection,MG2716M,12/27,46,2,112.42,156.14,12,5171.32
+Aristo Pharmaceuticals Pvt Ltd,Ambrodil-Plus RF Syrup,Ambroxol (15mg/5ml) + Pseudoephedrine (30mg/5ml),bottle of 100 ml Syrup,MG2717N,03/28,47,2,64.62,89.75,12,3037.14
+Cipla Ltd,Amlopres-AT Tablet,Amlodipine (5mg) + Atenolol (50mg),strip of 15 tablets,MG2718O,06/28,48,2,106.98,148.59,12,5135.04
+Lupin Ltd,Ajaduo 25mg/5mg Tablet,Empagliflozin (25mg) + Linagliptin (5mg),strip of 10 tablets,MG2719P,10/28,49,2,590.4,820,12,28929.6
+Cipla Ltd,Avanair 100 Tablet,Avanafil (100mg),strip of 4 tablets,MG2720Q,06/27,3,0,158.4,220,12,475.2
+Apex Laboratories Pvt Ltd,Acton-OR Tablet SR,Paracetamol (300mg) + Paracetamol (700mg),strip of 10 tablet ir,MG2721R,09/27,11,0,36.4,50.55,12,400.4
+Sun Pharmaceutical Industries Ltd,Aquazide 12.5 Tablet,Hydrochlorothiazide (12.5mg),strip of 10 tablets,MG2722S,12/27,12,0,8.75,12.15,12,105
+Bayer Pharmaceuticals Pvt Ltd,Alaspan AM Tablet,Ambroxol (60mg) + Loratadine (5mg),strip of 10 tablets,MG2723T,03/28,13,0,71.14,98.8,12,924.82
+Alembic Pharmaceuticals Ltd,Althrocin 250 Tablet,Erythromycin (250mg),strip of 10 tablets,MG2724U,06/28,14,0,40.75,56.6,12,570.5
+Alkem Laboratories Ltd,Azikem 500mg Tablet,Azithromycin (500mg),strip of 3 tablets,MG2725V,10/28,0,0,51.62,71.7,12,0
+Sun Pharmaceutical Industries Ltd,Aldosmin 500mg Tablet,Diosmin (450mg) + Hesperidin (50mg),strip of 10 tablets,MG2726W,06/27,16,0,98.64,137,12,1578.24
+Macleods Pharmaceuticals Pvt Ltd,Amlovas 5 Tablet,Amlodipine (5mg),strip of 15 tablets,MG2727X,09/27,17,0,34.96,48.55,12,594.32
+Abbott,Acitrom 1 Tablet,Acenocoumarol (1mg),strip of 30 tablets,MG2728Y,12/27,18,0,190.61,264.74,12,3430.98
+Systopic Laboratories Pvt Ltd,AF 150 Tablet DT,Fluconazole (150mg),strip of 1 Tablet DT,MG2729Z,03/28,19,0,8.24,11.45,12,156.56
+Glenmark Pharmaceuticals Ltd,Ascoril SF Expectorant,Guaifenesin (50mg) + Terbutaline (1.25mg),bottle of 100 ml Expectorant,MG2730A,06/28,3,0,97.2,135,12,291.6
+Sanofi India  Ltd,Amaryl M  1mg Tablet PR,Glimepiride (1mg) + Metformin (500mg),strip of 20 Tablet pr,MG2731B,10/28,21,2,174.84,242.84,12,3671.64
+Alembic Pharmaceuticals Ltd,Azithral XL 200 Liquid,Azithromycin (200mg/5ml),bottle of 30 ml Oral Suspension,MG2732C,06/27,22,2,82.48,114.56,12,1814.56
+Systopic Laboratories Pvt Ltd,AF 400 Tablet,Fluconazole (400mg),strip of 1 Tablet,MG2733D,09/27,23,2,18.43,25.6,12,423.89
+Cipla Ltd,Amantrel Tablet,Amantadine (100mg),strip of 15 tablets,MG2734E,12/27,24,2,160.03,222.27,12,3840.72
+Zydus Cadila,Atorva 20 Tablet,Atorvastatin (20mg),strip of 15 tablets,MG2735F,03/28,25,2,178.4,247.78,12,4460
+Medley Pharmaceuticals,Acenac-MR Tablet,Thiocolchicoside (4mg) + Aceclofenac (100mg),strip of 10 tablets,MG2736G,06/28,26,2,156.96,218,12,4080.96
+Tablets India Limited,Ambrolite-S Expectorant,Ambroxol (30mg) + Guaifenesin (50mg),bottle of 100 ml Expectorant,MG2737H,10/28,27,2,76.32,106,12,2060.64
+Cipla Ltd,Asthalin 4 Tablet,Salbutamol (4mg),strip of 30 tablets,MG2738I,06/27,28,2,6.52,9.06,12,182.56
+Mankind Pharma Ltd,Abiways Tablet,Acebrophylline (100mg) + Acetylcysteine (600mg),strip of 10 tablets,MG2739J,09/27,29,2,120.6,167.5,12,3497.4
+Sanofi India  Ltd,Amaryl M  2mg Tablet PR,Glimepiride (2mg) + Metformin (500mg),strip of 20 Tablet pr,MG2740K,12/27,3,0,261.6,363.34,12,784.8
+RPG Life Sciences Ltd,Azoran Tablet,Azathioprine (50mg),strip of 20 tablets,MG2741L,03/28,31,2,170.1,236.25,12,5273.1
+Biochem Pharmaceutical Industries,Ampilox Capsule,Ampicillin (250mg) + Dicloxacillin (250mg),strip of 15 capsules,MG2742M,06/28,32,2,108.97,151.35,12,3487.04
+Harson Laboratories,Adrenaline Tartrate Injection,Adrenaline (NA),vial of 1 ml Injection,MG2743N,10/28,33,2,10.45,14.52,12,344.85
+Lupin Ltd,Acogut 300 ER Tablet,Acotiamide (300mg),strip of 10 tablet er,MG2744O,06/27,34,2,277.06,384.8,12,9420.04
+Abbott,Acuvin Tablet,Paracetamol/Acetaminophen  (325mg) + Tramadol (37.5mg),strip of 15 tablets,MG2745P,09/27,35,2,163.92,227.66,12,5737.2
+Lupin Ltd,AB-Flo SR Tablet,Acebrophylline (200mg),strip of 10 tablet sr,MG2746Q,12/27,36,2,171.72,238.5,12,6181.92
+Systopic Laboratories Pvt Ltd,Air-M Tablet,Montelukast (10mg) + Fexofenadine (120mg),strip of 10 tablets,MG2747R,03/28,37,2,49.68,69,12,1838.16
+Cipla Ltd,Atorlip-F Tablet,Atorvastatin (10mg) + Fenofibrate (145mg),strip of 15 tablets,MG2748S,06/28,38,2,264.06,366.75,12,10034.28
+Cipla Ltd,Advent Forte 457mg Syrup Tangy Orange,Amoxycillin  (400mg/5ml) + Clavulanic Acid (57mg/5ml),bottle of 30 ml Syrup,MG2749T,10/28,39,2,139.49,193.74,12,5440.11
+Zydus Cadila,Amlodac 5 Tablet,Amlodipine (5mg),strip of 30 tablets,MG2750U,06/27,0,0,69.91,97.1,12,0
+Sun Pharmaceutical Industries Ltd,Aztor 40 Tablet,Atorvastatin (40mg),strip of 15 tablets,MG2751V,09/27,41,2,259.06,359.8,12,10621.46
+Cipla Ltd,Amlip AT Tablet,Amlodipine (5mg) + Atenolol (50mg),strip of 10 tablets,MG2752W,12/27,42,2,52.27,72.6,12,2195.34
+Mankind Pharma Ltd,Asthakind-P Drops,Ambroxol (7.5mg) + Guaifenesin (12.5mg),packet of 15 ml Oral Drops,MG2753X,03/28,43,2,44.64,62,12,1919.52
+Sanofi India  Ltd,Allegra Nasal Spray,Fluticasone Furoate (27.5mcg),bottle of 120 MDI Nasal Spray,MG2754Y,06/28,44,2,259.92,361,12,11436.48
+Rusan Pharma Ltd,Addnok 0.2mg Tablet,Buprenorphine (0.2mg),strip of 20 tablets,MG2755Z,10/28,45,2,55.15,76.6,12,2481.75
+Sun Pharmaceutical Industries Ltd,Aldosmin 1000mg Tablet,Diosmin (900mg) + Hesperidin (100mg),strip of 10 tablets,MG2756A,06/27,46,2,171.36,238,12,7882.56
+Intas Pharmaceuticals Ltd,Andre I-Kul Eye Drop,Camphor (0.01% w/v) + Menthol (0.005% w/v),packet of 10 ml Eye Drop,MG2757B,09/27,47,2,52.92,73.5,12,2487.24
+Cipla Ltd,Antiflu 75mg Capsule,Oseltamivir Phosphate (75mg),strip of 10 capsules,MG2758C,12/27,48,2,523.24,726.72,12,25115.52
+Eris Lifesciences Ltd,Alerfix Total Tablet SR,Ambroxol (75mg) + Levocetirizine (5mg),strip of 15 tablet sr,MG2759D,03/28,49,2,188.65,262.02,12,9243.85
+Glenmark Pharmaceuticals Ltd,Alex-L Cough Syrup Mango,Levocloperastine (20mg/5ml),bottle of 100 ml Oral Suspension,MG2760E,06/28,3,0,92.88,129,12,278.64
+Abbott,Aquaviron Injection 1ml,Testosterone (25mg),vial of 1 Injection,MG2761F,10/28,11,0,140.03,194.49,12,1540.33
+Care Formulation Labs Pvt Ltd,Aciclovir 400 Tablet,Acyclovir (400mg),strip of 5 tablets,MG2762G,06/27,12,0,48.54,67.42,12,582.48
+Alkem Laboratories Ltd,Alkof DX Syrup,Chlorpheniramine Maleate (4mg) + Dextromethorphan Hydrobromide (10mg),bottle of 100 ml Syrup,MG2763H,09/27,13,0,79.2,110,12,1029.6
+Indoco Remedies Ltd,ATM 500 Tablet,Azithromycin (500mg),strip of 5 tablets,MG2764I,12/27,14,0,95.31,132.38,12,1334.34
+Tablets India Limited,Ambrolite D Syrup,Phenylephrine (5mg/5ml) + Chlorpheniramine Maleate (2mg/5ml),bottle of 100 ml Syrup,MG2765J,03/28,15,0,84.96,118,12,1274.4
+Novo Nordisk India Pvt Ltd,Actrapid HM 100IU/ml Penfill,Human insulin (100IU),penfill of 3 ml Solution for Injection,MG2766K,06/28,16,0,252.65,350.9,12,4042.4
+Zydus Cadila,Aten 50 Tablet,Atenolol (50mg),strip of 14 tablets,MG2767L,10/28,17,0,22.35,31.04,12,379.95
+J B Chemicals and Pharmaceuticals Ltd,Azmarda 100mg Tablet,Sacubitril (49mg) + Valsartan (51mg),strip of 14 tablets,MG2768M,06/27,18,0,841.72,1169.05,12,15150.96
+Cipla Ltd,Asthalin AX Syrup,Ambroxol (30mg/5ml) + Levosalbutamol (1mg/5ml),bottle of 100 ml Syrup,MG2769N,09/27,19,0,75.36,104.67,12,1431.84
+Sun Pharmaceutical Industries Ltd,Alzolam 0.5mg Tablet,Alprazolam (0.5mg),strip of 10 tablets,MG2770O,12/27,3,0,26.28,36.5,12,78.84
+DKT India Ltd,A Kare Combipack,Mifepristone (200mg) + Misoprostol (200mcg),packet of 1 Kit,MG2771P,03/28,21,2,428.4,595,12,8996.4
+Unimarck Pharma India Ltd,Ambulax Tablet,Alprazolam (0.25mg) + Propranolol (20mg),strip of 15 tablets,MG2772Q,06/28,22,2,72.9,101.25,12,1603.8
+Macleods Pharmaceuticals Pvt Ltd,Amlovas-AT Tablet,Amlodipine (5mg) + Atenolol (50mg),strip of 15 tablets,MG2773R,10/28,23,2,76.32,106,12,1755.36
+Mankind Pharma Ltd,Asthakind-DX Junior Syrup Cherry,Phenylephrine (2.5mg/5ml) + Chlorpheniramine Maleate (1mg/5ml),bottle of 60 ml Syrup,MG2774S,06/27,24,2,43.56,60.5,12,1045.44
+Cipla Ltd,Advent 228.5mg Dry Syrup,Amoxycillin  (200mg/5ml) + Clavulanic Acid (28.5mg/5ml),bottle of 30 ml Dry Syrup,MG2775T,09/27,0,0,48.38,67.2,12,0
+Cipla Ltd,Acivir 800 DT Tablet,Acyclovir (800mg),strip of 5 tablet dt,MG2776U,12/27,26,2,177.29,246.23,12,4609.54
+Cipla Ltd,Alfusin Tablet PR,Alfuzosin (10mg),strip of 15 Tablet pr,MG2777V,03/28,27,2,215.04,298.67,12,5806.08
+Dr Reddy's Laboratories Ltd,Aziwok 500 Tablet,Azithromycin (500mg),strip of 5 tablets,MG2778W,06/28,28,2,95.3,132.36,12,2668.4
+Cachet Pharmaceuticals Pvt Ltd,Almox-CV 625 Tablet,Amoxycillin  (500mg) + Clavulanic Acid (125mg),strip of 6 tablets,MG2779X,10/28,29,2,83.89,116.51,12,2432.81
+Alembic Pharmaceuticals Ltd,Azithral 100 Liquid,Azithromycin (20mg/ml),bottle of 15 ml Oral Suspension,MG2780Y,06/27,3,0,33.34,46.3,12,100.02
+Cipla Ltd,Azee 100mg Dry Syrup Peppermint,Azithromycin (100mg/5ml),bottle of 15 ml Suspension,MG2781Z,09/27,31,2,33.03,45.88,12,1023.93
+Dr Reddy's Laboratories Ltd,Ace-Proxyvon CR Tablet,Aceclofenac (200mg) + Rabeprazole (20mg),strip of 10 tablet cr,MG2782A,12/27,32,2,103.14,143.25,12,3300.48
+Glenmark Pharmaceuticals Ltd,Ascoril C  Syrup,Chlorpheniramine Maleate (4mg) + Codeine (10mg),bottle of 120 ml Syrup,MG2783B,03/28,33,2,125.28,174,12,4134.24
+Glenmark Pharmaceuticals Ltd,Aprezo 30mg Tablet,Apremilast (30mg),strip of 10 tablets,MG2784C,06/28,34,2,212.76,295.5,12,7233.84
+Sanofi India  Ltd,Apidra 100IU Cartridge,Insulin Glulisine (100IU),cartridge of 3 ml Solution for Injection,MG2785D,10/28,35,2,547.92,761,12,19177.2
+Aristo Pharmaceuticals Pvt Ltd,Amlosafe 3D Tablet,Telmisartan (40mg) + Amlodipine (5mg),strip of 7 tablets,MG2786E,06/27,36,2,48.38,67.2,12,1741.68
+Veritaz Healthcare Ltd,Andial 2mg Tablet,Loperamide (2mg),strip of 10 tablets,MG2787F,09/27,37,2,17.64,24.5,12,652.68
+Cadila Pharmaceuticals Ltd,Acenext P 100mg/325mg Tablet,Aceclofenac (100mg) + Paracetamol (325mg),strip of 10 tablets,MG2788G,12/27,38,2,41.76,58,12,1586.88
+Systopic Laboratories Pvt Ltd,Acnesol A Nano Gel,Adapalene (0.1% w/w) + Clindamycin (1% w/w),tube of 15 gm Gel,MG2789H,03/28,39,2,148.32,206,12,5784.48
+Emcure Pharmaceuticals Ltd,Asomex 2.5 Tablet,S-Amlodipine (2.5mg),strip of 15 tablets,MG2790I,06/28,3,0,72.14,100.2,12,216.42
+Micro Labs Ltd,Angiplat 2.5 Capsule TR,Nitroglycerin (2.5mg),bottle of 25 capsule tr,MG2791J,10/28,41,2,117,162.5,12,4797
+Alkem Laboratories Ltd,Alkof Cofgel  Tablet,Guaifenesin (NA) + Bromhexine (NA),strip of 10 tablets,MG2792K,06/27,42,2,20.16,28,12,846.72
+Sun Pharmaceutical Industries Ltd,Alzolam 0.25mg Tablet,Alprazolam (0.25mg),strip of 10 tablets,MG2793L,09/27,43,2,12.56,17.45,12,540.08
+Cipla Ltd,Advent 625 Tablet,Amoxycillin  (500mg) + Clavulanic Acid (125mg),strip of 10 tablets,MG2794M,12/27,44,2,160.88,223.44,12,7078.72
+Alkem Laboratories Ltd,Alsita M 50mg/500mg Tablet,Sitagliptin  (50mg) + Metformin (500mg),strip of 10 tablets,MG2795N,03/28,45,2,64.08,89,12,2883.6
+Alembic Pharmaceuticals Ltd,Axogurd-SR Tablet,Methylcobalamin (1500mcg) + Pregabalin (75mg),strip of 10 tablet sr,MG2796O,06/28,46,2,126.18,175.25,12,5804.28
+Mac Millon Pharmaceuticals Pvt Ltd,Azoflox UTI Tablet,Ofloxacin (200mg) + Flavoxate (200mg),strip of 10 tablets,MG2797P,10/28,47,2,97.2,135,12,4568.4
+Torrent Pharmaceuticals Ltd,Azulix 2 MF Tablet PR,Glimepiride (2mg) + Metformin (500mg),strip of 15 Tablet pr,MG2798Q,06/27,48,2,162,225,12,7776
+Sanofi India  Ltd,Amaryl MV 2mg Tablet SR,Glimepiride (2mg) + Metformin (500mg),strip of 15 tablet sr,MG2799R,09/27,49,2,153.66,213.42,12,7529.34
+Torrent Pharmaceuticals Ltd,Azulix 1 MF Tablet PR,Glimepiride (1mg) + Metformin (500mg),strip of 15 Tablet pr,MG2800S,12/27,0,0,111.6,155,12,0
+Zydus Cadila,Aten 25 Tablet,Atenolol (25mg),strip of 14 tablets,MG2801T,03/28,11,0,20.09,27.9,12,220.99
+Ipca Laboratories Ltd,Azibact 500 Tablet,Azithromycin (500mg),strip of 5 tablets,MG2802U,06/28,12,0,95.31,132.37,12,1143.72
+Cipla Ltd,Amlopres TL Tablet,Telmisartan (40mg) + Amlodipine (5mg),strip of 15 tablets,MG2803V,10/28,13,0,87.82,121.97,12,1141.66
+Tablets India Limited,Ambrolite Syrup,Ambroxol (30mg/5ml),bottle of 100 ml Syrup,MG2804W,06/27,14,0,59.04,82,12,826.56
+Sun Pharmaceutical Industries Ltd,Aztor 20 Tablet,Atorvastatin (20mg),strip of 15 tablets,MG2805X,09/27,15,0,178.38,247.75,12,2675.7
+Alkem Laboratories Ltd,Alkof Syrup,Guaifenesin (50mg) + Terbutaline (1.25mg),bottle of 100 ml Syrup,MG2806Y,12/27,16,0,61.2,85,12,979.2
+Ajanta Pharma Ltd,Atorfit CV 10 Capsule,Atorvastatin (10mg) + Clopidogrel (75mg),strip of 15 capsules,MG2807Z,03/28,17,0,213.84,297,12,3635.28
+Systopic Laboratories Pvt Ltd,Acnesol Gel,Clindamycin (1% w/w),tube of 20 gm Gel,MG2808A,06/28,18,0,62.64,87,12,1127.52
+Intas Pharmaceuticals Ltd,Amtas 5 Tablet,Amlodipine (5mg),strip of 30 tablets,MG2809B,10/28,19,0,69.91,97.1,12,1328.29
+Morepen Laboratories Ltd,Alrgee 120mg Tablet,Fexofenadine (120mg),strip of 10 tablets,MG2810C,06/27,3,0,23.94,33.25,12,71.82
+Sanofi India  Ltd,Avil 50mg Tablet,Pheniramine (50mg),strip of 15 tablets,MG2811D,09/27,21,2,8.72,12.11,12,183.12
+Torrent Pharmaceuticals Ltd,Arip MT 5 Tablet,Aripiprazole (5mg),strip of 15 tablets,MG2812E,12/27,22,2,95.76,133,12,2106.72
+Akumentis Healthcare Ltd,Alivher Tablet,Sildenafil (25mg),strip of 10 tablets,MG2813F,03/28,23,2,154.8,215,12,3560.4
+Ajanta Pharma Ltd,Apdrops LP  Eye Drop BAK Free,Loteprednol etabonate (0.5% w/v) + Moxifloxacin (0.5% w/v),bottle of 5 ml Eye Drop,MG2814G,06/28,24,2,150.48,209,12,3611.52
+Leeford Healthcare Ltd,Amrox-LS Syrup,Ambroxol (30mg) + Levosalbutamol (1mg),bottle of 60 ml Expectorant,MG2815H,10/28,25,2,54,75,12,1350
+Alteus Biogenics Pvt Ltd,Altonil 3mg Tablet,Melatonin (3mg),strip of 15 tablets,MG2816I,06/27,26,2,59.07,82.04,12,1535.82
+Micro Labs Ltd,Allercet Cold Tablet,Levocetirizine (5mg) + Phenylephrine (10mg),strip of 10 tablets,MG2817J,09/27,27,2,55.44,77,12,1496.88
+Cipla Ltd,Atorlip 10 Tablet,Atorvastatin (10mg),strip of 15 tablets,MG2818K,12/27,28,2,73.66,102.31,12,2062.48
+Sun Pharmaceutical Industries Ltd,Admenta 10 Tablet,Memantine (10mg),strip of 10 tablets,MG2819L,03/28,29,2,149.76,208,12,4343.04
+Synchem Lab,Amox 500mg Capsule,Amoxycillin (500mg),strip of 10 capsules,MG2820M,06/28,3,0,43.55,60.48,12,130.65
+Cipla Ltd,Azee 250 Tablet,Azithromycin (250mg),strip of 6 tablets,MG2821N,10/28,31,2,56.7,78.75,12,1757.7
+Cipla Ltd,Asthalin Respirator Solution,Salbutamol (5mg),bottle of 15 ml Solution for inhalation,MG2822O,06/27,32,2,9.43,13.1,12,301.76
+Cipla Ltd,Add Tears Lubricant Eye Drop,Carboxymethylcellulose (0.5% w/v),bottle of 10 ml Eye Drop,MG2823P,09/27,33,2,97.38,135.25,12,3213.54
+Alkem Laboratories Ltd,Almox 250 Capsule,Amoxycillin (250mg),strip of 10 capsules,MG2824Q,12/27,34,2,17.8,24.72,12,605.2
+Sun Pharmaceutical Industries Ltd,Aztor Asp 75 Capsule,Atorvastatin (10mg) + Aspirin (75mg),strip of 10 capsules,MG2825R,03/28,0,0,27.72,38.5,12,0
+Cipla Ltd,Alkacip Syrup,Disodium Hydrogen Citrate (1.53gm/5ml),bottle of 100 ml Syrup,MG2826S,06/28,36,2,55.44,77,12,1995.84
+Micro Labs Ltd,Arbitel-Trio 50 Tablet ER,Cilnidipine (10mg) + Metoprolol Succinate (50mg),strip of 10 tablet er,MG2827T,10/28,37,2,105.12,146,12,3889.44
+Cipla Ltd,Acivir 200 DT Tablet,Acyclovir (200mg),strip of 10 tablet dt,MG2828U,06/27,38,2,60.64,84.22,12,2304.32
+Glaxo SmithKline Pharmaceuticals Ltd,Augmentin ES Oral Suspension,Amoxycillin  (600mg/5ml) + Clavulanic Acid (42.9mg/5ml),bottle of 50 ml Oral Suspension,MG2829V,09/27,39,2,146.36,203.28,12,5708.04
+Oaknet Healthcare Pvt Ltd,Amrolstar Cream,Amorolfine (0.25% w/w),tube of 30 gm Cream,MG2830W,12/27,3,0,169.71,235.71,12,509.13
+Zydus Cadila,Adalene Nanogel Gel,Adapalene (0.1% w/w) + Clindamycin (1% w/w),tube of 15 gm Gel,MG2831X,03/28,41,2,234,325,12,9594
+Natco Pharma Ltd,Apigat 2.5 Tablet,Apixaban (2.5mg),bottle of 30 tablets,MG2832Y,06/28,42,2,518.4,720,12,21772.8
+Aristo Pharmaceuticals Pvt Ltd,Aeromont-B Tablet,Bilastine (20mg) + Montelukast (10mg),strip of 10 tablets,MG2833Z,10/28,43,2,64.8,90,12,2786.4
+Cipla Ltd,Amlopres 5 Tablet,Amlodipine (5mg),strip of 30 tablets,MG2834A,06/27,44,2,69.91,97.1,12,3076.04
+Mankind Pharma Ltd,Abevia-N Tablet,Acebrophylline (100mg) + Acetylcysteine (600mg),strip of 10 tablets,MG2835B,09/27,45,2,120.6,167.5,12,5427
+Sun Pharmaceutical Industries Ltd,Acamprol Tablet,Acamprosate (333mg),strip of 6 tablets,MG2836C,12/27,46,2,75.96,105.5,12,3494.16
+Zuventus Healthcare Ltd,Ancool  Oral Suspension Sugar Free,Aluminium Hydroxide (300mg/5ml) + Milk Of Magnesia (150mg/5ml),bottle of 170 ml Oral Suspension,MG2837D,03/28,47,2,100.37,139.4,12,4717.39
+Macleods Pharmaceuticals Pvt Ltd,Atormac CV10 Capsule,Atorvastatin (10mg) + Clopidogrel (75mg),strip of 10 capsules,MG2838E,06/28,48,2,146.16,203,12,7015.68
+Ajanta Pharma Ltd,Apdrops PD Eye Drop,Moxifloxacin (0.5% w/v) + Prednisolone (1% w/v),bottle of 10 ml Eye Drop,MG2839F,10/28,49,2,31.48,43.72,12,1542.52
+Health N U Therapeutics Pvt Ltd,Amnurite  10 Tablet SR,Amitriptyline (10mg) + Methylcobalamin (1500mcg),strip of 10 tablet sr,MG2840G,06/27,3,0,101.45,140.9,12,304.35
+Curatio Healthcare India Pvt Ltd,Atonide Gel,Desonide (0.05% w/w),tube of 20 gm Gel,MG2841H,09/27,11,0,90,125,12,990
+Micro Labs Ltd,Amlong-A Tablet,Amlodipine (5mg) + Atenolol (50mg),strip of 15 tablets,MG2842I,12/27,12,0,104.4,145,12,1252.8
+Cipla Ltd,Acivir 500 Infusion,Acyclovir (500mg),vial of 1 Infusion,MG2843J,03/28,13,0,370.65,514.79,12,4818.45
+Systopic Laboratories Pvt Ltd,AF-K Lotion,Ketoconazole (2% w/v) + Zinc pyrithione (1% w/v),bottle of 100 ml Lotion,MG2844K,06/28,14,0,135.36,188,12,1895.04
+Abbott,Amoxyclav 375 Tablet,Amoxycillin  (250mg) + Clavulanic Acid (125mg),strip of 10 tablets,MG2845L,10/28,15,0,256.98,356.92,12,3854.7
+Intas Pharmaceuticals Ltd,Abd 400mg Tablet,Albendazole (400mg),strip of 1 Tablet,MG2846M,06/27,16,0,6.9,9.58,12,110.4
+Micro Labs Ltd,Amlong 2.5 Tablet,Amlodipine (2.5mg),strip of 15 tablets,MG2847N,09/27,17,0,22.26,30.91,12,378.42
+Reliance Life Sciences,Alburel 20gm Solution for Infusion,Albumin (20%),bottle of 100 ml Injection,MG2848O,12/27,18,0,5274.17,7325.23,12,94935.06
+Ind Swift Laboratories Ltd,Azithro 250mg Tablet,Azithromycin (250mg),strip of 6 tablets,MG2849P,03/28,19,0,41.1,57.08,12,780.9

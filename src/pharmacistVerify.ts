@@ -64,6 +64,60 @@ export function buildWhatsAppVerifyUrl(businessNumber: string, code: string): st
   return `https://wa.me/${normalized}?text=${encodeURIComponent(code.trim().toUpperCase())}`;
 }
 
+export function normalizeTelegramBotUsername(raw: string): string {
+  return String(raw ?? '').trim().replace(/^@+/, '').replace(/[^a-zA-Z0-9_]/g, '');
+}
+
+export function buildTelegramVerifyUrl(botUsername: string, code: string): string {
+  const cleanBot = normalizeTelegramBotUsername(botUsername);
+  if (!cleanBot) return '';
+  return `https://t.me/${cleanBot}?start=${encodeURIComponent(code.trim().toUpperCase())}`;
+}
+
+export function buildTelegramShareUrl(pharmacyName: string, verifyUrl: string): string {
+  const shop = pharmacyName.trim() || 'our pharmacy';
+  const msg = `Please confirm you are the appointed pharmacist for ${shop} on the UPFSDA portal by opening this Telegram bot link, tapping Start, and sharing your phone number.`;
+  return `https://t.me/share/url?url=${encodeURIComponent(verifyUrl)}&text=${encodeURIComponent(msg)}`;
+}
+
+export interface TelegramContactLike {
+  phone_number?: string;
+  user_id?: number;
+}
+
+export type TelegramContactValidation =
+  | { ok: true; phone: string }
+  | { ok: false; reason: 'missing_contact' | 'spoofed_contact' | 'invalid_phone'; message: string };
+
+/**
+ * Validates a Telegram contact card against the message sender's user ID.
+ * Rejects forwarded contacts (where contact.user_id is missing or !== msg.from.id).
+ */
+export function verifyTelegramContactPayload(
+  contact: TelegramContactLike | null | undefined,
+  senderUserId: number | undefined,
+): TelegramContactValidation {
+  if (!contact || !contact.phone_number) {
+    return { ok: false, reason: 'missing_contact', message: 'No phone number was shared.' };
+  }
+  if (typeof senderUserId !== 'number' || typeof contact.user_id !== 'number' || contact.user_id !== senderUserId) {
+    return {
+      ok: false,
+      reason: 'spoofed_contact',
+      message: 'Please tap the "Share my phone number" button to share your own Telegram number.',
+    };
+  }
+  const phone = normalizeIndianMobile(contact.phone_number);
+  if (!phone) {
+    return {
+      ok: false,
+      reason: 'invalid_phone',
+      message: 'Only valid 10-digit Indian mobile numbers (+91) can be verified.',
+    };
+  }
+  return { ok: true, phone };
+}
+
 export function buildWhatsAppShareUrl(
   pharmacistMobile: string,
   pharmacyName: string,
@@ -118,6 +172,8 @@ export interface StartVerificationResponse {
   code: string;
   waVerifyUrl: string;
   waShareUrl: string;
+  tgVerifyUrl?: string;
+  tgShareUrl?: string;
   expiresAt: number;
 }
 

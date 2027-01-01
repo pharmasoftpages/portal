@@ -1,12 +1,9 @@
-name: Build, Sync Registry & Deploy
+name: Build & Deploy App UI
 
 on:
   push:
     branches: ['main']
   workflow_dispatch:
-  schedule:
-    # Low-frequency safety net in case a prior dispatch failed
-    - cron: '17 3 * * *'
 
 permissions:
   contents: read
@@ -14,8 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: registry-sync
-  # Let the running deploy finish and keep at most 1 follow-up run queued
+  group: app-deploy
   cancel-in-progress: false
 
 jobs:
@@ -35,18 +31,18 @@ jobs:
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
           VITE_REGISTRY_SHEET_ID: ${{ vars.VITE_REGISTRY_SHEET_ID }}
+          VITE_TEMP_REGISTRY_SHEET_ID: ${{ vars.VITE_TEMP_REGISTRY_SHEET_ID }}
           VITE_REGISTRY_WEBAPP_URL: ${{ vars.VITE_REGISTRY_WEBAPP_URL }}
+          VITE_REGISTRY_CDN_URL: ${{ vars.VITE_REGISTRY_CDN_URL }}
           VITE_WA_WEBHOOK_URL: ${{ vars.VITE_WA_WEBHOOK_URL }}
+          VITE_TG_BOT_USERNAME: ${{ vars.VITE_TG_BOT_USERNAME }}
           VITE_CONTACT_WHATSAPP: ${{ vars.VITE_CONTACT_WHATSAPP || '916307184510' }}
           VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL || 'pharmasoftpages@gmail.com' }}
           VITE_STATIC_REGISTRY: '1'
-      - name: Export sharded registry JSON
-        run: npm run export:registry
-        env:
-          VITE_WA_WEBHOOK_URL: ${{ vars.VITE_WA_WEBHOOK_URL }}
-          EXPORT_TOKEN: ${{ secrets.EXPORT_TOKEN }}
-          VITE_REGISTRY_SHEET_ID: ${{ vars.VITE_REGISTRY_SHEET_ID }}
-          REGISTRY_OUT_DIR: dist/r
+      - name: Bundle committed registry shards into dist
+        run: |
+          if [ -d registry-data/r ]; then cp -r registry-data/r dist/r; fi
+          if [ -d registry-data/h ]; then cp -r registry-data/h dist/h; fi
       - name: Deploy to Cloudflare Pages (pharmasoft.pages.dev)
         if: env.HAS_CF_TOKEN == 'true'
         env:

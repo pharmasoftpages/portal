@@ -3,15 +3,39 @@ import { stripGvizJsonp } from './utils.ts';
 
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
 export const REGISTRY_SHEET_ID = (env.VITE_REGISTRY_SHEET_ID ?? '').trim();
+export const TEMP_REGISTRY_SHEET_ID = (env.VITE_TEMP_REGISTRY_SHEET_ID ?? '').trim();
 export const REGISTRY_WEBAPP_URL = (env.VITE_REGISTRY_WEBAPP_URL ?? '').trim();
 export const REGISTRY_API_URL = (env.VITE_WA_WEBHOOK_URL ?? '').trim().replace(/\/+$/, '');
+export const REGISTRY_CDN_URL = (env.VITE_REGISTRY_CDN_URL ?? '').trim().replace(/\/+$/, '');
 export const STATIC_REGISTRY_ENABLED = (env.VITE_STATIC_REGISTRY ?? '').trim() === '1';
 export const CONTACT_WHATSAPP = (env.VITE_CONTACT_WHATSAPP ?? '').trim() || '916307184510';
 export const CONTACT_EMAIL = (env.VITE_CONTACT_EMAIL ?? '').trim() || 'pharmasoftpages@gmail.com';
 export const REGISTRY_TAB = 'Registry';
+export const TEMP_REGISTRY_TAB = 'TempIndex';
 
 export type PharmacyStatus = 'active' | 'overdue' | 'suspended' | 'reset' | 'delisted';
 export type VerificationState = 'unverified' | 'verified';
+export type DedupKind = 'o' | 'l' | 'p' | 'm';
+
+export interface HmacShardEntry {
+  u: string;
+  k: DedupKind;
+}
+
+export type HmacShardMap = Record<string, HmacShardEntry>;
+
+export interface PendingChangeRow {
+  id: number;
+  action: 'add' | 'delist';
+  username: string;
+  sheetId: string;
+  status: PharmacyStatus;
+  ownerHmac: string;
+  licenseHmac: string;
+  pharmacistHmac: string;
+  phoneHmac: string;
+  createdAt: string;
+}
 
 export interface RegistryEntry {
   username: string;
@@ -164,6 +188,27 @@ export function getRegistryShardKey(username: string): string {
   return clean.slice(0, 2).padEnd(2, '_');
 }
 
+export function getHmacShardKey(hmacHex: string): string {
+  const clean = String(hmacHex ?? '').toLowerCase().trim().replace(/[^a-f0-9]/g, '');
+  if (!clean) return '00';
+  return clean.slice(0, 2).padEnd(2, '0');
+}
+
+export function parseTempRegistryEntriesFromGviz(payload: Record<string, unknown>): RegistryEntry[] {
+  const table = payload.table as { rows?: { c?: ({ v?: string | number | null } | null)[] }[] } | undefined;
+  const seen = new Map<string, RegistryEntry>();
+  for (const row of table?.rows ?? []) {
+    const u = normalizeUsername(String(row.c?.[0]?.v ?? ''));
+    const id = String(row.c?.[1]?.v ?? '').trim();
+    const status = normalizeStatus(String(row.c?.[2]?.v ?? 'active'));
+    if (!isValidUsername(u)) continue;
+    if (u === 'username' && id.toLowerCase() === 'sheetid') continue;
+    if (!id && status !== 'delisted') continue;
+    seen.set(u, { username: u, sheetId: id, status });
+  }
+  return Array.from(seen.values());
+}
+
 export function resolveEntryFromShard(
   shard: RegistryShardMap | null | undefined,
   username: string,
@@ -216,6 +261,8 @@ export async function lookupRegistryByUsername(
   options?: {
     staticRegistry?: boolean;
     basePath?: string;
+    registryCdnUrl?: string;
+    tempRegistrySheetId?: string;
     fetchFn?: typeof fetch;
   },
 ): Promise<RegistryEntry | null> {
@@ -225,26 +272,46 @@ export async function lookupRegistryByUsername(
   const useStatic = options?.staticRegistry ?? STATIC_REGISTRY_ENABLED;
   const basePath = options?.basePath ?? getAppBasePath();
   const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`;
+  const cdnUrl = (options?.registryCdnUrl ?? REGISTRY_CDN_URL).trim().replace(/\/+$/, '');
+  const shardBase = cdnUrl ? `${cdnUrl}/` : normalizedBase;
+  const tempSheetId = (options?.tempRegistrySheetId ?? TEMP_REGISTRY_SHEET_ID).trim();
   const doFetch = options?.fetchFn ?? fetch;
 
-  // Fast path: read sharded static JSON from CDN (zero Google Sheets hits)
+  // Step 1: Read sharded static JSON from Cloudflare Pages (unlimited reads, 0 Worker/D1 hits).
   try {
     const shardKey = getRegistryShardKey(clean);
-    const shardRes = await doFetch(`${normalizedBase}r/${encodeURIComponent(shardKey)}.json`);
+    const shardRes = await doFetch(`${shardBase}r/${encodeURIComponent(shardKey)}.json`);
     const contentType = (shardRes.headers.get('content-type') ?? '').toLowerCase();
     if (shardRes.ok && contentType.includes('application/json')) {
       const shardData = (await shardRes.json()) as RegistryShardMap;
-      return resolveEntryFromShard(shardData, clean);
-    }
-    // If static registry mode is active, do NOT fall back to the master Sheet
-    // (e.g., when a prefix has 0 pharmacies and Cloudflare returns SPA index.html).
-    if (useStatic) {
-      return null;
+      const staticHit = resolveEntryFromShard(shardData, clean);
+      if (staticHit) return staticHit;
     }
   } catch {
-    if (useStatic) {
+    // Continue to TempIndex check if configured; never call the Worker on public misses.
+  }
+
+  // Step 2: Only on static miss, check the temporary GAS TempIndex sheet (<1h old signups).
+  // Bots hitting unknown slugs never touch the Worker's 100k/day quota.
+  if (tempSheetId) {
+    try {
+      const tempUrl =
+        `https://docs.google.com/spreadsheets/d/${encodeURIComponent(tempSheetId)}/gviz/tq` +
+        `?tqx=out:json&sheet=${encodeURIComponent(TEMP_REGISTRY_TAB)}`;
+      const tempRes = await doFetch(tempUrl);
+      if (tempRes.ok) {
+        const tempText = await tempRes.text();
+        const tempEntries = parseTempRegistryEntriesFromGviz(stripGvizJsonp(tempText));
+        const match = tempEntries.find((e) => e.username === clean) ?? null;
+        if (match) return match.status === 'delisted' ? null : match;
+      }
+    } catch {
       return null;
     }
+  }
+
+  if (useStatic) {
+    return null;
   }
 
   if (!registrySheetId) return null;
@@ -522,17 +589,19 @@ export function buildPublicPharmacyUrl(options: { username?: string; origin?: st
 export async function checkStaticRegistryLive(
   username: string,
   expectedSheetId: string,
-  options?: { basePath?: string; fetchFn?: typeof fetch },
+  options?: { basePath?: string; registryCdnUrl?: string; fetchFn?: typeof fetch },
 ): Promise<boolean> {
   const clean = normalizeUsername(username);
   const cleanId = expectedSheetId.trim();
   if (!clean || !cleanId) return false;
   const basePath = options?.basePath ?? getAppBasePath();
   const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`;
+  const cdnUrl = (options?.registryCdnUrl ?? REGISTRY_CDN_URL).trim().replace(/\/+$/, '');
+  const shardBase = cdnUrl ? `${cdnUrl}/` : normalizedBase;
   const doFetch = options?.fetchFn ?? fetch;
   try {
     const shardKey = getRegistryShardKey(clean);
-    const res = await doFetch(`${normalizedBase}r/${encodeURIComponent(shardKey)}.json?t=${Date.now()}`, {
+    const res = await doFetch(`${shardBase}r/${encodeURIComponent(shardKey)}.json?t=${Date.now()}`, {
       cache: 'no-store',
     });
     const contentType = (res.headers.get('content-type') ?? '').toLowerCase();

@@ -1,12 +1,15 @@
 import { createEffect, createSignal, onCleanup, Show } from 'solid-js';
 import QRCode from 'qrcode';
 import {
+  buildTelegramShareUrl,
+  buildTelegramVerifyUrl,
   buildWhatsAppShareUrl,
   buildWhatsAppVerifyUrl,
   checkRemoteVerificationStatus,
   DEFAULT_VERIFY_TTL_MS,
   generateVerifyCode,
   normalizeIndianMobile,
+  normalizeTelegramBotUsername,
   startRemoteVerification,
   type VerificationRecord,
   type VerifyStatus,
@@ -18,6 +21,9 @@ import { getAppCopy, type Lang } from './i18n';
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
 const WA_WEBHOOK_URL = (env.VITE_WA_WEBHOOK_URL ?? '').trim();
 const WA_BUSINESS_NUMBER = (env.VITE_WA_BUSINESS_NUMBER ?? '').trim() || CONTACT_WHATSAPP;
+const TG_BOT_USERNAME = normalizeTelegramBotUsername(env.VITE_TG_BOT_USERNAME ?? '');
+
+type VerifyChannel = 'whatsapp' | 'telegram';
 
 export interface PharmacistVerifyState {
   code: string;
@@ -43,10 +49,16 @@ export function PharmacistVerifyCard(props: Props) {
   const [record, setRecord] = createSignal<VerificationRecord | null>(null);
   const [waVerifyUrl, setWaVerifyUrl] = createSignal('');
   const [waShareUrl, setWaShareUrl] = createSignal('');
+  const [tgVerifyUrl, setTgVerifyUrl] = createSignal('');
+  const [tgShareUrl, setTgShareUrl] = createSignal('');
+  const [channel, setChannel] = createSignal<VerifyChannel>('whatsapp');
   const [qrDataUrl, setQrDataUrl] = createSignal('');
   const [status, setStatus] = createSignal<VerifyStatus>('pending');
   const [copied, setCopied] = createSignal(false);
   const [cooldown, setCooldown] = createSignal(0);
+
+  const activeVerifyUrl = () => (channel() === 'telegram' && tgVerifyUrl() ? tgVerifyUrl() : waVerifyUrl());
+  const activeShareUrl = () => (channel() === 'telegram' && tgShareUrl() ? tgShareUrl() : waShareUrl());
 
   let cooldownTimer: number | undefined;
 
@@ -87,7 +99,7 @@ export function PharmacistVerifyCard(props: Props) {
   });
 
   createEffect(() => {
-    const url = waVerifyUrl();
+    const url = activeVerifyUrl();
     if (!url) {
       setQrDataUrl('');
       return;
@@ -121,6 +133,12 @@ export function PharmacistVerifyCard(props: Props) {
         });
         setWaVerifyUrl(res.waVerifyUrl);
         setWaShareUrl(res.waShareUrl);
+        const fallbackTg = TG_BOT_USERNAME ? buildTelegramVerifyUrl(TG_BOT_USERNAME, res.code) : '';
+        const nextTgUrl = res.tgVerifyUrl || fallbackTg;
+        const nextTgShare = res.tgShareUrl || (nextTgUrl ? buildTelegramShareUrl(props.pharmacyName, nextTgUrl) : '');
+        setTgVerifyUrl(nextTgUrl);
+        setTgShareUrl(nextTgShare);
+        if (!nextTgUrl) setChannel('whatsapp');
         setStatus('pending');
         startCooldown(60);
         props.onStateChange?.({ code: res.code, phone: normalized, status: 'pending' });
@@ -128,6 +146,8 @@ export function PharmacistVerifyCard(props: Props) {
         const code = generateVerifyCode();
         const verifyUrl = buildWhatsAppVerifyUrl(WA_BUSINESS_NUMBER, code);
         const shareUrl = buildWhatsAppShareUrl(normalized, props.pharmacyName, verifyUrl);
+        const nextTgUrl = TG_BOT_USERNAME ? buildTelegramVerifyUrl(TG_BOT_USERNAME, code) : '';
+        const nextTgShare = nextTgUrl ? buildTelegramShareUrl(props.pharmacyName, nextTgUrl) : '';
         const now = Date.now();
         setRecord({
           code,
@@ -139,6 +159,9 @@ export function PharmacistVerifyCard(props: Props) {
         });
         setWaVerifyUrl(verifyUrl);
         setWaShareUrl(shareUrl);
+        setTgVerifyUrl(nextTgUrl);
+        setTgShareUrl(nextTgShare);
+        if (!nextTgUrl) setChannel('whatsapp');
         setStatus('pending');
         startCooldown(60);
         props.onStateChange?.({ code, phone: normalized, status: 'pending' });
@@ -173,9 +196,10 @@ export function PharmacistVerifyCard(props: Props) {
   };
 
   const handleCopy = async () => {
-    if (!waVerifyUrl()) return;
+    const url = activeVerifyUrl();
+    if (!url) return;
     try {
-      await navigator.clipboard.writeText(waVerifyUrl());
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -225,6 +249,25 @@ export function PharmacistVerifyCard(props: Props) {
       <Show when={record()}>
         {(rec) => (
           <div style={{ 'margin-top': '16px', display: 'grid', gap: '12px' }}>
+            <Show when={tgVerifyUrl()}>
+              <div class="row-inline" style={{ 'flex-wrap': 'wrap', gap: '8px' }}>
+                <button
+                  type="button"
+                  class={`btn ${channel() === 'whatsapp' ? 'primary' : ''}`}
+                  onClick={() => setChannel('whatsapp')}
+                >
+                  {t().channelWhatsApp}
+                </button>
+                <button
+                  type="button"
+                  class={`btn ${channel() === 'telegram' ? 'primary' : ''}`}
+                  onClick={() => setChannel('telegram')}
+                >
+                  {t().channelTelegram}
+                </button>
+              </div>
+            </Show>
+
             <div
               class={`banner ${
                 status() === 'verified' ? 'ok' : status() === 'expired' ? 'error' : 'warn'
@@ -236,7 +279,9 @@ export function PharmacistVerifyCard(props: Props) {
                   ? t().statusVerified
                   : status() === 'expired'
                     ? t().statusExpired
-                    : t().statusPending}
+                    : channel() === 'telegram' && tgVerifyUrl()
+                      ? t().statusPendingTg
+                      : t().statusPending}
               </strong>{' '}
               — {t().codeLabel} <code>{rec().code}</code>
             </div>
@@ -245,24 +290,37 @@ export function PharmacistVerifyCard(props: Props) {
               <Show when={qrDataUrl()}>
                 <img
                   src={qrDataUrl()}
-                  alt={t().qrAlt}
+                  alt={channel() === 'telegram' && tgVerifyUrl() ? t().tgQrAlt : t().qrAlt}
                   style={{ width: '160px', height: '160px', 'border-radius': '8px', background: '#fff', padding: '6px' }}
                 />
               </Show>
               <div style={{ flex: '1 1 240px', display: 'grid', gap: '8px', 'min-width': '0' }}>
-                <p class="muted" style={{ margin: '0' }}>
-                  {t().instructionsBefore(rec().phone)}{' '}
-                  <strong>{t().sendBold}</strong> {t().instructionsMid} <code>{rec().code}</code>.{' '}
-                  {t().instructionsAfter} <strong>{t().checkStatusBold}</strong>{' '}
-                  <strong>{t().savePublishBold}</strong>
-                  {t().instructionsEnd}
-                </p>
+                <Show
+                  when={channel() === 'telegram' && tgVerifyUrl()}
+                  fallback={
+                    <p class="muted" style={{ margin: '0' }}>
+                      {t().instructionsBefore(rec().phone)}{' '}
+                      <strong>{t().sendBold}</strong> {t().instructionsMid} <code>{rec().code}</code>.{' '}
+                      {t().instructionsAfter} <strong>{t().checkStatusBold}</strong>{' '}
+                      <strong>{t().savePublishBold}</strong>
+                      {t().instructionsEnd}
+                    </p>
+                  }
+                >
+                  <p class="muted" style={{ margin: '0' }}>
+                    {t().tgInstructionsBefore(rec().phone)}{' '}
+                    <strong>{t().tgInstructionsMid}</strong> <code>{rec().code}</code>.{' '}
+                    {t().instructionsAfter} <strong>{t().checkStatusBold}</strong>{' '}
+                    <strong>{t().savePublishBold}</strong>
+                    {t().instructionsEnd}
+                  </p>
+                </Show>
                 <div class="row-inline" style={{ 'flex-wrap': 'wrap', gap: '8px' }}>
-                  <a class="btn primary" href={waShareUrl()} target="_blank" rel="noopener noreferrer">
-                    {t().shareWa}
+                  <a class="btn primary" href={activeShareUrl()} target="_blank" rel="noopener noreferrer">
+                    {channel() === 'telegram' && tgVerifyUrl() ? t().shareTg : t().shareWa}
                   </a>
-                  <a class="btn" href={waVerifyUrl()} target="_blank" rel="noopener noreferrer">
-                    {t().openWa}
+                  <a class="btn" href={activeVerifyUrl()} target="_blank" rel="noopener noreferrer">
+                    {channel() === 'telegram' && tgVerifyUrl() ? t().openTg : t().openWa}
                   </a>
                   <button type="button" class="btn" onClick={() => void handleCopy()}>
                     {copied() ? t().copied : t().copyLink}

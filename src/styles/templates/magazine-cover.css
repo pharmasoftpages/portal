@@ -26,8 +26,8 @@
 .mc-btn-alt { background: transparent; color: inherit; border: 1.5px solid #7e22ce; }
 :root[data-theme='dark'] .mc-btn-alt { border-color: #c084fc; }
 
-.mc-sticky-bar { position: sticky; top: 0; z-index: 25; background: var(--bg, #f6f7f4); padding: 10px 0 12px; display: grid; gap: 10px; border-bottom: 1.5px solid #6b21a8; }
-:root[data-theme='dark'] .mc-sticky-bar { background: var(--bg, #0b1211); border-bottom-color: #a855f7; }
+.mc-sticky-bar { position: sticky; top: 0; z-index: 25; background: var(--surface, #ffffff); padding: 10px 12px; display: grid; gap: 10px; border: 1.5px solid #c084fc; border-radius: 4px; box-shadow: 0 4px 12px rgba(46, 16, 101, 0.07); }
+:root[data-theme='dark'] .mc-sticky-bar { background: var(--surface, #161321); border-color: #7e22ce; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); }
 .mc-stock-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
 .mc-stock-head h2 { margin: 0; font-family: Georgia, serif; font-size: var(--fs-h3, 1.35rem); line-height: 1.15; }
 .mc-stock-head span { font-size: var(--fs-xs); font-weight: 700; color: #7e22ce; font-variant-numeric: tabular-nums; }

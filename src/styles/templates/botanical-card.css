@@ -187,13 +187,16 @@
   display: grid;
   gap: 10px;
   margin: 0;
-  padding: 10px 0;
+  padding: 10px;
   background: #f7fee7;
-  border-bottom: 1px solid #bef264;
+  border: 1px solid #bef264;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(26, 46, 5, 0.07);
 }
 :root[data-theme='dark'] .bc-sticky-bar {
-  background: #141c0b;
-  border-bottom-color: #365314;
+  background: #1a240e;
+  border-color: #365314;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 }
 
 .bc-sticky-top {
@@ -407,7 +410,7 @@
 
 @media (max-width: 420px) {
   .bc-shell { padding: 10px 10px 24px; }
-  .bc-sticky-bar { margin: 0; padding: 10px 0; }
+  .bc-sticky-bar { margin: 0; padding: 10px; }
   .bc-dl-row { grid-template-columns: 1fr; gap: 2px; }
   .bc-sticky-title { align-items: flex-start; }
   .bc-sticky-title strong { text-align: left; }

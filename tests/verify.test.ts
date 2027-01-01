@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import {
+  buildTelegramShareUrl,
+  buildTelegramVerifyUrl,
   buildWhatsAppShareUrl,
   buildWhatsAppVerifyUrl,
   extractVerifyCode,
   generateVerifyCode,
   normalizeIndianMobile,
+  normalizeTelegramBotUsername,
   verifyInboundWhatsAppMatch,
+  verifyTelegramContactPayload,
   type VerificationRecord,
 } from '../src/pharmacistVerify.ts';
 import {
@@ -19,8 +23,14 @@ import {
   type WebhookEnv,
 } from '../worker/whatsapp-webhook.ts';
 
-function createMockD1(): { db: D1DatabaseLike; rows: Map<string, { verified_at: number; expires_at: number; message_id: string | null }>; writeCount: () => number } {
+function createMockD1(): {
+  db: D1DatabaseLike;
+  rows: Map<string, { verified_at: number; expires_at: number; message_id: string | null }>;
+  tgPending: Map<string, { code: string; expires_at: number }>;
+  writeCount: () => number;
+} {
   const rows = new Map<string, { verified_at: number; expires_at: number; message_id: string | null }>();
+  const tgPending = new Map<string, { code: string; expires_at: number }>();
   let writes = 0;
 
   const db: D1DatabaseLike = {
@@ -36,7 +46,14 @@ function createMockD1(): { db: D1DatabaseLike; rows: Map<string, { verified_at: 
             const row = rows.get(String(args[0]));
             return row ? ({ verified_at: row.verified_at } as T) : null;
           }
+          if (query.startsWith('SELECT code, expires_at FROM telegram_pending')) {
+            const row = tgPending.get(String(args[0]));
+            return row ? ({ code: row.code, expires_at: row.expires_at } as T) : null;
+          }
           return null;
+        },
+        async all<T = Record<string, unknown>>() {
+          return { results: [] as T[] };
         },
         async run() {
           if (query.startsWith('INSERT OR IGNORE INTO verified_codes')) {
@@ -45,6 +62,15 @@ function createMockD1(): { db: D1DatabaseLike; rows: Map<string, { verified_at: 
               rows.set(code, { verified_at, expires_at, message_id });
               writes += 1;
             }
+            return { success: true };
+          }
+          if (query.startsWith('INSERT OR REPLACE INTO telegram_pending')) {
+            const [chat_id, code, expires_at] = args as [string, string, number];
+            tgPending.set(chat_id, { code, expires_at });
+            return { success: true };
+          }
+          if (query.startsWith('DELETE FROM telegram_pending')) {
+            tgPending.delete(String(args[0]));
             return { success: true };
           }
           if (query.startsWith('DELETE FROM verified_codes')) {
@@ -60,7 +86,7 @@ function createMockD1(): { db: D1DatabaseLike; rows: Map<string, { verified_at: 
       return stmt;
     },
   };
-  return { db, rows, writeCount: () => writes };
+  return { db, rows, tgPending, writeCount: () => writes };
 }
 
 function signBody(body: string, secret: string): string {
@@ -324,3 +350,170 @@ assert.equal(statusVerified.verifiedAt, baseTime + 3000);
 assert.equal('phone' in statusVerified, false);
 
 console.log('All stateless HMAC + D1 reverse-WhatsApp verification tests passed.');
+
+// 7. Telegram unit helpers + anti-spoofing validation
+assert.equal(normalizeTelegramBotUsername('@MyPharmBot'), 'MyPharmBot');
+assert.equal(
+  buildTelegramVerifyUrl('@MyPharmBot', stateless.code),
+  `https://t.me/MyPharmBot?start=${encodeURIComponent(stateless.code)}`,
+);
+const tgShare = buildTelegramShareUrl('Shivam Medical', 'https://t.me/MyPharmBot?start=VERIFY-123');
+assert.ok(tgShare.startsWith('https://t.me/share/url?url='));
+assert.equal(verifyTelegramContactPayload(null, 123).ok, false);
+assert.equal(verifyTelegramContactPayload({ phone_number: '+919876543210' }, 123).ok, false); // missing user_id
+assert.equal(verifyTelegramContactPayload({ phone_number: '+919876543210', user_id: 999 }, 123).ok, false); // spoofed
+const tgContactOk = verifyTelegramContactPayload({ phone_number: '+919876543210', user_id: 123 }, 123);
+assert.equal(tgContactOk.ok, true);
+if (tgContactOk.ok) assert.equal(tgContactOk.phone, '919876543210');
+
+// 8. Full Telegram webhook flow inside same Worker
+const tgD1 = createMockD1();
+const tgReplies: Array<{ chatId: string | number; text: string; replyMarkup?: Record<string, unknown> }> = [];
+const mockSendTg = async (
+  _env: WebhookEnv,
+  chatId: string | number,
+  text: string,
+  replyMarkup?: Record<string, unknown>,
+) => {
+  tgReplies.push({ chatId, text, replyMarkup });
+  return true;
+};
+const tgEnv: WebhookEnv = {
+  ...env,
+  VERIFY_DB: tgD1.db,
+  TELEGRAM_BOT_USERNAME: '@PharmasoftVerifyBot',
+  TELEGRAM_WEBHOOK_SECRET: 'tg-secret-xyz',
+};
+
+// /api/verify/start returns both WhatsApp and Telegram URLs
+const tgStartRes = await handleWebhookRequest(
+  new Request('https://example.com/api/verify/start', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pharmacistPhone: '9876543210', pharmacyName: 'Shivam Medical' }),
+  }),
+  tgEnv,
+  baseTime,
+  mockSendReply,
+  { sendTelegramReply: mockSendTg },
+);
+const tgStartData = (await tgStartRes.json()) as {
+  ok: boolean;
+  code: string;
+  waVerifyUrl: string;
+  tgVerifyUrl?: string;
+  tgShareUrl?: string;
+};
+assert.equal(tgStartData.ok, true);
+assert.equal(tgStartData.tgVerifyUrl, `https://t.me/PharmasoftVerifyBot?start=${encodeURIComponent(tgStartData.code)}`);
+assert.ok(tgStartData.tgShareUrl?.startsWith('https://t.me/share/url?url='));
+
+// Wrong Telegram secret -> 401
+const badTgSecretRes = await handleWebhookRequest(
+  new Request('https://example.com/telegram/webhook', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': 'wrong' },
+    body: JSON.stringify({ message: { chat: { id: 55 }, from: { id: 55 }, text: `/start ${tgStartData.code}` } }),
+  }),
+  tgEnv,
+  baseTime + 1000,
+  mockSendReply,
+  { sendTelegramReply: mockSendTg },
+);
+assert.equal(badTgSecretRes.status, 401);
+
+// Valid /start <CODE> -> stores telegram_pending + sends request_contact keyboard
+const tgStartCmdRes = await handleWebhookRequest(
+  new Request('https://example.com/telegram/webhook', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': 'tg-secret-xyz' },
+    body: JSON.stringify({ message: { message_id: 1, chat: { id: 55 }, from: { id: 55 }, text: `/start ${tgStartData.code}` } }),
+  }),
+  tgEnv,
+  baseTime + 1000,
+  mockSendReply,
+  { sendTelegramReply: mockSendTg },
+);
+assert.equal(tgStartCmdRes.status, 200);
+assert.equal(tgD1.tgPending.get('55')?.code, tgStartData.code);
+assert.ok(tgReplies[0].replyMarkup && 'keyboard' in tgReplies[0].replyMarkup);
+
+// Spoofed forwarded contact -> rejected, 0 verified_codes writes
+await handleWebhookRequest(
+  new Request('https://example.com/telegram/webhook', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': 'tg-secret-xyz' },
+    body: JSON.stringify({
+      message: {
+        message_id: 2,
+        chat: { id: 55 },
+        from: { id: 55 },
+        contact: { phone_number: '+919876543210', user_id: 999 },
+      },
+    }),
+  }),
+  tgEnv,
+  baseTime + 1500,
+  mockSendReply,
+  { sendTelegramReply: mockSendTg },
+);
+assert.equal(tgD1.writeCount(), 0);
+assert.ok(tgReplies[1].text.includes('Share my phone number'));
+
+// Wrong phone number -> rejected, 0 verified_codes writes
+await handleWebhookRequest(
+  new Request('https://example.com/telegram/webhook', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': 'tg-secret-xyz' },
+    body: JSON.stringify({
+      message: {
+        message_id: 3,
+        chat: { id: 55 },
+        from: { id: 55 },
+        contact: { phone_number: '+919000011111', user_id: 55 },
+      },
+    }),
+  }),
+  tgEnv,
+  baseTime + 2000,
+  mockSendReply,
+  { sendTelegramReply: mockSendTg },
+);
+assert.equal(tgD1.writeCount(), 0);
+assert.ok(tgReplies[2].text.includes('registered pharmacist'));
+
+// Matching phone & matching user_id -> 1 verified_codes write, pending cleared, status verified!
+await handleWebhookRequest(
+  new Request('https://example.com/telegram/webhook', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': 'tg-secret-xyz' },
+    body: JSON.stringify({
+      message: {
+        message_id: 4,
+        chat: { id: 55 },
+        from: { id: 55 },
+        contact: { phone_number: '+919876543210', user_id: 55 },
+      },
+    }),
+  }),
+  tgEnv,
+  baseTime + 3000,
+  mockSendReply,
+  { sendTelegramReply: mockSendTg },
+);
+assert.equal(tgD1.writeCount(), 1);
+assert.equal(tgD1.tgPending.has('55'), false);
+assert.ok(tgReplies[3].text.includes('Verified'));
+
+const tgStatusRes = await handleWebhookRequest(
+  new Request(`https://example.com/api/verify/status?code=${encodeURIComponent(tgStartData.code)}`),
+  tgEnv,
+  baseTime + 4000,
+  mockSendReply,
+  { sendTelegramReply: mockSendTg },
+);
+const tgStatus = (await tgStatusRes.json()) as Record<string, unknown>;
+assert.equal(tgStatus.status, 'verified');
+assert.equal('phone' in tgStatus, false);
+
+console.log('All Telegram verification tests passed.');

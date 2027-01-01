@@ -287,17 +287,20 @@
   position: sticky;
   top: 0;
   z-index: 25;
-  background: #fff7ed;
-  border-bottom: 1px solid #fed7aa;
+  background: #ffffff;
+  border: 1px solid #fed7aa;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(45, 27, 14, 0.07);
   margin: 0;
-  padding: 10px 0;
+  padding: 10px;
   display: grid;
   gap: 10px;
 }
 
 :root[data-theme='dark'] .sc-stock-sticky {
-  background: #1c120a;
-  border-bottom-color: #7c2d12;
+  background: #26170c;
+  border-color: #9a3412;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
 }
 
 .sc-stock-bar {

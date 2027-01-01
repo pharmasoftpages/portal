@@ -359,11 +359,12 @@
   position: sticky;
   top: 0;
   z-index: 25;
-  background: var(--si-bar-bg);
-  border-bottom: 1px solid var(--si-border);
+  background: var(--si-surface);
+  border: 1px solid var(--si-border);
+  border-radius: 14px;
   box-shadow: 0 6px 18px rgba(30, 27, 75, 0.08);
   margin: 0;
-  padding: 10px 0;
+  padding: 10px;
   display: grid;
   gap: 10px;
 }
@@ -431,10 +432,14 @@
 /* ---- Stock List & A-Z Rail ---- */
 .si-index-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 34px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   align-items: start;
   min-width: 0;
+}
+
+.si-index-layout.has-az-rail {
+  grid-template-columns: minmax(0, 1fr) 34px;
 }
 
 .si-list {
