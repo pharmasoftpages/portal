@@ -881,9 +881,12 @@ export default function App() {
       }
       setShowDelist(false);
 
+      const parsedRoute = parseOwnerHash();
       const pathUser = extractUsernameFromPath(window.location.pathname);
-      const queryUser = new URLSearchParams(window.location.search).get('u');
-      const targetUser = pathUser || queryUser;
+      const rawQueryUser = parsedRoute ? null : new URLSearchParams(window.location.search).get('u');
+      const queryUser = rawQueryUser ? normalizeUsername(rawQueryUser) : '';
+      const validQueryUser = queryUser && !rawQueryUser?.includes('/') && isValidUsername(queryUser) ? queryUser : null;
+      const targetUser = pathUser || validQueryUser;
       if (targetUser && REGISTRY_SHEET_ID) {
         const pubRoute = parsePublicStorefrontHash();
         setPublicView(pubRoute.view);
@@ -892,7 +895,6 @@ export default function App() {
         return;
       }
       setMode('owner');
-      const parsedRoute = parseOwnerHash();
       if (parsedRoute && parsedRoute.route === 'template-preview') {
         setShowDashboard(true);
         setShowTemplatePreview(true);
@@ -935,21 +937,48 @@ export default function App() {
       window.removeEventListener('beforeunload', onBeforeUnload);
     });
 
-    const params = new URLSearchParams(window.location.search);
-    const queryUser = params.get('u');
+    let redirectedRoute: string | null = null;
     let redirectedUser: string | null = null;
     try {
+      redirectedRoute = sessionStorage.getItem('upfsda_redirect_route');
+      if (redirectedRoute) sessionStorage.removeItem('upfsda_redirect_route');
       redirectedUser = sessionStorage.getItem('upfsda_redirect_user');
       if (redirectedUser) sessionStorage.removeItem('upfsda_redirect_user');
     } catch {
       // ignore
     }
+
+    // Restore SPA owner/app routes redirected through 404.html before checking pharmacy slugs
+    if (redirectedRoute) {
+      redirectedUser = null;
+      const cleanedRoute = redirectedRoute.trim().replace(/^\/+/, '');
+      if (cleanedRoute && !cleanedRoute.includes('://') && parseOwnerHash(`#${cleanedRoute}`)) {
+        window.history.replaceState({}, '', `${getAppBasePath()}${cleanedRoute}`);
+      }
+    } else if (redirectedUser) {
+      const cleanedRoute = redirectedUser.trim().replace(/^\/+|\/+$/g, '');
+      if (cleanedRoute && !cleanedRoute.includes('://') && parseOwnerHash(`#${cleanedRoute}`)) {
+        window.history.replaceState({}, '', `${getAppBasePath()}${cleanedRoute}${window.location.search}${window.location.hash}`);
+        redirectedUser = null;
+      }
+    }
+
+    const restoredOwnerRoute = parseOwnerHash();
+    const params = new URLSearchParams(window.location.search);
+    const rawQueryUser = restoredOwnerRoute ? null : params.get('u');
+    const cleanQueryUser = rawQueryUser ? normalizeUsername(rawQueryUser) : '';
+    const validQueryUser = cleanQueryUser && !rawQueryUser?.includes('/') && isValidUsername(cleanQueryUser) ? cleanQueryUser : null;
+    const cleanRedirectedUser = redirectedUser ? normalizeUsername(redirectedUser) : '';
+    const validRedirectedUser =
+      cleanRedirectedUser && !redirectedUser?.includes('/') && isValidUsername(cleanRedirectedUser)
+        ? cleanRedirectedUser
+        : null;
     const pathUser = extractUsernameFromPath(window.location.pathname);
-    const targetUser = pathUser || redirectedUser || queryUser;
+    const targetUser = pathUser || validRedirectedUser || validQueryUser;
 
     if (targetUser && REGISTRY_SHEET_ID) {
-      if (redirectedUser && !pathUser) {
-        window.history.replaceState({}, '', `${getAppBasePath()}${encodeURIComponent(redirectedUser)}`);
+      if (validRedirectedUser && !pathUser) {
+        window.history.replaceState({}, '', `${getAppBasePath()}${encodeURIComponent(validRedirectedUser)}`);
       }
       await loadPublicFromRoute(targetUser);
       return;
@@ -994,6 +1023,15 @@ export default function App() {
 
     // Restore valid owner session across page reloads (no re-login popup within token lifetime)
     const isDelistHash = window.location.hash.replace(/^#/, '').toLowerCase() === 'delist';
+    const currentPreviewRoute = parseOwnerHash();
+    if (currentPreviewRoute?.route === 'template-preview') {
+      setShowDashboard(true);
+      setShowTemplatePreview(true);
+      if (currentPreviewRoute.tpl) setPreviewTplId(currentPreviewRoute.tpl);
+      if (currentPreviewRoute.device) setPreviewDevice(currentPreviewRoute.device);
+      setPreviewView(currentPreviewRoute.view ?? 'home');
+      setPreviewSearch(currentPreviewRoute.q ?? '');
+    }
     const sessionStatus = readAuthSessionStatus();
     if (sessionStatus.status === 'valid') {
       const savedSession = sessionStatus.session;
@@ -1033,6 +1071,8 @@ export default function App() {
       } finally {
         if (accessToken() === savedSession.accessToken) setBusy(false);
       }
+    } else if (currentPreviewRoute?.route === 'template-preview') {
+      // already hydrated above before session check
     } else if (isOwnerTabHash() || isDelistHash) {
       if (sessionStatus.status === 'expired') {
         handleAuthExpired(t().msg.sessionExpired);

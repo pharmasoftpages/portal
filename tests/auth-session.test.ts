@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
 import {
   clearAuthSession,
   clearReturnRoute,
@@ -12,7 +14,8 @@ import {
   SESSION_STORAGE_KEY,
 } from '../src/authSession.ts';
 import { checkPublicSharingStatus, findPortalSpreadsheet, loadPortalDataAuthenticated } from '../src/googleApi.ts';
-import { delistListing, lookupRegistryBySheetId, registerUsername, submitDispute } from '../src/registry.ts';
+import { delistListing, extractUsernameFromPath, isValidUsername, lookupRegistryBySheetId, registerUsername, submitDispute } from '../src/registry.ts';
+import { parseOwnerHash } from '../src/router.ts';
 
 function createMemoryStorage() {
   const map = new Map<string, string>();
@@ -272,6 +275,80 @@ await test('googleApi and registry helpers handle JSON null and HTTP 200 unautho
   } finally {
     globalThis.fetch = origFetch;
   }
+});
+
+await test('public/404.html routes owner paths to upfsda_redirect_route and only real slugs to upfsda_redirect_user', () => {
+  const html = fs.readFileSync(new URL('../public/404.html', import.meta.url), 'utf8');
+  const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+  assert.ok(scriptMatch, '404.html script missing');
+
+  const run404 = (pathname: string, search = '', hash = '') => {
+    const store = new Map<string, string>();
+    let replaced = '';
+    vm.runInNewContext(scriptMatch[1], {
+      window: {
+        location: {
+          pathname,
+          search,
+          hash,
+          replace: (url: string) => {
+            replaced = url;
+          },
+        },
+      },
+      sessionStorage: {
+        setItem: (k: string, v: string) => store.set(k, v),
+      },
+    });
+    return { replaced, store: Object.fromEntries(store.entries()) };
+  };
+
+  for (const ownerPath of [
+    '/stock',
+    '/profile',
+    '/qr',
+    '/qr/templates',
+    '/qr-templates',
+    '/page',
+    '/designs-marketplace',
+    '/page/website-designs-marketplace',
+    '/template-preview',
+  ]) {
+    const r = run404(ownerPath, '?tpl=medly-care');
+    assert.equal(r.replaced, '/', `expected / for ${ownerPath}`);
+    assert.equal(r.store.upfsda_redirect_user, undefined, `${ownerPath} must not set upfsda_redirect_user`);
+    assert.equal(r.store.upfsda_redirect_route, `${ownerPath.slice(1)}?tpl=medly-care`);
+  }
+
+  assert.equal(isValidUsername('qr-templates'), false);
+  assert.equal(isValidUsername('designs-marketplace'), false);
+  assert.equal(extractUsernameFromPath('/qr-templates'), null);
+  assert.equal(extractUsernameFromPath('/designs-marketplace'), null);
+  assert.deepEqual(parseOwnerHash('#stock#section'), { route: 'stock' });
+  assert.deepEqual(parseOwnerHash('#stock?q=foo#section'), { route: 'stock', q: 'foo' });
+  assert.deepEqual(parseOwnerHash('#template-preview?tpl=medly-care#top'), {
+    route: 'template-preview',
+    tpl: 'medly-care',
+  });
+
+  assert.equal(run404('/privacy').replaced, '/#privacy');
+  assert.equal(run404('/terms').replaced, '/#terms');
+  assert.equal(run404('/dispute', '?u=abc').replaced, '/#dispute?u=abc');
+  assert.equal(run404('/delist').replaced, '/#delist');
+
+  const slug = run404('/sharma-medical');
+  assert.equal(slug.replaced, '/');
+  assert.equal(slug.store.upfsda_redirect_user, 'sharma-medical');
+  assert.equal(slug.store.upfsda_redirect_route, undefined);
+
+  const multiSeg = run404('/stock/extra');
+  assert.equal(multiSeg.replaced, '/');
+  assert.equal(multiSeg.store.upfsda_redirect_user, undefined);
+  assert.equal(multiSeg.store.upfsda_redirect_route, undefined);
+
+  const proto = run404('/toString');
+  assert.equal(proto.replaced, '/');
+  assert.equal(proto.store.upfsda_redirect_route, undefined);
 });
 
 console.log(`ALL AUTH SESSION TESTS PASSED (${passed}/${passed})`);

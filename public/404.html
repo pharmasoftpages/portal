@@ -17,7 +17,36 @@
           window.location.replace(base + '#terms');
           return;
         }
-        if (rest) {
+        if (lower === 'dispute' || lower === 'dispute.html') {
+          window.location.replace(base + '#dispute' + window.location.search);
+          return;
+        }
+        if (lower === 'delist' || lower === 'delist.html') {
+          window.location.replace(base + '#delist');
+          return;
+        }
+        var ownerRoutes = {
+          'profile': true,
+          'stock': true,
+          'qr': true,
+          'qr-templates': true,
+          'qr/templates': true,
+          'page': true,
+          'website': true,
+          'designs': true,
+          'templates': true,
+          'designs-marketplace': true,
+          'page/website-designs-marketplace': true,
+          'template-preview': true
+        };
+        if (Object.prototype.hasOwnProperty.call(ownerRoutes, lower)) {
+          try {
+            sessionStorage.setItem('upfsda_redirect_route', rest + window.location.search + window.location.hash);
+          } catch (e) {}
+          window.location.replace(base);
+          return;
+        }
+        if (rest && rest.indexOf('/') === -1) {
           try {
             sessionStorage.setItem('upfsda_redirect_user', rest);
           } catch (e) {}

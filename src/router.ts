@@ -91,14 +91,17 @@ export function parseOwnerHash(rawHash?: string): OwnerRouteState | null {
     .replace(/^#/, '')
     .trim();
   if (hash) {
-    const qIdx = hash.indexOf('?');
-    const rawName = (qIdx >= 0 ? hash.slice(0, qIdx) : hash).toLowerCase().replace(/^\/+|\/+$/g, '');
+    const withoutFrag = hash.split('#')[0];
+    const qIdx = withoutFrag.indexOf('?');
+    const rawName = (qIdx >= 0 ? withoutFrag.slice(0, qIdx) : withoutFrag)
+      .toLowerCase()
+      .replace(/^\/+|\/+$/g, '');
     const mapped = mapLegacyRouteName(rawName);
     if (mapped) {
-      const params = new URLSearchParams(qIdx >= 0 ? hash.slice(qIdx + 1) : '');
+      const params = new URLSearchParams(qIdx >= 0 ? withoutFrag.slice(qIdx + 1) : '');
       return parseParamsIntoState(mapped, params);
     }
-    return null;
+    if (rawHash !== undefined) return null;
   }
 
   if (typeof window === 'undefined' || rawHash !== undefined) return null;
